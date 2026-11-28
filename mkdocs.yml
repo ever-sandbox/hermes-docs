@@ -1,0 +1,69 @@
+# Documentação do Hermes. Funciona como TechDocs (Backstage, plugin techdocs-core) e como site
+# público (GitHub Pages). O techdocs-core já traz o mkdocs-material e as extensões de Markdown.
+site_name: Hermes
+site_description: Plataforma de CI/CD com GitHub Actions e Dagger. Tutoriais, guias, referência e explicações.
+site_url: https://ever-sandbox.github.io/hermes-docs/
+repo_url: https://github.com/ever-sandbox/hermes-docs
+repo_name: hermes-docs
+edit_uri: edit/main/docs/
+docs_dir: docs
+copyright: Documentação do Hermes. Exemplos com a org fictícia acme.
+
+theme:
+  # O techdocs-core ignora theme.palette; as cores neutras ficam em docs/stylesheets/extra.css.
+  name: material
+  language: pt-BR
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - search.highlight
+    - content.code.copy
+
+plugins:
+  - techdocs-core
+
+extra_css:
+  - stylesheets/extra.css
+
+nav:
+  - Início: index.md
+  - Tutoriais:
+      - tutoriais/index.md
+      - Do zero à produção: tutoriais/do-zero-ao-prod.md
+  - Guias:
+      - guias/index.md
+      - Adotar um repositório: guias/adotar-repositorio.md
+      - Adicionar um target: guias/adicionar-target.md
+      - Aprovar uma produção: guias/aprovar-producao.md
+      - Modo desenvolvimento: guias/modo-dev.md
+      - Fazer rollback: guias/rollback.md
+      - Pedir um waiver: guias/waivers.md
+      - Diagnosticar o Hermes CI vermelho: guias/diagnosticar-hermes-ci.md
+      - Ler o portal: guias/ler-portal.md
+  - Referência:
+      - referencia/index.md
+      - hermes.yml v2: referencia/hermes-yml.md
+      - hermes-org.yml: referencia/hermes-org-yml.md
+      - .hermes/waivers.yml: referencia/waivers-yml.md
+      - hermes-report.json: referencia/hermes-report.md
+      - CLI hermes: referencia/cli.md
+      - Workflows e caller: referencia/workflows.md
+      - Regras (IDs): referencia/regras.md
+      - Níveis e gates: referencia/niveis-e-gates.md
+      - Códigos de saída: referencia/codigos-de-saida.md
+      - Tags de imagem e Git: referencia/tags.md
+      - Arquivos de entrega: referencia/arquivos-de-entrega.md
+      - Glossário: referencia/glossario.md
+  - Explicação:
+      - explicacao/index.md
+      - Arquitetura: explicacao/arquitetura.md
+      - Promoção por PR: explicacao/promocao-por-pr.md
+      - Governança lida da base: explicacao/governanca-da-base.md
+      - Assinatura das imagens: explicacao/assinatura.md
+      - Candidata e aceite: explicacao/candidata-e-aceite.md
+      - SemVer por target: explicacao/semver-por-target.md
+      - Cache por conteúdo: explicacao/cache-por-conteudo.md
+      - Portal: explicacao/portal.md
+      - Decisões (ADRs): explicacao/adrs.md

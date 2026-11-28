@@ -1,0 +1,4 @@
+# Versões fixas. O techdocs-core é o mesmo plugin que o Backstage usa e já traz o mkdocs-material.
+mkdocs==1.6.1
+mkdocs-techdocs-core==1.7.1
+mkdocs-material==9.7.7

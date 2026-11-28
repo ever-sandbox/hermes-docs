@@ -1,0 +1,8 @@
+/* Cores neutras. O techdocs-core zera theme.palette, então as cores vêm daqui. */
+:root {
+  --md-primary-fg-color: #37474f;
+  --md-primary-fg-color--light: #546e7a;
+  --md-primary-fg-color--dark: #263238;
+  --md-accent-fg-color: #455a64;
+  --md-typeset-a-color: #37598a;
+}

@@ -1,0 +1,32 @@
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: hermes
+  title: Hermes
+  description: Plataforma de CI/CD com GitHub Actions e Dagger (engine, portal e documentação).
+  links:
+    - url: https://ever-sandbox.github.io/hermes-docs/
+      title: Documentação
+spec:
+  owner: group:default/plataforma-hermes
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: hermes-docs
+  title: Documentação do Hermes
+  description: Tutoriais, guias, referência e explicações da plataforma Hermes (MkDocs, Diátaxis).
+  annotations:
+    backstage.io/techdocs-ref: dir:.
+    github.com/project-slug: ever-sandbox/hermes-docs
+  links:
+    - url: https://ever-sandbox.github.io/hermes-docs/
+      title: Site publicado
+  tags:
+    - documentation
+    - cicd
+spec:
+  type: documentation
+  lifecycle: experimental
+  owner: group:default/plataforma-hermes
+  system: hermes
