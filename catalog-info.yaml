@@ -30,3 +30,14 @@ spec:
   lifecycle: experimental
   owner: group:default/plataforma-hermes
   system: hermes
+---
+# Registra os outros componentes do System hermes: basta importar este arquivo no Backstage.
+apiVersion: backstage.io/v1alpha1
+kind: Location
+metadata:
+  name: hermes-componentes
+  description: Componentes do System hermes (engine e portal).
+spec:
+  targets:
+    - https://github.com/ever-sandbox/hermes-engine/blob/main/catalog-info.yaml
+    - https://github.com/ever-sandbox/hermes-portal/blob/main/catalog-info.yaml

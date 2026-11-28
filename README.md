@@ -4,8 +4,9 @@ Documentação da plataforma de CI/CD **Hermes**, organizada pelo [Diátaxis](ht
 tutoriais, guias, referência e explicação.
 
 - Site: <https://ever-sandbox.github.io/hermes-docs/>
-- Backstage: o `catalog-info.yaml` registra o System `hermes` e este Component, com TechDocs
-  (`backstage.io/techdocs-ref: dir:.`).
+- Backstage: importe o `catalog-info.yaml` deste repositório. Ele registra o System `hermes`, este
+  Component (com TechDocs, `backstage.io/techdocs-ref: dir:.`) e uma Location que traz o
+  `hermes-engine` e o `hermes-portal`, que também publicam TechDocs.
 
 ## Rodar localmente
 
