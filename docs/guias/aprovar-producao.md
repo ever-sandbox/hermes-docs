@@ -53,11 +53,10 @@ Configure no ambiente de produção do `hermes.yml`:
   aceite: [acme*qa]                      # quem aceita a candidata
 ```
 
-!!! warning "Lista de aprovadores vazia"
-    O schema descreve `aprovadores: []` como "herda os aprovadores padrão da org"
-    (`aprovadores_padrao` do `hermes-org.yml`). Na versão atual do engine, a checagem do
-    `PRD001` com a lista vazia aceita **qualquer revisor que não seja o autor**. Para restringir
-    quem aprova produção, preencha `aprovadores` explicitamente.
+!!! note "Lista de aprovadores vazia"
+    `aprovadores: []` herda os `aprovadores_padrao` do `hermes-org.yml` (desde a v0.20.2). Isso
+    vale para o `PRD001` e para o aceite da candidata (`ACE001`), quando `aceite` também está
+    vazio.
 
 Mudar `aprovadores` ou `aceite` é mudar governança: vale só depois do merge, porque o Hermes lê o
 `hermes.yml` da branch base.

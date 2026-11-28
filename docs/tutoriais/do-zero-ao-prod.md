@@ -50,7 +50,7 @@ Use sempre uma versão fixa do engine (`hermes/vX.Y.Z`). Refs móveis não são 
 contratos.
 
 ```bash
-uv tool install git+https://github.com/<org>/hermes-engine@hermes/v0.20.0
+uv tool install git+https://github.com/<org>/hermes-engine@hermes/v0.20.4
 hermes --version
 ```
 
@@ -62,7 +62,7 @@ A política da org mora num único arquivo, o `hermes-org.yml`. Crie-o localment
 version: 1
 engine:
   repo: acme/hermes-engine        # de onde vêm o CLI e os workflows
-  ref: hermes/v0.20.0             # versão padrão da org
+  ref: hermes/v0.20.4             # versão padrão da org
 registry: ghcr.io/acme            # prefixo das imagens
 runner: ubuntu-latest
 aprovadores_padrao: [acme*plataforma]   # usuário ou <org>*<time>
@@ -100,7 +100,7 @@ A saída lista cada passo com o estado (`ok`, `criar`, `atualizar`, `pular`, `pe
 ```
 [criar    ] acme/.github:hermes-org.yml
 [criar    ] variable HERMES_ENGINE_REPO  acme/hermes-engine
-[criar    ] variable HERMES_ENGINE_REF  hermes/v0.20.0
+[criar    ] variable HERMES_ENGINE_REF  hermes/v0.20.4
 [criar    ] variable HERMES_REGISTRY  ghcr.io/acme
 [criar    ] variable HERMES_RUNNER  ubuntu-latest
 [pendente ] secret HERMES_PAT  rode: gh secret set HERMES_PAT --org acme --visibility all < ~/.pat
@@ -178,7 +178,7 @@ seguranca:
   modo: observe               # observe | warn | block
 
 engine:
-  ref: hermes/v0.20.0
+  ref: hermes/v0.20.4
 ```
 
 Configure o smoke do target. Sem uma entrada em `alvos.smoke`, o target não tem smoke. Acrescente

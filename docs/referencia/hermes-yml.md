@@ -82,10 +82,8 @@ engine:
 | `aprovadores` | lista (máx. 50) | `[]` | Quem aprova produção. Usuário do GitHub ou `<org>*<time>` |
 | `aceite` | lista (máx. 50) | `[]` | Produção: quem aceita a candidata (UAT). Vazio usa `aprovadores` |
 
-!!! warning "`aprovadores` vazio"
-    O schema diz que a lista vazia herda os aprovadores padrão da org. Na versão atual do engine,
-    a checagem `PRD001` com lista vazia aceita qualquer revisor que não seja o autor. Preencha a
-    lista para restringir.
+!!! note "`aprovadores` vazio"
+    Em ambiente de produção, a lista vazia herda os `aprovadores_padrao` da org (desde a v0.20.2).
 
 ### `ciclo.hotfix`
 

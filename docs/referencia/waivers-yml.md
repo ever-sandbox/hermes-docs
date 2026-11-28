@@ -30,6 +30,7 @@ waivers:
 Regras relacionadas: `WAI001` (expirado), `WAI002` (validade acima do máximo), `WAI003` (regra
 nunca dispensável), `GOV008` (waiver junto com outras mudanças).
 
-!!! warning "Estado atual (v0.20.0)"
-    O engine valida os waivers, mas ainda não os aplica para dispensar o achado de um gate. Veja
-    o aviso em [pedir um waiver](../guias/waivers.md).
+!!! note "Aplicação (desde a v0.20.4)"
+    O waiver ativo dispensa o achado do gate `regra` no target `alvo` (ou no repositório inteiro,
+    sem `alvo`): o achado vira `info` e o gate fica `waived`. Veja
+    [pedir um waiver](../guias/waivers.md).
