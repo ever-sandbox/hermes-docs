@@ -3,13 +3,12 @@
 Um waiver é uma exceção **temporária** a um gate, com dono, justificativa e validade. Ele mora em
 `.hermes/waivers.yml`.
 
-!!! warning "Estado atual (v0.20.0)"
-    O engine já **valida** os waivers: formato, validade máxima, regras nunca dispensáveis, PR
-    próprio e expiração (`WAI001`, `WAI002`, `WAI003`, `GOV008`). O relatório também já tem o
-    estado `waived` para gates. Mas a versão atual ainda **não aplica** um waiver válido para
-    dispensar o achado de um gate. Até isso entrar, as alternativas são manter o repositório em
-    `seguranca.modo: observe` ou `warn` enquanto adota (baixar o modo depois é bloqueado por
-    `GOV009`) ou desligar os testes de um target com o override `testes: false`.
+!!! note "Como o waiver age (desde a v0.20.4)"
+    Um waiver ativo dispensa o achado do gate (`regra`) no target (`alvo`). O achado continua no
+    relatório como `info`, com "dispensado por waiver de <dono> até <data>", e o resultado do
+    gate fica `waived`. Vulnerabilidades CRITICAL e achados não dispensáveis nunca são
+    dispensados. O engine também valida o waiver: formato, validade máxima, regras nunca
+    dispensáveis, PR próprio e expiração (`WAI001`, `WAI002`, `WAI003`, `GOV008`).
 
 ## O que pode e o que não pode
 

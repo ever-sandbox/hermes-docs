@@ -39,8 +39,8 @@ Cada nível é um superconjunto do anterior. `–` = o gate não roda; `observe`
 
 | Modo | Efeito |
 |---|---|
-| `observe` | Gates bloqueantes rodam e só informam (enforcement `observe`, achados `warn`) |
-| `warn` | Na versão atual, igual a `observe` |
+| `observe` | Gates bloqueantes rodam e só informam (enforcement `observe`, achados `info`) |
+| `warn` | Gates bloqueantes rodam e avisam no PR sem bloquear (enforcement `warn`, achados `warn`; desde a v0.20.3) |
 | `block` | Gates bloqueantes bloqueiam (padrão do schema) |
 
 **`compliance` e `secrets` bloqueiam sempre**, em qualquer modo.

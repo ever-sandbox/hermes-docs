@@ -57,7 +57,7 @@ preciso um runtime de contêiner (Docker) disponível.
 | `GOV009` | O PR afrouxa `seguranca` em relação à base | Não dá para baixar o nível ou o modo num PR |
 | `TST001` | Build ou testes de um target falharam | Veja o log do gate `test` do target |
 | `SEC001` | gitleaks achou um segredo | Remova o segredo e **revogue a credencial**. Não é dispensável |
-| `SAS001`, `VUL001`, `SCA001`, `SBM001` | Achado de Semgrep, Trivy ou Syft | Corrija; no modo `observe`/`warn` eles só informam |
+| `SAS001`, `VUL001`, `SCA001`, `SBM001` | Achado de Semgrep, Trivy ou Syft | Corrija, ou peça um waiver; no modo `warn` eles avisam e no `observe` só informam |
 | `SIG001` | A imagem não foi assinada no build | O caller precisa de `permissions: id-token: write` (`hermes doctor` acusa) |
 | `SIG002` | Digest no overlay sem assinatura do workflow do engine para este repo | Promova a partir de um build do Hermes |
 | `PRD001`, `ACE001` | Falta aprovação/aceite válido | Veja [aprovar uma produção](aprovar-producao.md) |
