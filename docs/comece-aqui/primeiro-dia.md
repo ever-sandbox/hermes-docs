@@ -25,6 +25,7 @@ sequenceDiagram
     GH->>H: avisa que há um PR novo
     H->>H: planeja, testa e verifica segurança
     H-->>GH: check Hermes CI (verde ou vermelho)
+    H-->>GH: comentário do Hermes no PR (resultado e como corrigir)
     Rev->>GH: revisa o código (se o time exigir)
     Dev->>GH: merge (squash)
     GH->>H: avisa que a main mudou
@@ -101,7 +102,8 @@ git commit -m "feat(loja-api): frete grátis acima de 200 reais"
 | descrição | `frete grátis...` | O que muda, em uma frase |
 
 !!! warning "O tipo decide a versão"
-    O Hermes calcula a versão do serviço a partir dos commits. `feat` sobe a versão do meio
+    O Hermes calcula a versão do serviço a partir do título do PR (que vira o commit na `main`).
+    `feat` sobe a versão do meio
     (1.**4**.0), `fix` sobe a última (1.4.**1**) e `!` ou `BREAKING CHANGE` sobe a primeira
     (**2**.0.0). Os outros tipos não sobem a versão.
 
@@ -115,37 +117,69 @@ gh pr create --fill
 Ou, pelo site: o GitHub mostra o botão **Compare & pull request** logo depois do push.
 
 **O título do PR precisa seguir o mesmo padrão** (`feat(loja-api): frete grátis acima de 200
-reais`). No merge, o título vira a mensagem do commit na `main`, e é dela que sai a versão. Com
-um commit só, o `gh pr create --fill` já usa a mensagem dele como título.
+reais`). No merge, o título vira a primeira linha do commit na `main`, e a **descrição do PR**
+vira o resto da mensagem. É daí que sai a versão. Com um commit só, o `gh pr create --fill` já
+usa a mensagem dele como título.
+
+Na descrição, conte o que muda e por quê. Se precisar de um rodapé como `Versao:` ou
+`BREAKING CHANGE:`, escreva-o **na descrição do PR**: os commits da branch não chegam à `main`.
+Veja [os padrões](padroes.md#o-titulo-do-pr-importa).
 
 !!! warning "Título fora do padrão bloqueia (`CMT001`)"
     Desde a v0.21.0, o `Hermes CI` reprova o PR cujo título não segue Conventional Commits,
     com o achado `CMT001`. Para corrigir, **edite o título do PR** no GitHub (ou
     `gh pr edit --title "feat(loja-api): frete grátis"`). O check roda de novo sozinho, sem
-    push. As mensagens dos outros commits da branch não são cobradas.
+    push. As mensagens dos commits da branch não são cobradas nem mudam a versão.
 
-## 5. Leia o check `Hermes CI`
+## 5. Leia o check `Hermes CI` e o comentário do Hermes
 
-Em poucos minutos o check **`Hermes CI`** aparece no PR.
+Em poucos minutos o check **`Hermes CI`** aparece no PR, e o Hermes deixa um **comentário** no
+PR com o resultado. A cada push, ele atualiza o mesmo comentário (não enche o PR de mensagens).
 
 ```mermaid
 flowchart TD
     A["Check Hermes CI"] --> B{"Cor?"}
     B -- "amarelo (rodando)" --> W["Espere terminar"]
     B -- "verde" --> OK["Pode fazer o merge"]
-    B -- "vermelho" --> R["Clique em Details"]
-    R --> S["Leia o resumo:<br/>o que falhou e como corrigir"]
+    B -- "vermelho" --> R["Leia o comentário do Hermes<br/>no PR"]
+    R --> S["Tabela de bloqueios:<br/>o que falhou e como corrigir"]
     S --> F["Corrija na mesma branch<br/>e faça push"]
     F --> A
 ```
 
-No resumo do check (clique em **Details**) você encontra:
+No GitHub, o comentário aparece mais ou menos assim (com cores e ícones):
 
-- **Plano:** quais serviços a sua mudança afeta. Mudou só o `docs/` da raiz do repositório?
-  Nenhum serviço roda.
-- **Gates:** as verificações (testes, segredos no código, segurança...). Cada falha vem com
-  "como corrigir".
-- **Versões:** a versão prevista de cada serviço. É só informação, nunca reprova.
+```text
+[ícone] Hermes · ✅ CI aprovado
+ACME · commit a1b2c3d · nível bronze · modo block
+
+  💡 Tudo certo. O PR pode seguir para revisão e merge.
+
+Gates
+  Gate              Exigência   Resultado
+  Conformidade      bloqueia    ✅ aprovado
+  Segredos          bloqueia    ✅ aprovado
+  Build e testes    bloqueia    ✅ aprovado
+
+▶ 🧭 Plano: 1 de 4 target(s)                (clique para abrir)
+▶ 🏷️ Versões que este código vai gerar      (clique para abrir)
+─────────────────────────────────────────────
+Hermes v0.23.0 · ACME · execução · documentação
+```
+
+O que cada parte diz:
+
+- **Veredito** (a caixa logo no começo): verde, pode seguir; vermelho, quantos bloqueios
+  impedem o merge. Quando há bloqueio, logo abaixo vem a tabela **⛔ Bloqueios**, com o
+  **como corrigir** de cada um.
+- **Gates:** as verificações (testes, segredos no código, segurança...).
+- **Plano** (recolhido): quais serviços a sua mudança afeta. Mudou só o `docs/` da raiz do
+  repositório? Nenhum serviço roda.
+- **Versões** (recolhido): a versão prevista de cada serviço. É só informação, nunca reprova.
+- **Rodapé:** o link **execução** leva ao log completo (o mesmo que o **Details** do check).
+
+O mesmo conteúdo está no resumo do check (clique em **Details**). Os detalhes estão em
+[como ler o comentário do Hermes](../guias/diagnosticar-hermes-ci.md#como-ler-o-comentario-do-hermes-no-seu-pr).
 
 Ficou vermelho? Siga [Diagnosticar o Hermes CI vermelho](../guias/diagnosticar-hermes-ci.md).
 
@@ -157,7 +191,9 @@ Ficou vermelho? Siga [Diagnosticar o Hermes CI vermelho](../guias/diagnosticar-h
 
 Com o `Hermes CI` verde (e a revisão, se o seu time exige), clique em **Squash and merge**.
 
-O repositório só aceita squash. Isso mantém a `main` com um commit por PR, fácil de ler.
+O repositório só aceita squash. Isso mantém a `main` com um commit por PR, fácil de ler. A
+mensagem do commit já vem pronta: o título e a descrição do PR. Não precisa editar nada na tela
+de merge.
 
 ## 7. Veja a sua mudança chegar em dev
 
@@ -166,13 +202,36 @@ A partir daqui você só observa. O Hermes:
 1. **Constrói a imagem** do serviço que mudou. Se o conteúdo é igual a um build anterior, ele
    reaproveita a imagem pronta.
 2. **Abre o PR** `hermes: promover dev (<sha7>)`. O `<sha7>` são os 7 primeiros caracteres do
-   commit, por exemplo `a1b2c3d`.
+   commit, por exemplo `a1b2c3d`. A descrição desse PR tem o cabeçalho do Hermes, um aviso
+   dizendo se ele entra sozinho, o ambiente, a origem e a tabela de imagens (veja o exemplo
+   abaixo).
 3. Esse PR também passa pelo `Hermes CI` e **entra sozinho** (auto-merge), porque `dev` é um
    ambiente automático.
 4. Depois do merge, se `dev` tem `smoke: true` no `hermes.yml`, o Hermes faz o **smoke**:
    chama o endereço de saúde do serviço (por exemplo, `/health`) e confere se ele responde.
 5. Smoke ok (ou desligado): abre o próximo PR, `hermes: promover homolog (<sha7>)`. Sua
    mudança está em `dev`.
+
+O PR de dev aparece mais ou menos assim:
+
+```text
+[ícone] Hermes · Promoção para dev
+ACME · mesma imagem do build, sem reconstruir
+
+  ℹ️ Auto-merge ligado. Entra sozinho quando o Hermes CI passar.
+
+  Ambiente   Origem       Commit
+  dev        build novo   a1b2c3d
+
+Imagens
+  Target     Versão   Digest
+  loja-api   1.5.0    e6209169297c
+
+▶ Referências completas (imagem@digest)
+─────────────────────────────────────────────
+Hermes v0.23.0 · ACME · execução · documentação · aberto automaticamente:
+não edite os arquivos deste PR à mão
+```
 
 Onde olhar no GitHub:
 
@@ -184,7 +243,7 @@ Onde olhar no GitHub:
 | Tudo junto, com histórico | O [portal do Hermes](../guias/ler-portal.md) |
 
 !!! warning "O PR de dev não entrou sozinho?"
-    - **Hermes CI vermelho no PR de dev:** leia o resumo, como no passo 5.
+    - **Hermes CI vermelho no PR de dev:** leia o comentário do Hermes, como no passo 5.
     - **Esperando revisão:** se a org exige aprovações em todo PR, o auto-merge também espera
       uma revisão. Peça para alguém do time aprovar.
     - **Nenhum PR de dev apareceu:** a imagem pode ser igual à que já está em dev (por
