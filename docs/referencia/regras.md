@@ -23,6 +23,7 @@ corrigir**. Este catálogo espelha o
 | Regra | Severidade | Dispensável | Quando |
 |---|---|---|---|
 | `POL001` | block | não | `seguranca` abaixo do piso da org |
+| `CMT001` | block | não | Título do PR fora de Conventional Commits (desde a v0.21.0). O título vira a mensagem do squash e a versão. PRs do próprio Hermes (branch `hermes/`) ficam de fora |
 | `GOV001` | info | — | Adoção: a base não tem `hermes.yml`, então vale o do head |
 | `GOV008` | block | não | O PR adiciona waiver junto com outras mudanças |
 | `GOV009` | block | não | O PR afrouxa `seguranca` em relação à base |
@@ -49,8 +50,8 @@ corrigir**. Este catálogo espelha o
 | `VUL001` | `vulnerability` | block/warn | sim | Trivy: dependência com CVE HIGH/CRITICAL corrigível |
 | `SCA001` | `sca` | block/warn | sim | Trivy: licença proibida/restrita em dependência |
 | `SBM001` | `sbom` | block/warn | sim | Syft não gerou o SBOM |
-| `SIG001` | `signature` | block/warn | não | cosign não assinou a imagem publicada (sem `id-token: write`, por exemplo); bloqueante: a imagem não é promovida |
-| `SIG002` | `signature` | block/warn | não | PR de overlay com digest sem assinatura do workflow do engine para este repo |
+| `SIG001` | `signature` | block/warn | não | cosign não assinou a imagem publicada (sem `id-token: write`, por exemplo); bloqueante: a imagem não é promovida. Nenhum waiver dispensa |
+| `SIG002` | `signature` | block/warn | não | PR de overlay com digest sem assinatura do workflow do engine para este repo. Nenhum waiver dispensa |
 
 ## Engine e modo desenvolvimento
 
@@ -60,3 +61,27 @@ corrigir**. Este catálogo espelha o
 | `DEV001` | warn | Modo desenvolvimento ativo: o autor pode aprovar a própria promoção via `hermes:aprovado` |
 | `DEV002` | warn | Modo desenvolvimento expirado: ignorado |
 | `DEV003` | warn | Modo desenvolvimento com validade acima de 90 dias: ignorado |
+
+## `CMT001`: o título do PR
+
+O título precisa casar com `<tipo>(<escopo>)!: <descrição>`:
+
+- `tipo` em minúsculas, um de `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`,
+  `build`, `ci`, `chore`, `revert`;
+- `(<escopo>)` opcional: letras, números, `.`, `_`, `/`, `,` e `-`, sem espaços (vários
+  targets separados por vírgula: `feat(loja-api,web-portal): ...`);
+- `!` opcional, para quebra de compatibilidade;
+- `: ` (dois-pontos e espaço) e uma descrição que não começa com espaço.
+
+O achado aparece em PRs (eventos `pull_request` e `pull_request_review`). Para corrigir, edite o
+título: o caller escuta `pull_request: edited` e o `Hermes CI` é reavaliado. Faz parte do gate
+`compliance`, então bloqueia em qualquer nível e modo.
+
+## Como um waiver dispensa um achado
+
+O waiver ativo (`.hermes/waivers.yml` da branch base) tem `regra` igual ao nome de um gate
+executado (`test`, `sast`, `vulnerability`, `sca`, `sbom`) e `alvo` igual ao caminho de um
+target, ou nenhum `alvo` para valer no repositório inteiro. O achado continua no relatório, como
+`info`, com "dispensado por waiver de <dono> até <data>", e o gate fica `waived`. Achados não
+dispensáveis (coluna acima, incluindo os de `signature`) e vulnerabilidades CRITICAL nunca são
+dispensados.

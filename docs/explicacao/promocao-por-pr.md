@@ -1,57 +1,225 @@
 # Promoção por PR
 
+Esta página explica **como uma versão anda de um ambiente para o outro** no Hermes e por que
+cada passo é um pull request. Se você quer a visão geral de imagens, rc e produção, comece por
+[do commit à produção](o-que-vai-para-producao.md).
+
 ## O problema
 
-Promover recompilando, ou com tags móveis como `latest` ou `prod`, faz com que o que roda em
-produção não seja exatamente o que foi testado. E pipelines que aplicam direto no cluster não
-deixam uma trilha revisável de quem mudou o quê.
+Muitos pipelines fazem uma destas coisas:
 
-## A decisão
+- **recompilam** o código para cada ambiente;
+- usam **etiquetas móveis**, como `latest` ou `prod`;
+- **aplicam direto no cluster**, sem deixar registro revisável.
 
-**Um ambiente é um ponteiro de digest no Git**, no arquivo
-`infra/kubernetes/kustomize/<alvo>/overlays/<ambiente>/kustomization.yaml`. Mudar um ambiente é
-mudar esse arquivo, e mudar um arquivo na `main` é sempre um PR.
+Nos dois primeiros casos, o que roda em produção pode não ser exatamente o que foi testado. No
+terceiro, ninguém sabe depois quem mudou o quê, nem por quê.
 
-O Hermes encadeia esses PRs:
+## A ideia: um ambiente é um ponteiro no Git
 
-1. Depois de um push confiável com imagens novas, `hermes promote` abre o PR para o primeiro
-   ambiente.
-2. Quando um PR de promoção para X é mergeado, ele abre o PR para o ambiente seguinte com o
-   **mesmo digest**.
-3. Antes da produção, em vez da promoção, vem a [candidata](candidata-e-aceite.md).
+Para o Hermes, um ambiente é **um arquivo no repositório que aponta para um digest** (a impressão
+digital da imagem):
 
-Regras da cadeia:
+```
+infra/kubernetes/kustomize/<alvo>/overlays/<ambiente>/kustomization.yaml
+```
 
-- ambiente `automatico` recebe auto-merge;
-- ambiente em `entrega.pausar` é pulado;
-- produção exige APPROVED de um aprovador que não seja o autor (`PRD001`), reavaliado a cada
-  revisão;
-- o Argo CD (ou outro reconciliador GitOps) aplica depois do merge.
+```yaml title="infra/kubernetes/kustomize/loja-api/overlays/dev/kustomization.yaml"
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+images:
+  - name: ghcr.io/acme/loja-api
+    digest: sha256:8ca4...        # é isto que "está em dev"
+```
 
-## Smoke e rollback
+Ao lado dele fica o `hermes-origem.yaml`, a "certidão de nascimento" do digest: commit e execução
+do build, se a imagem foi assinada, a versão e, em produção, a candidata que a trouxe.
 
-Validar a inicialização do target e poder voltar a versão em minutos são parte do padrão. Sem
-smoke, uma promoção quebrada seguiria na cadeia.
+A consequência é simples:
 
-- Quando uma promoção entra num ambiente com `smoke: true`, o Hermes testa o health do target na
-  URL do ambiente, se houver; senão, sobe a imagem promovida (por digest) num contêiner.
-- Se o smoke falha, o Hermes abre um PR de rollback (digest anterior, tirado do histórico git do
-  overlay) e não abre a promoção seguinte.
-- O merge de um rollback suspende a cadeia até o próximo build.
-- O rollback manual (`hermes-rollback`) também é um PR. Em produção, a aprovação continua
-  obrigatória.
+- **Mudar um ambiente = mudar esse arquivo.**
+- **Mudar um arquivo na `main` = abrir um PR.**
+- Logo, **toda promoção é um PR**, com trilha: quem abriu, quem aprovou, quem fez o merge e qual
+  build.
 
-O smoke em contêiner valida a imagem, não o ambiente. Com cluster, configure `urls` para testar o
-ambiente real.
+Quem aplica o arquivo no cluster é o Argo CD (ou outro reconciliador GitOps), depois do merge. O
+Hermes nunca toca no cluster.
+
+## A cadeia de PRs
+
+O Hermes abre os PRs em sequência. Cada merge dispara o próximo:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Dev as Você
+    participant Main as main
+    participant H as Hermes
+    Dev->>Main: merge de "feat: cupom" (commit 51b5688)
+    H->>H: build único da imagem
+    H->>Main: abre "hermes: promover dev (51b5688)"
+    Note over Main: dev é automático, entra sozinho com o CI verde
+    H->>Main: abre "hermes: promover homolog (0d6e9bb)"
+    Dev->>Main: merge humano
+    H->>H: smoke em homolog
+    H->>Main: abre "hermes: candidata 6 para prod (3aa8884)"
+    Note over Main: aceite (UAT), veja Candidata e aceite
+    H->>Main: abre "hermes: promover prod com a candidata 6 (7a32013)"
+    Note over Main: aprovação de outra pessoa (PRD001)
+```
+
+O código entre parênteses no título é o commit que disparou aquele PR. O PR de homolog cita o
+merge do PR de dev, e assim por diante.
+
+No histórico da `main`, a cadeia fica assim:
+
+```mermaid
+gitGraph
+    commit id: "feat: cupom (51b5688)"
+    branch promover-dev
+    commit id: "overlay dev"
+    checkout main
+    merge promover-dev id: "promover dev (0d6e9bb)"
+    branch promover-homolog
+    commit id: "overlay homolog"
+    checkout main
+    merge promover-homolog id: "promover homolog (3aa8884)"
+    branch candidata-prod
+    commit id: "candidata-6.yaml"
+    checkout main
+    merge candidata-prod id: "candidata 6 (7a32013)"
+    branch promover-prod
+    commit id: "overlay prod + aceite"
+    checkout main
+    merge promover-prod id: "promover prod" tag: "loja-api/v1.3.0"
+```
+
+(No GitHub, as branches se chamam `hermes/promover-dev-<sha7>`, `hermes/candidata-prod-<sha7>` e
+assim por diante. O merge é squash.)
+
+### As regras da cadeia
+
+| Situação | O que o Hermes faz |
+|---|---|
+| Push na `main` com imagem nova | Abre o PR do **primeiro** ambiente, só com os digests que ainda não estão nele |
+| Build reaproveitou tudo (mesmo digest) | Não abre PR: "nada a promover" |
+| Merge de uma promoção para X | Abre o PR do ambiente seguinte com o **mesmo digest** de X |
+| O ambiente seguinte é produção | Abre a [candidata](candidata-e-aceite.md) em vez da promoção |
+| Ambiente com `automatico: true` | O PR nasce com auto-merge |
+| Ambiente em `ciclo.entrega.pausar` (congelado) | Não abre promoção, candidata nem PR de produção para ele, nem para uma candidata aberta antes do congelamento (desde a v0.21.0). A cadeia para ali: não pula para o seguinte |
+| Produção | Exige APPROVED de um aprovador que não seja o autor (`PRD001`), reavaliado a cada revisão |
+| X é o último ambiente | Fim do ciclo e [liberação](semver-por-target.md) |
+
+!!! note "Por que um token próprio"
+    PRs abertos com o `GITHUB_TOKEN` do Actions não disparam outros workflows, e o PR de promoção
+    nunca ficaria verde. Por isso o Hermes abre os PRs com o secret `HERMES_PAT`.
+
+## PRs concorrentes: o mais novo vence
+
+O que acontece se dois builds chegam perto um do outro? O Hermes **nunca acumula PRs de promoção
+para o mesmo ambiente**. Quando abre um novo, fecha o anterior que ainda está aberto, com o
+comentário "Substituído por #N." e a etiqueta `hermes:substituido`:
+
+```mermaid
+sequenceDiagram
+    participant H as Hermes
+    participant P1 as PR 120 promover dev
+    participant P2 as PR 122 promover dev
+    H->>P1: abre (build do commit A)
+    Note over P1: ainda esperando o CI
+    H->>P2: abre (build do commit B, mais novo)
+    H->>P1: fecha com hermes:substituido
+    Note over P2: leva o digest mais novo
+```
+
+Vale para promoção, candidata e PR de produção. Não é preciso limpar nada à mão. Um PR do Hermes
+fechado **sem** `hermes:substituido` foi fechado por uma pessoa.
+
+## Smoke: o teste depois de cada promoção
+
+Validar que o target sobe e poder voltar em minutos faz parte do padrão. Quando uma promoção entra
+num ambiente com `smoke: true`, o Hermes chama o health do target (`alvos.smoke` no `hermes.yml`):
+
+- **com `urls` para o ambiente:** chama o ambiente real;
+- **sem `urls`:** sobe a imagem promovida (pelo digest) num contêiner e chama o health dela. Isso
+  valida a imagem, não o ambiente.
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    state "Promoção entrou" as Entrou
+    state "Smoke" as Smoke
+    state "Próximo PR (promoção ou candidata)" as Proximo
+    state "PR de rollback do ambiente" as Rollback
+    [*] --> Entrou
+    Entrou --> Smoke: ambiente com smoke
+    Entrou --> Proximo: sem smoke
+    Smoke --> Proximo: passou
+    Smoke --> Rollback: falhou
+```
+
+Se o smoke não consegue rodar por um problema de infraestrutura, o Hermes não abre nem o rollback
+nem o próximo PR, e o job falha para alguém olhar.
+
+## Rollback: voltar também é um PR
+
+O rollback devolve o overlay ao **digest anterior**, tirado do histórico Git do próprio overlay.
+Ele chega de dois jeitos:
+
+- **automático:** o smoke falhou;
+- **manual:** alguém rodou o workflow `hermes-rollback` (veja o [guia](../guias/rollback.md)).
+
+Em ambos, o Hermes abre `hermes: rollback <ambiente> (<sha7>)`. Em ambiente automático, ele ganha
+auto-merge. Em produção, continua exigindo aprovação (`PRD001`), e o digest de destino precisa ter
+estado numa candidata aceita (`REL002`).
+
+```mermaid
+gitGraph
+    commit id: "promover prod (digest A)"
+    commit id: "promover prod (digest B)"
+    branch rollback-prod
+    commit id: "overlay volta para A"
+    checkout main
+    merge rollback-prod id: "rollback prod" type: REVERSE
+    commit id: "fix: corrige o erro"
+    commit id: "promover dev (digest C)"
+```
+
+Depois do merge de um rollback:
+
+- **a cadeia para naquele ambiente.** O Hermes não promove o digest antigo para o ambiente
+  seguinte;
+- ela volta a andar quando uma promoção mais nova entra (de um build novo). A correção segue o
+  caminho normal: PR, build, dev, homolog, candidata, prod.
+
+### Rollback e promoções ao mesmo tempo
+
+| Situação | O que o Hermes faz |
+|---|---|
+| Um rollback entra e existe uma promoção aberta para o mesmo ambiente | Refaz a promoção sobre a `main`, com o mesmo conteúdo. Sem isso, ela ficaria em conflito e o CI não rodaria |
+| Uma promoção entra e existe um rollback aberto para o mesmo ambiente | Fecha o rollback como obsoleto. Um rollback velho não pode desfazer um build mais novo. Se ainda precisar, abra outro |
+
+!!! info "Promoção com digest antigo não é rollback (desde a v0.20.6)"
+    Com o [cache por conteúdo](cache-por-conteudo.md), uma promoção pode levar um digest que o
+    ambiente já usou. Exemplo: você reverteu um commit, e o conteúdo voltou a ser idêntico ao de
+    antes. O Hermes reconhece o PR de promoção pelo título e **segue a cadeia normalmente**. Só
+    um commit que não é do Hermes e volta o overlay para um digest já usado é tratado como
+    rollback.
 
 ## Consequências
 
-- Toda mudança de ambiente é um PR com trilha: quem abriu, quem aprovou, quem fez o merge, qual
-  build.
-- Os PRs precisam ser abertos com um token próprio (`HERMES_PAT`), porque PRs abertos com o
-  `GITHUB_TOKEN` não disparam o CI.
-- O `hermes-origem.yaml` ao lado do overlay registra de onde veio cada digest e acompanha o digest
-  na promoção e no rollback.
+- Toda mudança de ambiente é um PR com trilha.
+- O mesmo digest atravessa todos os ambientes. Nada é reconstruído no caminho.
+- O `hermes-origem.yaml` acompanha o digest na promoção e no rollback, então sempre se sabe de que
+  build veio o que está rodando.
+- Os PRs precisam do `HERMES_PAT`.
 
-ADRs: [0007](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0007-promocao-por-pr.md)
-e [0010](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0010-smoke-e-rollback.md).
+## Leia também
+
+- [Do commit à produção: imagens, rc e o que vai para prod](o-que-vai-para-producao.md)
+- [Candidata e aceite](candidata-e-aceite.md)
+- [O ciclo do Hermes](../comece-aqui/o-ciclo.md)
+- ADRs: [0007](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0007-promocao-por-pr.md)
+  e [0010](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0010-smoke-e-rollback.md)

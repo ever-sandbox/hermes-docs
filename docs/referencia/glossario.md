@@ -1,77 +1,411 @@
 # Glossário
 
+As palavras que aparecem no Hermes, explicadas sem jargão e em ordem alfabética. Quando uma
+palavra usa outra do glossário, ela tem link. Para ver as regras em ação, leia
+[os padrões da plataforma](../comece-aqui/padroes.md).
+
 ## Aceite (UAT)
-Aprovação do PR da candidata por quem está em `aceite` do ambiente de produção (ou `aprovadores`,
-se vazio). O autor não conta. Exigido pela regra `ACE001`.
+
+A aprovação do PR da [candidata](#candidata) por alguém da lista `aceite` do ambiente de
+produção (ou de `aprovadores`, se `aceite` estiver vazia). O autor do PR não conta. Sem aceite,
+a regra `ACE001` trava. É o "ok, testei e pode ir" de quem representa o negócio.
+
+## Achado
+
+Cada coisa que o Hermes encontra numa execução: um teste que falhou, uma senha no código, uma
+aprovação faltando. Todo achado tem um ID de [regra](regras.md) (como `SEC001`), um peso
+(`block`, `warn` ou `info`) e um "como corrigir".
 
 ## Alvo
-Sinônimo de [target](#target) nos contratos em português (`alvos`, `<alvo>`).
+
+O mesmo que [target](#target). Os arquivos do Hermes usam a palavra em português (`alvos`,
+`<alvo>`).
+
+## Ambiente congelado
+
+Um ambiente listado em `ciclo.entrega.pausar` do [hermes.yml](#hermesyml). Enquanto estiver
+lá, o Hermes não abre promoção, [candidata](#candidata) nem PR de produção para ele, nem para
+uma candidata aberta antes do congelamento. A cadeia para ali; não pula para o ambiente
+seguinte. Serve, por exemplo, para segurar produção durante uma data crítica.
 
 ## Ambiente
-Um elo da cadeia de promoção (`ciclo.ambientes` do `hermes.yml`). No Git, é o overlay
-`infra/kubernetes/kustomize/<alvo>/overlays/<ambiente>/`.
+
+Um lugar onde o software roda: `dev`, `homolog`, `prod`. No Hermes, um ambiente não é um
+servidor nem uma branch: é uma pasta no Git,
+`infra/kubernetes/kustomize/<alvo>/overlays/<ambiente>/`, que diz qual [digest](#digest) roda
+ali. A ordem dos ambientes fica em `ciclo.ambientes` do [hermes.yml](#hermesyml).
+
+## Aprovador
+
+Quem pode aprovar a ida para produção (`aprovadores` no `hermes.yml`). Pode ser um usuário do
+GitHub (`maria-ops`) ou um time no formato `<org>*<time>` (`acme*leads`). Se a lista estiver
+vazia, valem os aprovadores padrão da org. O autor do PR nunca conta (`PRD001`).
+
+## Argo CD
+
+A ferramenta que fica olhando o Git e aplica no cluster o que os [overlays](#overlay) dizem. O
+Hermes não instala nada no cluster: ele muda o Git por PR, e o Argo CD faz o resto depois do
+merge.
+
+## Assinatura
+
+Um selo digital que o Hermes coloca em cada [imagem](#imagem) que constrói (com cosign, sem
+chave para guardar). Na promoção, o Hermes confere o selo: imagem construída fora dele não
+entra. É como o lacre de um remédio. Gate `signature`, regras `SIG001` e `SIG002`.
 
 ## Base (branch base)
-A branch para onde o PR vai. O Hermes lê a governança dela, não do PR.
+
+A branch para onde o PR vai, normalmente a `main`. O Hermes lê as regras (`hermes.yml`,
+`waivers.yml`) **dela**, não do seu PR. Assim um PR não consegue afrouxar as regras que o
+avaliam. Veja [governança lida da base](../explicacao/governanca-da-base.md).
 
 ## Bounded context (bc)
-Agrupamento de subtargets em `apps/<categoria>/<bc>/<sub>/`. O ID do subtarget é `<bc>-<sub>`.
+
+Uma pasta que **agrupa** vários targets de uma mesma subaplicação, como
+`apps/backend/catalogo/` com `api/` e `importador/` dentro. A pasta em si não é target. O ID de
+cada um é `<bc>-<sub>`, por exemplo `catalogo-api`.
+
+## Branch
+
+Uma linha de trabalho paralela no Git. No Hermes, só a `main` vive muito tempo; o resto são
+branches curtas (`feat/cupom-desconto`) que viram PR e somem depois do merge. Veja
+[trunk-based](#trunk-based).
+
+## Build único
+
+A regra de construir cada [imagem](#imagem) **uma vez só**, no merge na `main`, e usar essa
+mesma imagem em todos os ambientes. Se o conteúdo do target não mudou, o Hermes nem reconstrói:
+reaproveita a imagem pelo [hash de conteúdo](#hash-de-conteudo).
 
 ## Caller
-O workflow fino do repositório (`.github/workflows/hermes.yml`) que só chama o workflow
-reutilizável do engine.
+
+O arquivo pequeno `.github/workflows/hermes.yml` que fica no seu repositório. Ele só "chama" o
+[workflow reutilizável](#workflow-reutilizavel) do engine. É como um interruptor: a fiação toda
+está no engine.
 
 ## Candidata
-Manifesto imutável `infra/releases/candidata-<N>.yaml` com os digests que vão para produção. Cada
-imagem ganha as etiquetas `rc.N` e `vX.Y.Z-rc.N`.
+
+O conjunto congelado de [digests](#digest) que vai para produção, gravado em
+`infra/releases/candidata-<N>.yaml`. O Hermes a cria quando algo novo chega no ambiente
+anterior à produção, e ela leva só os targets cujo digest ali é diferente do de produção. Cada
+imagem ganha os rótulos `rc.N` e `vX.Y.Z-rc.N`. Depois do merge, o arquivo nunca muda
+(`REL001`).
+
+## Catálogo (catalog-info.yaml)
+
+O arquivo que cadastra um serviço no catálogo do Backstage: nome, dono, links. Fica na pasta do
+target. Como tudo na pasta do target, conta para o [hash de conteúdo](#hash-de-conteudo).
+
+## Check
+
+Um resultado que aparece no PR (verde, vermelho ou amarelo). O Hermes publica vários, mas só um
+é obrigatório para o merge: o [Hermes CI](#hermes-ci).
+
+## Code owners (CODEOWNERS)
+
+O arquivo `.github/CODEOWNERS` diz qual time revisa cada pasta. O GitHub pede a revisão dessas
+pessoas automaticamente quando o PR mexe na pasta delas.
+
+## Compliance
+
+O gate que confere se o repositório segue as regras do próprio Hermes: contratos válidos,
+overlays só com digest, aprovações de produção, waivers dentro do prazo. **Trava sempre**, em
+qualquer nível e modo.
+
+## Conventional Commits
+
+O padrão de mensagem de commit `<tipo>(<escopo>): <descrição>`, por exemplo
+`feat(loja-api): desconto por cupom`. O Hermes lê essas mensagens para calcular a
+[SemVer](#semver) de cada target: `feat` sobe MINOR, `fix` sobe PATCH, `!` ou
+`BREAKING CHANGE` sobe MAJOR. Desde a v0.21.0, o **título do PR** precisa seguir esse padrão
+(regra `CMT001`), porque ele vira a mensagem do commit do [squash](#squash).
+
+## Dagger
+
+A ferramenta que o Hermes usa para rodar build, testes e verificações dentro de contêineres. Por
+causa dele, o mesmo comando roda igual no seu computador e no CI. Você não precisa instalar o
+SDK de cada linguagem para reproduzir uma falha.
 
 ## Digest
-Identificador imutável de uma imagem (`sha256:…`). Todo ambiente aponta para um digest, nunca para
-uma tag.
+
+A impressão digital de uma [imagem](#imagem): um código `sha256:...` calculado a partir do
+conteúdo. Se um único byte muda, o digest muda. Por isso todo ambiente aponta para um digest,
+nunca para uma [tag](#tag), que pode ser movida.
+
+## Dockerfile
+
+A receita para montar a [imagem](#imagem) de um target. Se um target tem `Dockerfile`, ele
+publica imagem e pode ir para um ambiente; aí também precisa da `base/` do
+[Kustomize](#kustomize) (`CFG012`). Biblioteca sem `Dockerfile` só é testada.
 
 ## Engine
-O `hermes-engine`: CLI, contratos, regras e workflows reutilizáveis. Toda decisão mora nele.
+
+O `hermes-engine`: o programa que decide tudo (o que rodar, se passa, para onde promover). O
+GitHub Actions só dispara e mostra o resultado. Cada repositório usa uma versão fixa
+(`hermes/vX.Y.Z`).
+
+## Environment (GitHub Environment)
+
+O cadastro de um ambiente nas configurações do repositório no GitHub. O Hermes cria um para cada
+ambiente do `hermes.yml`, com o mesmo nome (`dev`, `homolog`, `prod`).
+
+## Escopo
+
+A parte entre parênteses na mensagem de commit: `feat(loja-api): ...`. No Hermes, o escopo é o
+[ID do target](#id-do-target) afetado. Vários targets vão separados por vírgula.
+
+## Fila de merge (merge queue)
+
+Uma fila do GitHub em que os PRs aprovados esperam a vez e são testados juntos com o que entrou
+antes deles. Evita que dois PRs que passam sozinhos quebrem a `main` juntos. A org decide se liga.
 
 ## Gate
-Uma verificação com nome agnóstico de ferramenta (`compliance`, `secrets`, `sast`, `test`, ...).
-Veja [níveis e gates](niveis-e-gates.md).
+
+Uma verificação automática que o código precisa atravessar, como um portão: `test`, `secrets`,
+`sast`, `vulnerability` etc. O nome diz **o que** verifica, não qual ferramenta usa. Veja
+[níveis e gates](niveis-e-gates.md).
+
+## GHCR
+
+GitHub Container Registry (`ghcr.io`): o [registry](#registry) do próprio GitHub, onde as
+imagens ficam guardadas. Exemplo: `ghcr.io/acme/loja-api`.
+
+## Hash de conteúdo
+
+Uma impressão digital dos **arquivos** de um target e das bibliotecas que ele usa. Mesmos
+arquivos, mesmo hash, mesma imagem: o build reaproveita a imagem já publicada com a etiqueta
+`hash-<40>`. Mudar só a configuração do repositório (`hermes.yml`, `infra/`, `.github/`) ou a
+documentação fora dos targets não muda o hash; mudar qualquer arquivo dentro da pasta do target
+muda. Veja
+[cache por conteúdo](../explicacao/cache-por-conteudo.md).
 
 ## Hermes CI
-O único required check. Commit status publicado pelo engine no fim de toda execução.
+
+O único [check](#check) obrigatório para fazer merge. Fica verde só se tudo o que o plano exigia
+rodou e passou. Se não aparecer, o merge continua travado. Ninguém tem bypass.
+
+## hermes-org.yml
+
+A configuração da org inteira, num repositório central: [registry](#registry), versão padrão do
+engine, aprovadores padrão, [piso](#piso) de segurança e limite de dias dos waivers. Veja
+[hermes-org.yml](hermes-org-yml.md).
+
+## hermes-origem.yaml
+
+Um arquivo que o Hermes escreve ao lado de cada [overlay](#overlay). Diz de onde veio aquele
+digest: commit, execução, versão, se foi assinado e, em produção, qual candidata o trouxe. Não
+edite à mão.
+
+## hermes.yml
+
+O contrato do repositório com o Hermes, na raiz: ambientes e sua ordem, nível e modo de
+segurança, smoke e versão do engine. Os targets não são listados ali. Veja
+[hermes.yml v2](hermes-yml.md).
+
+## Hotfix
+
+Uma correção urgente de produção. O `hermes.yml` já aceita a política de hotfix (quem declara,
+quem aprova, prazo do pós-mortem), mas nesta versão não existe um fluxo separado de hotfix: a
+correção segue o ciclo normal (e, se preciso, um [rollback](#rollback) antes). A linha de
+manutenção `release/X.Y` está no roadmap.
+
+## ID do target
+
+O nome único de um target no repositório, tirado do caminho: `apps/backend/loja-api/` vira
+`loja-api`; `apps/backend/catalogo/api/` vira `catalogo-api`. O mesmo ID aparece na imagem, nos
+overlays, nas tags e no escopo dos commits.
+
+## Imagem
+
+O pacote pronto para rodar de um target (aplicação mais tudo que ela precisa), no formato de
+contêiner. O nome é `<registry>/<ID>`, por exemplo `ghcr.io/acme/loja-api`.
+
+## Kubernetes
+
+A plataforma que roda os contêineres nos ambientes. O Hermes não fala com o cluster: ele muda
+os arquivos do Kubernetes no Git, por PR.
+
+## Kustomize
+
+Uma ferramenta do Kubernetes que monta a configuração final juntando uma **base** (o que é igual
+em todo ambiente) com um [overlay](#overlay) (o que muda em cada um). No Hermes, fica em
+`infra/kubernetes/kustomize/<ID>/`.
 
 ## Liberação
-O que acontece no merge do PR de produção: tag Git `<alvo>/vX.Y.Z`, tag `vX.Y.Z` na imagem e GitHub
-Release.
+
+O que acontece no merge do PR de produção: a tag Git `<alvo>/vX.Y.Z`, a tag `vX.Y.Z` na imagem
+e o [GitHub Release](#release) com as notas da versão.
+
+## Modo (observe, warn, block)
+
+Como o repositório reage quando um gate que travaria falha. `observe`: só registra, como uma
+câmera. `warn`: avisa no PR, como uma placa. `block`: trava o merge, como uma cancela. Serve para
+adotar os gates aos poucos. `compliance` e `secrets` travam em qualquer modo.
 
 ## Modo desenvolvimento
-Exceção temporária da org (máx. 90 dias) em que a etiqueta `hermes:aprovado` conta como aprovação,
-inclusive do autor.
+
+Uma exceção da org, com prazo de no máximo 90 dias, para quem está testando a plataforma
+sozinho. Enquanto ativo, a etiqueta `hermes:aprovado` conta como aprovação de produção, inclusive
+do autor, e toda execução mostra o aviso `DEV001`. Não é para uso real. Veja
+[modo desenvolvimento](../guias/modo-dev.md).
+
+## Monorepo
+
+Um repositório que guarda vários serviços, sites e bibliotecas de um mesmo produto. Cada parte
+continua independente (é um [target](#target)), mas tudo fica perto: código, testes, contratos,
+infraestrutura e documentação.
 
 ## Nível
-`wood`, `bronze`, `silver` ou `gold`: quais gates rodam e bloqueiam.
+
+O grau de rigor da segurança: `wood`, `bronze`, `silver` ou `gold`. Como faixas de arte
+marcial, cada nível exige tudo do anterior e mais alguns [gates](#gate). Veja
+[níveis e gates](niveis-e-gates.md).
+
+## Overlay
+
+A pasta de um ambiente dentro do [Kustomize](#kustomize):
+`infra/kubernetes/kustomize/<ID>/overlays/<ambiente>/`. O arquivo `kustomization.yaml` dali diz
+qual [digest](#digest) roda naquele ambiente. Promover é mudar esse arquivo por PR.
 
 ## Piso
-O mínimo exigido pela org no `hermes-org.yml`. O repositório pode subir, nunca descer.
+
+O mínimo de [nível](#nivel) e [modo](#modo-observe-warn-block) que a org exige, definido no
+`hermes-org.yml`. O repositório pode pedir mais rigor, nunca menos. Pedir menos gera `POL001`, e
+o piso vale mesmo assim.
 
 ## Plano
-Quais targets uma execução seleciona, em que ordem (waves) e por quê. É determinístico e tem um
-`hash`.
+
+A lista do que uma execução vai rodar: quais targets, em que ordem ([waves](#wave)) e por quê
+(o que mudou). O mesmo commit sempre gera o mesmo plano. Rode `hermes plan` para ver.
 
 ## Promoção
-PR que copia o digest de um ambiente para o seguinte.
+
+Levar um [digest](#digest) de um ambiente para o seguinte (de dev para homolog, por exemplo). É
+sempre um PR que muda o [overlay](#overlay), aberto pelo próprio Hermes. Ambiente `automatico`
+recebe merge automático; produção exige aprovação. Veja
+[promoção por PR](../explicacao/promocao-por-pr.md).
+
+## Pull request (PR)
+
+O pedido para juntar sua branch na `main`. É onde o Hermes CI roda e onde outra pessoa revisa.
+No Hermes, toda mudança entra por PR, inclusive as de ambiente.
+
+## rc
+
+*Release candidate*, ou candidata a versão. O rótulo `rc.N` (e `vX.Y.Z-rc.N`) é colocado nas
+imagens da [candidata](#candidata) N. É só um rótulo para pessoas: o deploy continua por digest.
+
+## Registry
+
+O "depósito" onde as [imagens](#imagem) ficam guardadas, como o [GHCR](#ghcr). O endereço vem do
+`hermes-org.yml` (por exemplo, `ghcr.io/acme`).
+
+## Relatório (hermes-report.json)
+
+O arquivo que toda execução gera com tudo o que aconteceu: plano, gates, achados, versões. O
+resumo do job, o portal e a CLI leem dele. Fica no artefato `hermes-report` da execução. Veja [hermes-report.json](hermes-report.md).
+
+## Release
+
+A página no GitHub com as notas de uma versão (`loja-api v1.5.0`), agrupadas em quebras,
+novidades e correções. É o CHANGELOG do target: não existe arquivo `CHANGELOG.md` para editar.
+
+## Rollback
+
+Voltar um ambiente para o digest anterior. Também é um PR: o Hermes abre sozinho quando o
+[smoke](#smoke) falha, ou você pede pelo workflow `hermes-rollback`. Em produção, ainda precisa
+de aprovação. Veja [fazer rollback](../guias/rollback.md).
+
+## Ruleset
+
+O conjunto de proteções da `main` no GitHub, aplicado pelo Hermes com o nome `hermes-main`: PR
+obrigatório, histórico linear, check `Hermes CI` obrigatório e nenhuma pessoa com bypass.
+
+## SAST
+
+Análise estática de segurança: lê o código procurando padrões perigosos, sem rodar a aplicação.
+É o gate `sast` (regra `SAS001`).
+
+## SBOM
+
+*Software Bill of Materials*: a lista de ingredientes do software, com todas as dependências e
+versões. É o gate `sbom` (regra `SBM001`).
+
+## SCA
+
+Análise das dependências de terceiros. No Hermes, o gate `sca` procura licenças proibidas ou
+restritas (regra `SCA001`).
+
+## SemVer
+
+Versionamento semântico: `MAJOR.MINOR.PATCH`, como `1.5.0`. MAJOR sobe quando quebra
+compatibilidade, MINOR quando há novidade, PATCH quando há correção. No Hermes, cada target tem
+a sua versão, calculada a partir dos [Conventional Commits](#conventional-commits). Veja
+[SemVer por target](../explicacao/semver-por-target.md).
 
 ## Smoke
-Health check HTTP depois que uma promoção entra num ambiente com `smoke: true`.
+
+Um teste rápido de "está vivo?" depois que uma promoção entra num ambiente com `smoke: true`: o
+Hermes chama o endereço de saúde do serviço (por exemplo, `/health`). Se falhar, ele abre um
+[rollback](#rollback) e não segue para o próximo ambiente. O nome vem da eletrônica: liga e vê
+se sai fumaça.
+
+## Squash
+
+Juntar todos os commits de um PR num só na hora do merge. A `main` fica com um commit por PR, e
+o **título do PR** vira a mensagem desse commit (por isso o `CMT001` confere o título). O
+`hermes setup org` deixa só o squash ligado nos repositórios governados.
+
+## Stack
+
+A tecnologia de um target. O Hermes suporta .NET (`*.sln`, `*.csproj`), Java (`pom.xml`,
+`build.gradle`) e Angular (`angular.json`). O arquivo da stack é o que faz uma pasta virar
+[target](#target).
+
+## Tag
+
+Um rótulo com nome. Numa imagem (`v1.5.0`, `rc.3`), é um apelido para um digest. No Git
+(`loja-api/v1.5.0`), marca o commit de uma versão. No Hermes, o deploy nunca usa tag. As tags
+`rc.N` e `vX.Y.Z-rc.N` da imagem podem mudar de imagem enquanto a candidata não entrou (uma
+candidata substituta reaproveita o número); as outras não mudam. Veja [tags de imagem e Git](tags.md).
 
 ## Target
-Unidade construível descoberta pelos arquivos da stack: `apps/<categoria>/<target>/` (ID
-`<target>`), `apps/<categoria>/<bc>/<sub>/` (ID `<bc>-<sub>`), `shared/libraries/<lib>/` (ID
-`<lib>`), a raiz do repositório (ID `root`) ou outro caminho (ID = caminho com `-`). O ID é usado
-na imagem, nos overlays, nos checks e nas tags.
+
+Cada parte do monorepo que pode ser construída, testada ou implantada sozinha: um serviço, um
+site, um worker, uma biblioteca. O Hermes descobre os targets pelo arquivo da
+[stack](#stack), sem lista manual. Cada um tem um [ID](#id-do-target) único, usado na imagem,
+nos overlays, nos checks e nas tags.
+
+## TechDocs
+
+A documentação de um serviço escrita em Markdown, com um `mkdocs.yml`, que o Backstage
+publica como site. Fica na pasta do target (`docs/` e `mkdocs.yml`). Num target na raiz do
+repositório, fica fora do hash de conteúdo (desde a v0.20.5); num target em `apps/`, conta para
+o hash como o resto da pasta.
+
+## Trunk-based
+
+Um jeito de trabalhar em que só existe uma branch principal (a `main`, o "tronco"). Todo mundo
+trabalha em branches curtas e PRs pequenos que voltam rápido para ela. Não existem branches
+`develop` ou `homolog`.
+
+## UAT
+
+*User Acceptance Testing*, ou teste de aceitação do usuário. No Hermes, é o
+[aceite](#aceite-uat) da candidata antes da produção.
 
 ## Waiver
-Exceção temporária a uma regra, com dono, justificativa e validade, em `.hermes/waivers.yml`.
+
+Uma exceção escrita e temporária a um gate, com dono, justificativa e data de validade, em
+`.hermes/waivers.yml`. Entra num PR próprio e não pode passar do limite de dias da org. Segredos
+e vulnerabilidades CRITICAL nunca podem ser dispensados. Veja [pedir um waiver](../guias/waivers.md).
 
 ## Wave
-Grupo de targets sem dependência entre si, que pode rodar em paralelo. As waves seguem a ordem das
-dependências.
+
+Um grupo de targets que não dependem um do outro e podem rodar ao mesmo tempo. As waves seguem a
+ordem das dependências: primeiro as bibliotecas, depois quem as usa.
+
+## Workflow reutilizável
+
+Um workflow do GitHub Actions que mora no engine e é chamado pelo [caller](#caller) de cada
+repositório. Assim a lógica de CI/CD fica num lugar só e todo repositório roda igual.

@@ -54,7 +54,7 @@ Como cada arquivo alterado é classificado:
 | `hermes.yml`, `.hermes/*`, `.github/*`, `global.json`, `Directory.*.props`, `nuget.config` | Todos os targets |
 | Dentro de um target | Esse target (o mais profundo) e todos os seus dependentes |
 | Raiz de bounded context (`apps/<categoria>/<bc>/`, fora dos subtargets) | Todos os subtargets do contexto |
-| `docs/*`, `*.md`, `LICENSE`, `infra/*`, `observability/*` | Nenhum target |
+| `docs/*`, `*.md`, `LICENSE`, `infra/*`, `observability/*` fora de um target | Nenhum target (um `*.md` dentro da pasta de um target conta como "dentro de um target") |
 | Qualquer outro | Todos os targets (conservador) |
 
 Selecionar um target não significa reconstruir a imagem: com o mesmo
@@ -117,7 +117,8 @@ hermes ci [--report F] [--engine-ref R] [--org hermes-org.yml] [--execute] [--re
 | `--base`, `--head` | — | Só local: base e head da comparação |
 
 No CI, lê o evento das variáveis `GITHUB_*`. Grava o resumo em `GITHUB_STEP_SUMMARY` (ou na saída
-padrão, localmente). Em PRs, também avalia `PRD001`, `ACE001`, `REL001` e `REL002`.
+padrão, localmente). Em PRs, também avalia `CMT001` (título do PR, desde a v0.21.0), `PRD001`,
+`ACE001`, `REL001` e `REL002`.
 
 ## `hermes promote`
 
@@ -133,8 +134,9 @@ que entrou na `main`:
 |---|---|
 | Build com digests novos | Abre `hermes: promover <1º ambiente> (<sha7>)` |
 | Merge de uma promoção para X | Roda o smoke de X (se `smoke: true`); abre a promoção do ambiente seguinte com o mesmo digest |
-| Merge de promoção para o ambiente anterior à produção | Abre `hermes: candidata <N> para <prod> (<sha7>)` e grava `rc.<N>` e `vX.Y.Z-rc.<N>` |
+| Merge de promoção para o ambiente anterior à produção | Abre `hermes: candidata <N> para <prod> (<sha7>)`, só com os targets cujo digest difere do de produção, e grava `rc.<N>` e `vX.Y.Z-rc.<N>`. Se nada difere: "nada a liberar" |
 | Merge de uma candidata | Abre `hermes: promover <prod> com a candidata <N> (<sha7>)` |
+| Ambiente de destino em `ciclo.entrega.pausar` | Não abre promoção, candidata nem PR de produção (desde a v0.21.0, nem para uma candidata aberta antes do congelamento); a cadeia para ali |
 | Merge do PR de produção | Libera: tag Git, tag `vX.Y.Z` na imagem e GitHub Release |
 | Smoke falhou | Abre o PR de rollback e não abre a etapa seguinte |
 | Merge de um rollback | Suspende a cadeia até o próximo build |
@@ -172,7 +174,8 @@ hermes setup org ORG --config hermes-org.yml [--apply]
 ```
 
 Requer `GH_TOKEN` (por exemplo, `export GH_TOKEN=$(gh auth token)`). Sem `--apply`, só mostra o
-plano. É idempotente. Veja o que ele aplica na [referência do hermes-org.yml](hermes-org-yml.md#o-que-hermes-setup-org-aplica).
+plano. É idempotente. Desde a v0.21.0, deixa só o squash ligado nos repositórios (desliga merge
+commit e rebase). Veja o que ele aplica na [referência do hermes-org.yml](hermes-org-yml.md#o-que-hermes-setup-org-aplica).
 
 ## `hermes-schemas`
 

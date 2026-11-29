@@ -14,7 +14,7 @@ mora aqui.
 version: 1
 engine:
   repo: acme/hermes-engine
-  ref: hermes/v0.20.0
+  ref: hermes/v0.21.0
 registry: ghcr.io/acme
 runner: ubuntu-latest
 aprovadores_padrao: [acme*plataforma]
@@ -64,7 +64,7 @@ governanca:
 | Arquivo | `<org>/.github:hermes-org.yml` igual ao local |
 | Variables da org (visibilidade `all`) | `HERMES_ENGINE_REPO`, `HERMES_ENGINE_REF`, `HERMES_REGISTRY`, `HERMES_RUNNER` |
 | Secret da org | Só confere se `HERMES_PAT` existe e mostra o comando para criá-lo |
-| Por repositório: merge | Squash, auto-merge e apagar branch depois do merge |
+| Por repositório: merge | Só squash (desliga merge commit e rebase, desde a v0.21.0), auto-merge e apagar branch depois do merge |
 | Por repositório: ruleset `hermes-main` | No branch padrão: sem deleção, sem force push, histórico linear, PR com `aprovacoes_minimas`, descarta aprovações antigas a cada push, `Hermes CI` exigido, sem bypass; merge queue se `fila_de_merge` |
 | Por repositório: environments | Um GitHub Environment por ambiente do `hermes.yml` |
 

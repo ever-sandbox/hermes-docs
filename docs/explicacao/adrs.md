@@ -1,26 +1,71 @@
 # Decisões (ADRs)
 
-As decisões de arquitetura do Hermes ficam no engine, em
-[`docs/adr/`](https://github.com/ever-sandbox/hermes-engine/tree/main/docs/adr), no formato curto
-**Contexto, Decisão, Consequências**. Um ADR aceito não é editado: é substituído por outro. Abaixo,
-o resumo de cada um.
+## O que é uma ADR?
 
-| # | Decisão | Em uma frase |
+**ADR** quer dizer *Architecture Decision Record*: registro de decisão de arquitetura. É um texto
+curto que responde três perguntas:
+
+1. **Contexto:** qual era o problema?
+2. **Decisão:** o que escolhemos fazer?
+3. **Consequências:** o que ganhamos e o que passa a custar?
+
+Pense na ata de uma reunião de condomínio. Daqui a dois anos, quando alguém perguntar "por que a
+garagem fecha às 22h?", a resposta está na ata, e não na memória de quem estava lá.
+
+Quando você estranhar algum comportamento do Hermes ("por que não posso mudar o `hermes.yml` no
+mesmo PR do código?"), a resposta quase sempre está numa ADR.
+
+## Como uma ADR nasce e morre
+
+```mermaid
+flowchart LR
+    P["Problema real"] --> PR["PR no engine com a<br/>ADR seguinte da numeração"]
+    PR --> R["Revisão"]
+    R --> A["Aceita<br/>e nunca mais editada"]
+    A --> N["Mudou de ideia?<br/>Nova ADR substitui a antiga"]
+```
+
+Uma ADR aceita **não é editada**. Se a decisão muda, escreve-se uma ADR nova que substitui a
+anterior. Assim o histórico fica inteiro.
+
+As ADRs do Hermes ficam no engine, em
+[`docs/adr/`](https://github.com/ever-sandbox/hermes-engine/tree/main/docs/adr).
+
+## As decisões do Hermes
+
+| # | Decisão | Em linguagem simples |
 |---|---|---|
-| [0001](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0001-orquestrador-fino.md) | Orquestrador fino, lógica no engine | O Actions só dispara; cada `run:` é uma chamada ao `hermes` e toda decisão é Python testável |
-| [0002](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0002-contratos-unicos.md) | Contratos únicos gerados dos modelos | Um contrato por propósito; JSON Schemas gerados dos modelos e conferidos no CI |
-| [0003](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0003-governanca-da-base.md) | Governança lida da branch base | Em PRs, config, waivers e política vêm da base; o PR não afrouxa o próprio gate |
-| [0004](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0004-so-endurece.md) | Política "só endurece" entre org e repo | Vale o mais rígido entre o piso da org e o repo; pedir menos gera `POL001` |
-| [0005](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0005-sem-org-fixa.md) | Nenhum nome de org no código | Tudo que é da org mora no `hermes-org.yml`; um guard reprova termos proibidos |
-| [0006](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0006-status-hermes-ci.md) | `Hermes CI` como commit status | Um nome fixo de check em todo repo, publicado sempre; job pulado não aprova |
-| [0007](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0007-promocao-por-pr.md) | Promoção por PR de digest | Ambiente = ponteiro de digest no overlay; cada promoção é um PR com o mesmo digest |
-| [0008](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0008-modo-desenvolvimento.md) | Modo desenvolvimento | Autoaprovação temporária (máx. 90 dias) pela etiqueta `hermes:aprovado`, visível como `DEV001` |
-| [0009](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0009-ids-do-padrao-de-monorepo.md) | IDs pelo padrão de monorepo | `<target>`, `<bc>-<sub>`, `<lib>`; a `.sln` define o target .NET |
-| [0010](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0010-smoke-e-rollback.md) | Smoke e rollback por PR | Smoke depois da promoção; falhou, abre rollback e para a cadeia |
-| [0011](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0011-assinatura-de-imagens.md) | Assinatura keyless | cosign com OIDC do Actions no build; `cosign verify` em todo PR de overlay |
-| [0012](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0012-candidata-e-aceite.md) | Candidata e aceite (UAT) | Conjunto congelado e aceito antes da produção; `ACE001`, `REL001`, `REL002` |
-| [0013](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0013-semver-por-target.md) | SemVer por target | Versão dos Conventional Commits; liberação com tag Git, tag de imagem e Release |
-| [0014](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0014-cache-por-conteudo.md) | Cache por conteúdo | Imagem reaproveitada pelo hash do conteúdo do target; config não reconstrói |
-| [0015](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0015-imagem-com-id-do-target.md) | Imagem com o ID do target | A imagem é `<registry>/<alvo>`, sem o produto (v0.20.0) |
+| [0001](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0001-orquestrador-fino.md) | Orquestrador fino, lógica no engine | O GitHub Actions só dispara. Cada `run:` é uma chamada ao `hermes` e toda decisão é Python testável. |
+| [0002](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0002-contratos-unicos.md) | Contratos únicos gerados dos modelos | Um arquivo por propósito. Os JSON Schemas saem dos modelos e são conferidos no CI. |
+| [0003](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0003-governanca-da-base.md) | Governança lida da branch base | Num PR, as regras vêm da base. O PR não afrouxa a própria prova. |
+| [0004](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0004-so-endurece.md) | Política "só endurece" entre org e repo | Vale o mais rígido entre o piso da org e o repo. Pedir menos gera `POL001`. |
+| [0005](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0005-sem-org-fixa.md) | Nenhum nome de org no código | Tudo que é da org mora no `hermes-org.yml`. O guard `literals` reprova termos proibidos. |
+| [0006](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0006-status-hermes-ci.md) | "Hermes CI" como commit status publicado pelo engine | Um nome fixo de check em todo repo, publicado sempre. Job pulado não aprova. |
+| [0007](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0007-promocao-por-pr.md) | Promoção por PR de digest | Ambiente é um digest escrito no overlay. Cada promoção é um PR com o mesmo digest. |
+| [0008](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0008-modo-desenvolvimento.md) | Modo desenvolvimento (autoaprovação temporária) | Por no máximo 90 dias, a etiqueta `hermes:aprovado` vale como aprovação de produção, com o aviso `DEV001`. |
+| [0009](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0009-ids-do-padrao-de-monorepo.md) | IDs e descoberta de targets pelo padrão de monorepo | Os IDs são `<target>`, `<bc>-<sub>` e `<lib>`. No .NET, a `.sln` define o target. |
+| [0010](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0010-smoke-e-rollback.md) | Smoke depois da promoção e rollback por PR | Depois de promover, o Hermes testa se o app sobe. Se falhar, abre o PR de rollback e para a cadeia. |
+| [0011](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0011-assinatura-de-imagens.md) | Assinatura keyless das imagens e verificação na promoção | O build põe um "lacre" (`cosign`) em cada imagem, e todo PR de overlay confere o lacre. |
+| [0012](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0012-candidata-e-aceite.md) | Candidata e aceite (UAT) antes da produção | Um pacote congelado é aceito por uma pessoa antes de prod (`ACE001`, `REL001`, `REL002`). |
+| [0013](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0013-semver-por-target.md) | SemVer por target a partir dos commits | A versão sai dos Conventional Commits. Liberar cria a tag Git, a tag de imagem e a Release. |
+| [0014](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0014-cache-por-conteudo.md) | Imagem reaproveitada pelo hash de conteúdo | Se o conteúdo do target não mudou, a imagem é reaproveitada. Mudar configuração não reconstrói. |
+| [0015](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0015-imagem-com-id-do-target.md) | Imagem com o ID do target | A imagem se chama `<registry>/<alvo>` (por exemplo `ghcr.io/acme/loja-api`), sem o nome do produto na frente. |
 
-Para propor uma decisão nova, abra um PR no engine com o ADR seguinte da numeração.
+## Onde cada ADR é explicada aqui
+
+| ADRs | Página |
+|---|---|
+| 0001, 0002, 0004, 0005, 0006 | [Arquitetura](arquitetura.md) |
+| 0003 | [Governança lida da base](governanca-da-base.md) |
+| 0007, 0010 | [Promoção por PR](promocao-por-pr.md) |
+| 0008 | [Modo desenvolvimento](../guias/modo-dev.md) |
+| 0009, 0015 | [Os padrões da plataforma](../comece-aqui/padroes.md) |
+| 0011 | [Assinatura das imagens](assinatura.md) |
+| 0012 | [Candidata e aceite](candidata-e-aceite.md) |
+| 0013 | [SemVer por target](semver-por-target.md) |
+| 0014 | [Cache por conteúdo](cache-por-conteudo.md) |
+
+## Quero propor uma decisão
+
+Abra um PR no engine com a ADR seguinte da numeração (hoje, a 0016), no formato
+**Contexto, Decisão, Consequências**.

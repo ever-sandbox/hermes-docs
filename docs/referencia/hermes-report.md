@@ -1,7 +1,8 @@
 # hermes-report.json
 
-O relatório de cada execução do Hermes. É a única fonte do resumo do job, do comentário do PR, do
-portal e do CLI. O workflow do engine o publica como artefato `hermes-report`.
+O relatório de cada execução do Hermes. É a única fonte do resumo do job, do portal e do CLI. O
+workflow do engine o publica como artefato `hermes-report`. O Hermes não comenta no PR: o
+resumo fica na página da execução (botão **Details** do check).
 
 - Schema: [`schemas/hermes-report.schema.json`](https://github.com/ever-sandbox/hermes-engine/blob/main/schemas/hermes-report.schema.json)
 - Identificador: `"schema": "hermes-report/v1"`.
@@ -13,7 +14,7 @@ portal e do CLI. O workflow do engine o publica como artefato `hermes-report`.
 ```json
 {
   "schema": "hermes-report/v1",
-  "engine": {"version": "0.20.0", "ref": "hermes/v0.20.0"},
+  "engine": {"version": "0.21.0", "ref": "hermes/v0.21.0"},
   "run": {
     "repo": "acme/loja",
     "sha": "96783b6f3e17facc97a78d7a35bf0c23500a339b",
@@ -74,7 +75,7 @@ portal e do CLI. O workflow do engine o publica como artefato `hermes-report`.
 |---|---|
 | `Event` | `pull_request`, `merge_group`, `push`, `schedule`, `dispatch`, `local` |
 | `CheckStatus` | `passed`, `failed`, `error`, `skipped:not-applicable`, `skipped:not-selected`, `skipped:inert`, `blocked`, `waived` |
-| `Enforcement` | `off` (não roda), `observe` (roda e informa), `block` (bloqueia o merge) |
+| `Enforcement` | `off` (não roda), `observe` (roda e informa), `warn` (roda e avisa, desde a v0.20.3), `block` (bloqueia o merge) |
 | `Gate` | `compliance`, `secrets`, `sast`, `test`, `vulnerability`, `signature`, `sca`, `sbom`, `dast` |
 | `CacheStatus` | `reused`, `executed`, `unknown` |
 | `TargetPlan` | `id`, `path` (`.` na raiz), `stack`, `selected`, `reasons` (o `--why`), `content_hash`, `cache` |

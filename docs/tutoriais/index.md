@@ -1,10 +1,23 @@
 # Tutoriais
 
-Tutoriais ensinam fazendo. Siga os passos na ordem, num ambiente de teste, e no fim você terá
-visto o ciclo inteiro funcionar.
+Tutoriais ensinam **fazendo**. Você segue os passos na ordem, num ambiente de teste, e no fim terá
+visto o ciclo inteiro funcionar com os próprios olhos. Não precisa saber DevOps: cada passo diz o
+que digitar e o que você deve ver (os checkpoints ✅).
 
 | Tutorial | O que você vai fazer | Tempo |
 |---|---|---|
 | [Do zero à produção](do-zero-ao-prod.md) | Preparar a org, adotar um repositório e levar uma mudança do PR até a liberação em produção, terminando com um rollback | 1 a 2 horas |
 
-Depois do tutorial, os [guias](../guias/index.md) cobrem as tarefas do dia a dia.
+```mermaid
+flowchart LR
+    A["Preparar a org"] --> B["Adotar o repositório"]
+    B --> C["PR e build"]
+    C --> D["dev e homolog"]
+    D --> E["Candidata e aceite"]
+    E --> F["Produção e liberação"]
+    F --> G["Rollback"]
+```
+
+Antes de começar, se quiser entender o "porquê" de cada etapa, leia
+[o ciclo do Hermes](../comece-aqui/o-ciclo.md). Depois do tutorial, os [guias](../guias/index.md)
+cobrem as tarefas do dia a dia.

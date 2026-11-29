@@ -20,7 +20,7 @@ waivers:
 | Campo | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `version` | `1` | sim | Versão do contrato |
-| `waivers[].regra` | identificador | sim | Regra dispensada (ex.: `sast`) |
+| `waivers[].regra` | identificador | sim | Nome do gate dispensado: `test`, `sast`, `vulnerability`, `sca` ou `sbom` |
 | `waivers[].alvo` | caminho ou nulo | não | Diretório do target; vazio vale para o repositório inteiro |
 | `waivers[].dono` | usuário ou `<org>*<time>` | sim | Responsável pela exceção |
 | `waivers[].justificativa` | texto 20–500 | sim | Por que a exceção existe |
@@ -34,3 +34,11 @@ nunca dispensável), `GOV008` (waiver junto com outras mudanças).
     O waiver ativo dispensa o achado do gate `regra` no target `alvo` (ou no repositório inteiro,
     sem `alvo`): o achado vira `info` e o gate fica `waived`. Veja
     [pedir um waiver](../guias/waivers.md).
+
+!!! warning "O que nenhum waiver dispensa"
+    - Os gates da lista `waivers.nunca_dispensaveis` da org (padrão `secrets` e
+      `critical-vuln`). Um waiver para eles gera `WAI003`.
+    - Achados marcados como não dispensáveis no [catálogo](regras.md): configuração, política,
+      governança, produção, o título do PR (`CMT001`) e a assinatura (`SIG001`, `SIG002`).
+      Um waiver com `regra: signature` não gera erro, mas não dispensa nada.
+    - Vulnerabilidades CRITICAL, nem com `regra: vulnerability`.

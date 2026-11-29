@@ -13,7 +13,7 @@ name: hermes
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled]   # labeled: aprovação em modo dev
+    types: [opened, synchronize, reopened, edited, labeled]   # edited: título; labeled: modo dev
   pull_request_review:
     types: [submitted]   # reavalia a aprovação de produção
   merge_group:
@@ -29,19 +29,26 @@ permissions:
 
 jobs:
   hermes:
-    uses: acme/hermes-engine/.github/workflows/ci.yml@hermes/v0.20.0
+    uses: acme/hermes-engine/.github/workflows/ci.yml@hermes/v0.21.0
     with:
-      engine-ref: hermes/v0.20.0
+      engine-ref: hermes/v0.21.0
     secrets:
       hermes-token: ${{ secrets.HERMES_PAT }}
 ```
 
 | Evento | Por quê |
 |---|---|
-| `pull_request` (`labeled`) | Ciclo do PR; `labeled` reavalia a etiqueta `hermes:aprovado` no modo dev |
+| `pull_request` | Ciclo do PR |
+| `pull_request` (`edited`) | Reavalia o `CMT001` quando o título do PR muda (desde a v0.21.0) |
+| `pull_request` (`labeled`) | Reavalia a etiqueta `hermes:aprovado` no modo dev |
 | `pull_request_review` | Reavalia `PRD001`/`ACE001` quando alguém aprova |
 | `merge_group` | Merge queue, quando `fila_de_merge` está ligada |
 | `push` na `main` | Build, publicação, assinatura e promoção |
+
+!!! warning "Atualizando para a v0.21.0"
+    O `hermes init` nunca sobrescreve o caller. Num repositório adotado antes da v0.21.0,
+    acrescente `edited` em `pull_request.types` à mão, junto com a troca de versão. Sem isso,
+    corrigir o título do PR não reavalia o `CMT001`: seria preciso um push novo.
 
 ## Workflow reutilizável `ci.yml` (engine)
 

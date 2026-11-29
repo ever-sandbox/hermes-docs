@@ -24,11 +24,26 @@ theme:
 plugins:
   - techdocs-core
 
+# Diagramas Mermaid (```mermaid). O mkdocs-material desenha no site público; no Backstage, o
+# TechDocs precisa do addon de Mermaid instalado no portal.
+markdown_extensions:
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
 extra_css:
   - stylesheets/extra.css
 
 nav:
   - Início: index.md
+  - Comece aqui:
+      - comece-aqui/index.md
+      - Seu primeiro dia: comece-aqui/primeiro-dia.md
+      - O ciclo do Hermes: comece-aqui/o-ciclo.md
+      - Os padrões da plataforma: comece-aqui/padroes.md
+      - "Do commit à produção: imagens e rc": explicacao/o-que-vai-para-producao.md
   - Tutoriais:
       - tutoriais/index.md
       - Do zero à produção: tutoriais/do-zero-ao-prod.md
