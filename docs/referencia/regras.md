@@ -81,7 +81,8 @@ título: o caller escuta `pull_request: edited` e o `Hermes CI` é reavaliado. F
 ## `ENV001`: ambiente congelado
 
 Desde a v0.23.0, um ambiente em `ciclo.entrega.pausar` não recebe mudança nem por um PR que já
-estava aberto antes do congelamento. No CI do PR, o Hermes olha cada arquivo alterado e descobre
+estava aberto antes do congelamento. Desde a v0.24.0, com a fila de merge ligada, isso vale até
+para um PR que já estava verde: a fila roda o `ENV001` de novo contra a `main` atual. No CI do PR, o Hermes olha cada arquivo alterado e descobre
 de qual ambiente ele é:
 
 | Arquivo alterado | Ambiente |

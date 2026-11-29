@@ -18,7 +18,7 @@ hermes --version
 | `hermes init` | Cria os arquivos do Hermes no repositório, sem sobrescrever nada |
 | `hermes doctor` | Checklist local: git, contratos, caller, targets, padrão, kustomize |
 | `hermes ci` | Ciclo completo de uma execução de CI; grava `hermes-report.json` e o resumo |
-| `hermes promote` | Abre o PR de promoção/candidata/produção, roda o smoke e libera versões |
+| `hermes promote` | Abre o PR de promoção/candidata/produção, roda o smoke e libera versões; com `--ambiente`, abre sob demanda |
 | `hermes rollback` | Abre o PR que devolve um ambiente ao digest anterior |
 | `hermes status` | Publica o commit status `Hermes CI` |
 | `hermes comment` | Cria ou atualiza o comentário do Hermes no PR com o relatório |
@@ -83,7 +83,7 @@ hermes init [--produto X] [--engine-repo O/R] [--engine-ref hermes/vX.Y.Z] [--re
 | `--dry-run` | — | Só mostra o que seria criado |
 
 Cria `hermes.yml`, `.hermes/waivers.yml`, `.github/workflows/hermes.yml`,
-`.github/workflows/hermes-rollback.yml` e, com registry, `infra/kubernetes/kustomize/<alvo>/base/`
+`.github/workflows/hermes-rollback.yml`, `.github/workflows/hermes-promover.yml` (desde a v0.25.0) e, com registry, `infra/kubernetes/kustomize/<alvo>/base/`
 (`kustomization.yaml` e `deployment.yaml`) para cada target com `Dockerfile`. **Nunca
 sobrescreve.** Sempre sai com 0 quando conclui.
 
@@ -122,7 +122,9 @@ hermes ci [--report F] [--engine-ref R] [--org hermes-org.yml] [--execute] [--re
 
 No CI, lê o evento das variáveis `GITHUB_*`. Grava o resumo em `GITHUB_STEP_SUMMARY` (ou na saída
 padrão, localmente). Em PRs, também avalia `CMT001` (título do PR, desde a v0.21.0), `PRD001`,
-`ACE001`, `REL001`, `REL002` e `ENV001` (ambiente congelado, desde a v0.23.0).
+`ACE001`, `REL001`, `REL002` e `ENV001` (ambiente congelado, desde a v0.23.0). Desde a v0.24.0,
+na fila de merge (`merge_group`), descobre o PR pela branch `gh-readonly-queue/<base>/pr-<N>-<sha>`
+e roda essas mesmas regras contra a `main` atual.
 
 ## `hermes promote`
 
@@ -147,6 +149,24 @@ que entrou na `main`:
 
 Grava `smoke` e `delivery` no relatório. Se o smoke não puder rodar (infraestrutura), nada é
 promovido e sai com 4.
+
+### Sob demanda: `hermes promote --ambiente`
+
+```
+hermes promote --ambiente X [--target T]... [--motivo M] [--repo DIR]
+```
+
+Desde a v0.25.0. Abre agora o mesmo PR que a cadeia abriria para o ambiente `X`, com os digests
+que estão hoje no ambiente de origem (`promove_de`). Para o ambiente de produção, abre a
+candidata. É o que o workflow `hermes-promover.yml` (e o botão **Promover** do portal) roda.
+Veja o [guia](../guias/promover-sob-demanda.md).
+
+| Código | Quando |
+|---|---|
+| 0 | PR aberto ou atualizado, ou "nada a promover" |
+| 2 | Ambiente inexistente, sem `promove_de`, ou target sem imagem na origem |
+| 3 | Ambiente congelado em `ciclo.entrega.pausar` |
+| 4 | Sem `HERMES_TOKEN` ou falha da API do GitHub |
 
 ## `hermes rollback`
 

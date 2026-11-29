@@ -91,7 +91,7 @@ Use sempre uma versão fixa do engine (`hermes/vX.Y.Z`). Refs móveis, como `mai
 nos contratos.
 
 ```bash
-uv tool install git+https://github.com/acme/hermes-engine@hermes/v0.23.1
+uv tool install git+https://github.com/acme/hermes-engine@hermes/v0.25.0
 hermes --version
 ```
 
@@ -107,7 +107,7 @@ org": de onde vem o Hermes, onde ficam as imagens e quem aprova produção. Crie
 version: 1
 engine:
   repo: acme/hermes-engine        # de onde vêm o CLI e os workflows
-  ref: hermes/v0.23.1             # versão padrão da org
+  ref: hermes/v0.25.0             # versão padrão da org
 registry: ghcr.io/acme            # prefixo das imagens
 runner: ubuntu-latest
 aprovadores_padrao: [acme*plataforma]   # usuário ou <org>*<time>
@@ -147,7 +147,7 @@ hermes setup org acme --config hermes-org.yml
     ```
     [criar    ] acme/.github:hermes-org.yml
     [criar    ] variable HERMES_ENGINE_REPO  acme/hermes-engine
-    [criar    ] variable HERMES_ENGINE_REF  hermes/v0.23.1
+    [criar    ] variable HERMES_ENGINE_REF  hermes/v0.25.0
     [criar    ] variable HERMES_REGISTRY  ghcr.io/acme
     [criar    ] variable HERMES_RUNNER  ubuntu-latest
     [pendente ] secret HERMES_PAT  rode: gh secret set HERMES_PAT --org acme --visibility all < ~/.pat
@@ -230,7 +230,7 @@ seguranca:
   modo: observe               # observe | warn | block
 
 engine:
-  ref: hermes/v0.23.1
+  ref: hermes/v0.25.0
 ```
 
 Agora configure o **smoke** do target: o teste rápido de "o serviço subiu?" que roda depois de

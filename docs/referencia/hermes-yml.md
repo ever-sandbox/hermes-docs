@@ -47,7 +47,7 @@ alvos:
       caminho: /health
 
 engine:
-  ref: hermes/v0.23.1
+  ref: hermes/v0.25.0
 ```
 
 ## Raiz
@@ -105,9 +105,10 @@ do Hermes (título `hermes: rollback` e branch `hermes/rollback-`). Veja a
 !!! warning "O `ENV001` precisa de uma execução nova do CI"
     A regra só reprova quando o CI do PR roda depois do congelamento (push, edição do título,
     revisão ou atualização da branch). O PR de produção sempre passa por isso, porque a
-    aprovação dispara o CI. Um PR de ambiente não produtivo com o check verde de antes do
-    congelamento ainda pode ser mergeado: não faça o merge dele enquanto o ambiente estiver
-    congelado.
+    aprovação dispara o CI. Com a [fila de merge](glossario.md#fila-de-merge-merge-queue) ligada
+    (desde a v0.24.0), a fila roda o `ENV001` de novo antes de qualquer merge. Sem a fila, um PR
+    de ambiente não produtivo com o check verde de antes do congelamento ainda pode ser
+    mergeado: não faça o merge dele enquanto o ambiente estiver congelado.
 
 A cadeia **para** no ambiente congelado: o Hermes não pula para o ambiente seguinte. Os
 ambientes anteriores continuam recebendo promoções. O log do job diz, por exemplo,
@@ -126,7 +127,7 @@ build ou de uma promoção). A próxima promoção acontece no próximo merge qu
 | `posmortem_horas` | inteiro 1–240 | `48` | Prazo do pós-mortem |
 
 !!! note "Hotfix ainda não tem fluxo próprio"
-    O contrato já aceita a política de hotfix e o canal `hotfix_pr`, mas a `hermes/v0.23.1` não
+    O contrato já aceita a política de hotfix e o canal `hotfix_pr`, mas a `hermes/v0.25.0` não
     tem um fluxo separado de hotfix: uma correção urgente segue o ciclo normal. A linha de
     manutenção `release/X.Y` está no [roadmap](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/roadmap.md).
 

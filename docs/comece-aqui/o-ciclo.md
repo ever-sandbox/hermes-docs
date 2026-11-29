@@ -51,7 +51,7 @@ sequenceDiagram
     Dev->>GH: abre o PR
     H-->>GH: check Hermes CI
     Rev->>GH: revisa o código
-    Dev->>GH: merge na main (squash)
+    Dev->>GH: merge na main (squash, pela fila de merge)
     H->>H: build único da imagem (ou reaproveita)
     H->>GH: abre "hermes: promover dev (sha7)"
     GH->>GH: auto-merge quando o Hermes CI passa
@@ -149,6 +149,10 @@ Como fazer: [Seu primeiro dia](primeiro-dia.md).
 ### 3. Merge na main
 
 - **Quem age:** você (depois da revisão, se o time exige).
+- **Fila de merge:** quando a org liga a fila (`fila_de_merge`), o botão vira **Merge when
+  ready**. O PR entra numa fila e o `Hermes CI` roda de novo, agora contra a `main` de agora
+  (que pode ter mudado desde que o seu PR ficou verde). Se passar, entra; se não, o PR sai da
+  fila com o motivo no check. Veja [Fila de merge](../referencia/glossario.md#fila-de-merge-merge-queue).
 - **O que acontece:** o PR entra na `main` como um commit só (squash). A mensagem desse
   commit é o **título do PR** seguido da **descrição do PR**, e é dela que sai a versão. Os
   commits intermediários da branch não entram.
