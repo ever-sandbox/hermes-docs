@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Único check exigido pelo ruleset: o site precisa compilar sem avisos.
+  # Único check exigido pelo ruleset: as duas configurações precisam compilar sem avisos.
   build:
     name: Hermes CI
     runs-on: ubuntu-latest
@@ -26,7 +26,10 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: python -m pip install -r requirements.txt
-      - run: mkdocs build --strict
+      # TechDocs (Backstage): mkdocs.yml com o plugin techdocs-core. Só valida; não é publicado.
+      - run: mkdocs build --strict --site-dir ${{ runner.temp }}/techdocs
+      # Site público (GitHub Pages): mkdocs.site.yml, que herda o mkdocs.yml. Gera ./site.
+      - run: mkdocs build --strict --config-file mkdocs.site.yml
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:

@@ -1,0 +1,118 @@
+# Site público (GitHub Pages). Herda o mkdocs.yml (navegação, metadados, extra_css) e troca o
+# plugin techdocs-core pelo tema Material completo: paleta da marca, fontes, recursos de navegação
+# e diagramas Mermaid com zoom.
+#
+#   mkdocs serve -f mkdocs.site.yml
+#   mkdocs build --strict -f mkdocs.site.yml
+#
+# Como o INHERIT mescla: dicionários são mesclados chave a chave (theme, por exemplo); listas são
+# SUBSTITUÍDAS por inteiro (plugins, markdown_extensions, extra_css, theme.features). Por isso as
+# listas abaixo estão completas, e não só com o que muda.
+INHERIT: mkdocs.yml
+
+theme:
+  name: material
+  language: pt-BR
+  logo: assets/hermes-icon.svg
+  favicon: assets/hermes-icon.png
+  icon:
+    repo: fontawesome/brands/github
+  font:
+    text: Inter
+    code: JetBrains Mono
+  palette:
+    # Automático (segue o sistema), claro e escuro. "custom" usa as cores de extra.css.
+    - media: "(prefers-color-scheme)"
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-auto
+        name: Usar o tema claro
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Usar o tema escuro
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Seguir o sistema
+  features:
+    - navigation.instant
+    - navigation.instant.progress
+    - navigation.tracking
+    - navigation.tabs
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - search.share
+    - toc.follow
+    - content.code.copy
+    - content.action.edit
+
+plugins:
+  - search:
+      lang: pt
+
+# Mesmo conjunto de extensões que o techdocs-core liga, para as páginas renderizarem igual nos dois
+# lugares. A diferença é a fence de Mermaid: a classe "hermes-mermaid" tira os diagramas da
+# integração do Material (que desenha num shadow DOM fechado) e deixa o diagramas.js desenhá-los.
+markdown_extensions:
+  - toc:
+      permalink: true
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - mdx_truly_sane_lists
+  - pymdownx.betterem:
+      smart_enable: all
+  - pymdownx.caret
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.magiclink
+  - pymdownx.mark
+  - pymdownx.smartsymbols
+  - pymdownx.snippets:
+      restrict_base_path: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: hermes-mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.tilde
+
+extra_css:
+  - stylesheets/extra.css
+  - stylesheets/site.css
+
+extra_javascript:
+  - javascripts/diagramas.js
+
+extra:
+  generator: false
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/ever-sandbox/hermes-engine
+      name: hermes-engine no GitHub
