@@ -4,7 +4,8 @@ O `Hermes CI` é o check que decide se o seu PR pode entrar. Ele é um commit st
 último job do workflow do engine e só fica verde se **todos** os jobs exigidos terminaram com
 sucesso.
 
-Este guia mostra onde olhar, como ler o que aparece e como resolver os casos mais comuns.
+Este guia mostra onde olhar, como ler o que aparece e como resolver os casos mais comuns. Na
+maioria das vezes, a resposta já está no **comentário do Hermes** no próprio PR.
 
 ## Quando usar este guia
 
@@ -24,12 +25,13 @@ Este guia mostra onde olhar, como ler o que aparece e como resolver os casos mai
 flowchart TD
     START["Hermes CI vermelho"] --> APARECE{"O check Hermes CI aparece no PR?"}
     APARECE -- "não" --> NAO["Workflow não rodou: rode hermes doctor e confira o caller"]
-    APARECE -- "sim" --> DET["Clique em Details e abra o job 'plano e gates'"]
-    DET --> ID["Leia o ID do achado, ex.: CFG012, PRD001, TST001"]
+    APARECE -- "sim" --> COM["Leia o comentário do Hermes no PR<br/>ou clique em Details"]
+    COM --> ID["Leia o ID do achado, ex.: CFG012, PRD001, TST001"]
     ID --> TIPO{"Que tipo de achado?"}
     TIPO -- "CFG: configuração" --> CFG["Corrija hermes.yml, waivers.yml ou overlays"]
     TIPO -- "CMT: título do PR" --> CMT["Edite o título do PR, sem push"]
     TIPO -- "PRD ou ACE: aprovação" --> APR["Peça a aprovação a alguém da lista"]
+    TIPO -- "ENV: ambiente congelado" --> ENV["Espere ou descongele num PR próprio"]
     TIPO -- "TST, SAS, VUL, SCA, SBM: gate" --> GATE["Corrija o código ou peça um waiver"]
     TIPO -- "SEC: segredo" --> SEC["Remova o segredo e revogue a credencial"]
     TIPO -- "POL, GOV, REL, SIG: política" --> POL["Veja a tabela de casos comuns"]
@@ -39,18 +41,119 @@ flowchart TD
     LOCAL --> PUSH["Corrija, faça push e o CI roda de novo"]
 ```
 
+## Como ler o comentário do Hermes no seu PR
+
+Desde a v0.22.0, a cada execução do CI o Hermes deixa **um comentário** no seu PR com o
+resultado. Ele não cria um comentário novo a cada push: **atualiza o mesmo**, então o que está
+ali é sempre o da última execução. O conteúdo é o mesmo do resumo do job, só que no lugar onde
+você já está.
+
+Um comentário de CI aprovado, com um aviso, fica assim no Markdown (no GitHub, ele aparece
+formatado, com cores e ícones):
+
+```markdown
+<h3><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.23.0/assets/hermes-icon.png" width="26" height="26" align="top" alt="Hermes"> Hermes · ✅ CI aprovado</h3>
+<sub><b>ACME</b> · commit <code>a1b2c3d</code> · nível <b>wood</b> · modo <b>block</b></sub>
+
+<!-- hermes:relatorio -->
+
+> [!TIP]
+> **Tudo certo.** O PR pode seguir para revisão e merge. Há 1 aviso(s) para olhar com calma.
+
+#### ⚠️ Avisos
+
+| Regra | O que aconteceu | Como corrigir |
+|---|---|---|
+| `DEV001` | MODO DESENVOLVIMENTO ATIVO até 2026-12-31: o autor pode aprovar a própria promoção. | Desligue governanca.modo_dev no hermes-org.yml antes de ir para produção real. |
+
+#### Gates
+
+| Gate | Exigência | Resultado |
+|---|---|---|
+| Conformidade | bloqueia | ✅ aprovado |
+| Segredos | bloqueia | ✅ aprovado |
+
+<details>
+<summary>🧭 Plano: 1 de 1 target(s)</summary>
+
+| Target | Stack | Imagem | Por que entrou |
+|---|---|---|---|
+| `root` | dotnet | — | entrada global alterada: hermes.yml |
+
+**Ordem de execução (ondas):**
+
+1. `root`
+
+</details>
+
+<details>
+<summary>🏷️ Versões que este código vai gerar</summary>
+
+| Target | Atual | Próxima | Nível |
+|---|---|---|---|
+| `root` | 0.1.0 | **0.1.1** | patch |
+
+</details>
+
+---
+<sub><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.23.0/assets/hermes-icon.png" width="14" height="14" align="top" alt="Hermes"> Hermes v0.23.0 · ACME · <a href="https://github.com/acme/loja/actions/runs/123456789">execução</a> · <a href="https://docs.acme.example.com/hermes/">documentação</a></sub>
+```
+
+Leia de cima para baixo:
+
+| Parte | O que diz | O que fazer |
+|---|---|---|
+| **Cabeçalho** | ✅ CI aprovado ou ❌ CI reprovado, a organização, o commit avaliado e o nível e o modo de segurança | Confira se o commit é o último que você enviou |
+| **Veredito** (caixa colorida) | Verde (`TIP`): pode seguir para revisão e merge. Vermelho (`CAUTION`): quantos bloqueios impedem o merge | Se estiver vermelho, vá para a tabela de bloqueios |
+| **⛔ Bloqueios** | Só aparece quando algo trava o merge. Cada linha tem a regra, o que aconteceu (e onde, em letra menor) e **como corrigir** | Siga a coluna "Como corrigir". O check roda de novo a cada push |
+| **⚠️ Avisos** | Coisas para olhar com calma, que não travam o merge | Leia; resolva quando fizer sentido |
+| **Gates** | Cada verificação, se ela bloqueia, avisa ou só observa, e o resultado: ✅ aprovado, ❌ reprovado, 💥 erro, ⛔ bloqueado, 🟡 dispensado | Um ❌ num gate que "bloqueia" é o que deixa o check vermelho |
+| **🧭 Plano** (recolhido) | Quais targets entraram e por quê, se a imagem foi ♻️ reaproveitada ou 🔨 construída, e a ordem (ondas) | Abra quando um target entrou (ou não entrou) e você não esperava |
+| **🏷️ Versões** (recolhido) | A versão atual e a próxima de cada target, e o nível (major, minor, patch) | Confira se o tipo do título do PR gera a versão que você quer |
+| **🔎 Informações** (recolhido) | Achados só informativos, como um gate dispensado por waiver | Nada a fazer, em geral |
+| **Rodapé** | Versão do Hermes, organização, link da **execução** (o log completo) e da documentação | Clique em "execução" para ver o log |
+
+Quando o CI reprova, o veredito e a tabela de bloqueios ficam assim (exemplo com um título de
+PR fora do padrão):
+
+```markdown
+> [!CAUTION]
+> **1 bloqueio(s) impedem o merge.** Cada um diz abaixo como corrigir; o check roda de novo a cada push.
+
+#### ⛔ Bloqueios
+
+| Regra | O que aconteceu | Como corrigir |
+|---|---|---|
+| `CMT001` | título do PR fora do padrão Conventional Commits: 'Ajustes no cupom'<br><sub>título do PR</sub> | edite o título do PR para '<tipo>(<target>): <descrição>', ... ex.: 'fix(loja-api): corrige o frete'. ... |
+```
+
+!!! info "Detalhes do comentário"
+    - A linha `<!-- hermes:relatorio -->` é invisível no GitHub: é como o Hermes reconhece o
+      próprio comentário para atualizá-lo. Não apague o comentário; se apagar, a próxima
+      execução cria outro.
+    - O autor do comentário é a conta dona do token de automação (`HERMES_PAT`).
+    - O comentário **nunca** muda o resultado do check. Se o Hermes não conseguir comentar, o
+      check continua valendo e o resumo do job continua lá.
+    - PR vindo de **fork** não recebe comentário (o GitHub não entrega o token a ele). Use o
+      resumo do job.
+    - O comentário só é atualizado em execuções do evento `pull_request` (abrir, push, editar o
+      título, etiqueta). Depois de uma aprovação, o check é reavaliado, mas o comentário fica
+      como estava.
+
 ## Passo a passo
 
 ### 1. Ache o achado
 
-1. No PR, clique em **Details** ao lado do `Hermes CI`. Ou abra a execução do workflow
-   `hermes` na aba **Actions**.
-2. Abra o job **plano e gates**. O resumo do job (**Summary**) mostra:
+1. Leia o **comentário do Hermes** no PR. Na maioria dos casos, ele basta.
+2. Para o log completo, clique em **Details** ao lado do `Hermes CI` (ou no link "execução" do
+   rodapé do comentário). Ou abra a execução do workflow `hermes` na aba **Actions**.
+3. Abra o job **plano e gates**. O resumo do job (**Summary**) tem o mesmo conteúdo do
+   comentário:
     - a tabela de gates, com o estado de cada um: ✅ passou, ❌ falhou, 💥 erro, ⛔ bloqueado,
       🟡 dispensado;
     - o plano: quais targets entraram e **por quê**;
     - os achados, cada um com o ID da regra, a mensagem e o **como corrigir**.
-3. O mesmo conteúdo está no artefato `hermes-report` (arquivo `hermes-report.json`) e no
+4. O mesmo conteúdo está no artefato `hermes-report` (arquivo `hermes-report.json`) e no
    [portal](ler-portal.md), na página do PR.
 
 Todo achado tem um ID no formato `ABC123`. As letras dizem o assunto (por exemplo, `CFG` é
@@ -64,7 +167,7 @@ O código de saída diz o **tipo** de problema:
 |---|---|---|
 | 1 | Um check falhou (teste, scan) | Gate com ❌ e o log do contêiner |
 | 2 | Configuração inválida | `hermes.yml`, `waivers.yml`, `hermes-org.yml` |
-| 3 | Bloqueado por política | Achados `POL`, `CMT`, `GOV`, `PRD`, `ACE`, `REL`, `SIG` |
+| 3 | Bloqueado por política | Achados `POL`, `CMT`, `GOV`, `PRD`, `ACE`, `REL`, `ENV`, `SIG` |
 | 4 | Erro de infraestrutura | Clone raso, token ausente, registry, API do GitHub |
 
 Com vários achados, vale o mais grave nesta ordem: 4 > 2 > 3 > 1. Resolva primeiro o de código
@@ -95,11 +198,14 @@ Faça a correção, `git push`, e o CI roda de novo sozinho. Dois casos não pre
 - **Título do PR (`CMT001`):** edite o título no GitHub. O CI é reavaliado quando o PR é
   editado.
 - **Aprovação (`PRD001`, `ACE001`):** o CI é reavaliado quando alguém envia a revisão.
+- **Ambiente congelado (`ENV001`):** depois que o ambiente for descongelado num PR próprio,
+  clique em **Update branch** no seu PR (ou faça merge da `main` na branch) para o CI rodar de
+  novo.
 
 ## Como saber que deu certo
 
 - `hermes ci --base origin/main` termina com código 0 no seu computador.
-- No PR, o resumo do job mostra `Hermes CI ✅ aprovado` e o check fica verde.
+- No PR, o comentário do Hermes mostra **✅ CI aprovado** e o check fica verde.
 
 ## Casos comuns
 
@@ -120,11 +226,13 @@ Faça a correção, `git push`, e o CI roda de novo sozinho. Dois casos não pre
 | `SIG001` | A imagem não foi assinada no build | O caller precisa de `permissions: id-token: write` (`hermes doctor` acusa). Não é dispensável |
 | `SIG002` | Digest no overlay sem assinatura do workflow do engine para este repo | Promova a partir de um build do Hermes. Não é dispensável |
 | `PRD001`, `ACE001` | Falta aprovação ou aceite válido | Veja [Aprovar uma produção](aprovar-producao.md) |
+| `ENV001` | O PR muda o overlay, a candidata ou o aceite de um ambiente que está em `ciclo.entrega.pausar` no `hermes.yml` da `main` (ambiente congelado). Vale até para PR aberto antes do congelamento | Espere o time descongelar. Para descongelar, tire o ambiente de `pausar` num PR **só com essa mudança** (no próprio PR não adianta: a regra lê a `main`). Depois do merge, atualize a branch do PR. Rollback pelo Hermes passa. Não é dispensável. Veja a [regra](../referencia/regras.md#env001-ambiente-congelado) |
 | `REL001`, `REL002` | Arquivo de `infra/releases/` alterado, ou digest de prod fora de candidata aceita | Veja [Aprovar uma produção](aprovar-producao.md#problemas-comuns) |
 | `WAI001`, `WAI002`, `WAI003` | Waiver vencido, longo demais ou para regra que nunca se dispensa | Veja [Pedir um waiver](waivers.md#problemas-comuns) |
 | Código 4 e "clone raso" | Checkout com `fetch-depth: 1` | O workflow do engine usa `fetch-depth: 0`. No seu computador, `git fetch --unshallow` |
 | `HERMES_TOKEN ausente` no `promote` | O secret `HERMES_PAT` não existe ou não chega ao caller | `hermes setup org` mostra como criar. O caller passa `hermes-token: ${{ secrets.HERMES_PAT }}` |
 | Editei o título e o `Hermes CI` não rodou de novo | O caller não escuta `edited` (caller anterior à v0.21.0) | Atualize o caller: `pull_request` precisa de `types: [opened, synchronize, reopened, edited, labeled]`. Compare com o [caller de referência](../referencia/workflows.md) |
+| O comentário do Hermes não aparece no PR | PR de fork, `HERMES_PAT` ausente ou sem permissão de escrever no PR, ou engine anterior à v0.22.0 | O check e o resumo do job continuam valendo. Confira o log do passo `hermes comment`: ele diz por que não publicou |
 | `Hermes CI` nunca aparece | O workflow não rodou (caller ausente, evento não escutado) | `hermes doctor` confere o caller. Compare com o [caller de referência](../referencia/workflows.md) |
 | `ENG001` (info) | O nível pede gates que esta versão do engine ainda não executa (ex.: `dast`) | Só informativo |
 

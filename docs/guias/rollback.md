@@ -47,7 +47,9 @@ flowchart TD
 4. Preencha o **ambiente** (ex.: `prod`) e o **motivo**.
 5. Clique em **Run workflow** de novo para confirmar.
 6. Espere o workflow terminar. Ele abre o PR `hermes: rollback <ambiente> (<sha7>)`, na branch
-   `hermes/rollback-<ambiente>-<sha7>`. O PR lista os arquivos alterados e o motivo.
+   `hermes/rollback-<ambiente>-<sha7>`. A descrição do PR começa com o alerta **WARNING**
+   "Rollback de <ambiente>", que diz como o PR entra, e traz o motivo e a lista dos arquivos
+   restaurados.
 7. Faça o merge do PR, conforme o tipo do ambiente:
     - **Ambiente automático** (ex.: `dev`): o PR já vem com auto-merge. Entra sozinho quando o
       `Hermes CI` passar.
@@ -55,6 +57,12 @@ flowchart TD
       o digest de destino precisa ter estado numa candidata aceita (`REL002`). Veja
       [Aprovar uma produção](aprovar-producao.md).
     - **Outros ambientes** (ex.: `homolog`): revise e faça o merge.
+
+!!! tip "Rollback funciona em ambiente congelado"
+    Se o ambiente está em `ciclo.entrega.pausar`, o rollback do Hermes passa mesmo assim: a
+    regra `ENV001` (desde a v0.23.0) deixa passar o PR com título `hermes: rollback` e branch
+    `hermes/rollback-`. Não é preciso descongelar para voltar a versão. Um PR feito à mão que
+    mexe no overlay do ambiente congelado é barrado.
 
 ## Passo a passo: rollback manual pelo terminal
 
