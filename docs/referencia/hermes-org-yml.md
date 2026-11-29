@@ -14,7 +14,7 @@ mora aqui.
 version: 1
 engine:
   repo: acme/hermes-engine
-  ref: hermes/v0.23.1
+  ref: hermes/v0.24.0
 registry: ghcr.io/acme
 runner: ubuntu-latest
 aprovadores_padrao: [acme*plataforma]
@@ -55,7 +55,7 @@ identidade:                     # opcional (desde a v0.22.0)
 | `governanca.repositorios` | lista | não | `[]` | Repos governados (só o nome). Repos vazios são pulados |
 | `governanca.aprovacoes_minimas` | 0–6 | não | `1` | Aprovações exigidas pelo ruleset |
 | `governanca.code_owners` | bool | não | `true` | Exige revisão de code owners (quando há aprovações) |
-| `governanca.fila_de_merge` | bool | não | `false` | Liga a merge queue (squash, ALLGREEN) |
+| `governanca.fila_de_merge` | bool | não | `false` | Liga a fila de merge: squash, um PR por vez, e as regras de PR reavaliadas contra a `main` atual (desde a v0.24.0) |
 | `governanca.modo_dev` | objeto ou nulo | não | `null` | [Modo desenvolvimento](../guias/modo-dev.md) |
 | `governanca.modo_dev.expira` | data | sim (no bloco) | — | Depois desta data o modo é ignorado (máx. 90 dias) |
 | `governanca.modo_dev.motivo` | texto 10–200 | sim (no bloco) | — | Por que o modo está ligado |

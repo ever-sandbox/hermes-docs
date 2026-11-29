@@ -167,8 +167,14 @@ A parte entre parênteses na mensagem de commit: `feat(loja-api): ...`. No Herme
 
 ## Fila de merge (merge queue)
 
-Uma fila do GitHub em que os PRs aprovados esperam a vez e são testados juntos com o que entrou
-antes deles. Evita que dois PRs que passam sozinhos quebrem a `main` juntos. A org decide se liga.
+Uma fila do GitHub em que os PRs prontos esperam a vez. Antes de entrar na `main`, cada PR é
+testado de novo junto com a `main` de agora. Isso evita dois problemas: dois PRs que passam
+sozinhos mas quebram a `main` juntos, e um PR que ficou verde antes de uma regra mudar (por
+exemplo, antes de um ambiente ser congelado). A org decide se liga (`governanca.fila_de_merge`).
+
+No Hermes, a fila testa **um PR por vez** e roda de novo as regras de PR (título, ambiente
+congelado, aprovações, candidata). Se o PR sair da fila, abra o check `Hermes CI` dele para ver
+o motivo. Desde a v0.24.0.
 
 ## Gate
 

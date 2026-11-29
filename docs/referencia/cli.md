@@ -122,7 +122,9 @@ hermes ci [--report F] [--engine-ref R] [--org hermes-org.yml] [--execute] [--re
 
 No CI, lê o evento das variáveis `GITHUB_*`. Grava o resumo em `GITHUB_STEP_SUMMARY` (ou na saída
 padrão, localmente). Em PRs, também avalia `CMT001` (título do PR, desde a v0.21.0), `PRD001`,
-`ACE001`, `REL001`, `REL002` e `ENV001` (ambiente congelado, desde a v0.23.0).
+`ACE001`, `REL001`, `REL002` e `ENV001` (ambiente congelado, desde a v0.23.0). Desde a v0.24.0,
+na fila de merge (`merge_group`), descobre o PR pela branch `gh-readonly-queue/<base>/pr-<N>-<sha>`
+e roda essas mesmas regras contra a `main` atual.
 
 ## `hermes promote`
 
