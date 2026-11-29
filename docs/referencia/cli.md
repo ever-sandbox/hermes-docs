@@ -21,6 +21,7 @@ hermes --version
 | `hermes promote` | Abre o PR de promoção/candidata/produção, roda o smoke e libera versões |
 | `hermes rollback` | Abre o PR que devolve um ambiente ao digest anterior |
 | `hermes status` | Publica o commit status `Hermes CI` |
+| `hermes comment` | Cria ou atualiza o comentário do Hermes no PR com o relatório |
 | `hermes setup org` | Aplica arquivo da org, variables, rulesets e environments |
 | `hermes-schemas` | `export`, `check` e `validate` dos contratos |
 
@@ -58,7 +59,10 @@ Como cada arquivo alterado é classificado:
 | Qualquer outro | Todos os targets (conservador) |
 
 Selecionar um target não significa reconstruir a imagem: com o mesmo
-[hash de conteúdo](../explicacao/cache-por-conteudo.md), a imagem é reaproveitada.
+[hash de conteúdo](../explicacao/cache-por-conteudo.md), a imagem é reaproveitada. Desde a
+v0.23.0, mudar só `docs/`, `mkdocs.yml` ou `catalog-info.yaml` no topo da pasta de um target
+ainda seleciona o target (testes e scans rodam), mas não muda o hash: a imagem vem do cache e a
+versão não sobe.
 
 ## `hermes init`
 
@@ -118,7 +122,7 @@ hermes ci [--report F] [--engine-ref R] [--org hermes-org.yml] [--execute] [--re
 
 No CI, lê o evento das variáveis `GITHUB_*`. Grava o resumo em `GITHUB_STEP_SUMMARY` (ou na saída
 padrão, localmente). Em PRs, também avalia `CMT001` (título do PR, desde a v0.21.0), `PRD001`,
-`ACE001`, `REL001` e `REL002`.
+`ACE001`, `REL001`, `REL002` e `ENV001` (ambiente congelado, desde a v0.23.0).
 
 ## `hermes promote`
 
@@ -167,6 +171,28 @@ hermes status [--repo DIR]
 Lê `NEEDS_JSON` (o `toJSON(needs)` do Actions) e publica o commit status de contexto `Hermes CI`:
 `success` só se todos os jobs terminaram com `success`. Job pulado conta como falha.
 
+## `hermes comment`
+
+```
+hermes comment [--report hermes-report.json] [--org hermes-org.yml] [--repo DIR]
+```
+
+Desde a v0.22.0. Lê o `hermes-report.json` e mantém **um único comentário** do Hermes no PR: na
+primeira execução cria, nas seguintes atualiza o mesmo (ele é reconhecido pelo marcador
+`<!-- hermes:relatorio -->`). O conteúdo é o mesmo do resumo do job: veredito, bloqueios com
+"como corrigir", avisos, gates e, recolhidos, plano, versões e informações. Veja
+[como ler o comentário](../guias/diagnosticar-hermes-ci.md#como-ler-o-comentario-do-hermes-no-seu-pr).
+
+| Flag | Padrão | Descrição |
+|---|---|---|
+| `--report` | `hermes-report.json` | Relatório gravado pelo `hermes ci` |
+| `--org` | — | `hermes-org.yml` local (para o bloco `identidade`). No CI, lê `<org>/.github:hermes-org.yml` |
+
+Exige o `HERMES_TOKEN`. **Sempre sai com 0**: sem PR, sem token
+ou sem relatório, só avisa que não publicou; se a API do GitHub recusar, também só avisa. O
+comentário nunca reprova o check. No workflow reutilizável, roda num passo separado do
+`hermes ci`, nos eventos `pull_request` e `pull_request_review` (veja [Workflows](workflows.md)).
+
 ## `hermes setup org`
 
 ```
@@ -175,7 +201,9 @@ hermes setup org ORG --config hermes-org.yml [--apply]
 
 Requer `GH_TOKEN` (por exemplo, `export GH_TOKEN=$(gh auth token)`). Sem `--apply`, só mostra o
 plano. É idempotente. Desde a v0.21.0, deixa só o squash ligado nos repositórios (desliga merge
-commit e rebase). Veja o que ele aplica na [referência do hermes-org.yml](hermes-org-yml.md#o-que-hermes-setup-org-aplica).
+commit e rebase). Desde a v0.23.0, o squash usa o título e o corpo do PR como mensagem do commit
+(`squash_merge_commit_title=PR_TITLE` e `squash_merge_commit_message=PR_BODY`); repositórios
+configurados antes precisam de um novo `--apply`. Veja o que ele aplica na [referência do hermes-org.yml](hermes-org-yml.md#o-que-hermes-setup-org-aplica).
 
 ## `hermes-schemas`
 
@@ -190,7 +218,7 @@ Gera os JSON Schemas a partir dos modelos, confere se estão em dia e valida arq
 | Variável | Usada por | Para quê |
 |---|---|---|
 | `GITHUB_TOKEN` | `ci`, `promote`, `status` | API do GitHub, registry (publicar e etiquetar imagens) |
-| `HERMES_TOKEN` | `promote`, `rollback` | Abrir PRs que disparam o CI (vem do secret `HERMES_PAT`) |
+| `HERMES_TOKEN` | `promote`, `rollback`, `comment` | Abrir PRs que disparam o CI e escrever o comentário do relatório (vem do secret `HERMES_PAT`) |
 | `GH_TOKEN` | `setup org` | Administração da org |
 | `NEEDS_JSON` | `status` | Resultado dos jobs |
 | `HERMES_ENGINE_REPO` | `ci` | Repositório do engine quando não há `hermes-org.yml` |

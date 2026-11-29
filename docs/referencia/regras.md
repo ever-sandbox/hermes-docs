@@ -23,7 +23,7 @@ corrigir**. Este catálogo espelha o
 | Regra | Severidade | Dispensável | Quando |
 |---|---|---|---|
 | `POL001` | block | não | `seguranca` abaixo do piso da org |
-| `CMT001` | block | não | Título do PR fora de Conventional Commits (desde a v0.21.0). O título vira a mensagem do squash e a versão. PRs do próprio Hermes (branch `hermes/`) ficam de fora |
+| `CMT001` | block | não | Título do PR fora de Conventional Commits (desde a v0.21.0). O título vira o assunto do commit do squash e a versão; o corpo do PR vira o corpo do commit (desde a v0.23.0). PRs do próprio Hermes (branch `hermes/`) ficam de fora |
 | `GOV001` | info | — | Adoção: a base não tem `hermes.yml`, então vale o do head |
 | `GOV008` | block | não | O PR adiciona waiver junto com outras mudanças |
 | `GOV009` | block | não | O PR afrouxa `seguranca` em relação à base |
@@ -39,6 +39,7 @@ corrigir**. Este catálogo espelha o
 | `REL001` | block | não | O PR altera ou remove arquivo já liberado em `infra/releases/` |
 | `REL002` | block | não | Digest novo em overlay de produção fora de uma candidata aceita |
 | `PRD001` | block | não | PR de promoção para produção sem APPROVED de aprovador permitido (o autor não conta) |
+| `ENV001` | block | não | O PR altera o overlay (`infra/kubernetes/kustomize/<alvo>/overlays/<env>/`), a candidata ou o aceite de um ambiente que está em `ciclo.entrega.pausar` no `hermes.yml` da branch base (desde a v0.23.0). Descongele num PR próprio antes. O PR de rollback do Hermes (título `hermes: rollback` e branch `hermes/rollback-`) passa |
 
 ## Gates
 
@@ -76,6 +77,33 @@ O título precisa casar com `<tipo>(<escopo>)!: <descrição>`:
 O achado aparece em PRs (eventos `pull_request` e `pull_request_review`). Para corrigir, edite o
 título: o caller escuta `pull_request: edited` e o `Hermes CI` é reavaliado. Faz parte do gate
 `compliance`, então bloqueia em qualquer nível e modo.
+
+## `ENV001`: ambiente congelado
+
+Desde a v0.23.0, um ambiente em `ciclo.entrega.pausar` não recebe mudança nem por um PR que já
+estava aberto antes do congelamento. No CI do PR, o Hermes olha cada arquivo alterado e descobre
+de qual ambiente ele é:
+
+| Arquivo alterado | Ambiente |
+|---|---|
+| `infra/kubernetes/kustomize/<alvo>/overlays/<env>/...` | o `<env>` do caminho |
+| `infra/releases/candidata-<N>.yaml` | o campo `para` da candidata |
+| `infra/releases/aceite-candidata-<N>.yaml` | o `para` da candidata `<N>` |
+
+Se esse ambiente está em `ciclo.entrega.pausar` no `hermes.yml` da **branch base**, o achado
+bloqueia (classe POLICY, não dispensável). Descongelar no próprio PR não adianta, porque a
+governança vem da base: tire o ambiente de `pausar` num PR só com essa mudança e, depois do
+merge, atualize a branch do PR bloqueado para o CI rodar de novo.
+
+- **Exceção: rollback.** O PR de rollback aberto pelo Hermes passa, porque devolve o ambiente a
+  uma versão que ele já usou. O Hermes exige as duas marcas juntas: título começando com
+  `hermes: rollback` e branch começando com `hermes/rollback-`. Em produção, o rollback continua
+  precisando da aprovação (`PRD001`).
+- **Quando roda.** Só quando o CI do PR roda depois do congelamento: um push, uma edição do
+  título, uma revisão ou uma atualização da branch. O PR de produção sempre passa por isso,
+  porque a aprovação dispara o CI. Um PR de ambiente não produtivo com o check verde de antes do
+  congelamento ainda pode ser mergeado sem nova execução.
+- **Fila de merge.** Na fila (`merge_group`) não há título nem branch do PR, e a regra não roda.
 
 ## Como um waiver dispensa um achado
 

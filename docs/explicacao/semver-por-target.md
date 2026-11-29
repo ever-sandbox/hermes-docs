@@ -44,7 +44,9 @@ flowchart LR
 Pré-releases (`-rc...`, `-build...`) não contam.
 
 **2. O nível.** Entre os commits desde a base que tocam o caminho do target, vale **o maior
-nível pedido**:
+nível pedido**. Um commit que só muda a documentação do target (`docs/`, `mkdocs.yml` ou
+`catalog-info.yaml` no topo da pasta dele) não conta como "tocar o target" (desde a v0.23.0; no
+target na raiz, desde a v0.20.5):
 
 | Commit | Efeito |
 |---|---|
@@ -77,16 +79,19 @@ nesta ordem:
 3. **Sem escopo, ou escopo que não é target** (como `fix(deps): ...`): o tipo vale para todos.
 4. **Target tocado, mas fora dos escopos:** recebe PATCH, se o commit é versionável.
 
-```text title="Exemplo de commit em monorepo"
+```text title="Exemplo de PR em monorepo: título e descrição"
 feat(loja-api): desconto por cupom
 
 Versao: catalogo-kit=nenhuma
 ```
 
-Aqui `loja-api` sobe MINOR e `catalogo-kit`, mesmo tocado, não sobe.
+Aqui `loja-api` sobe MINOR e `catalogo-kit`, mesmo tocado, não sobe. A primeira linha é o título
+do PR; o rodapé `Versao:` vai na **descrição do PR**, que vira o corpo do commit do squash.
 
-Num squash do GitHub com a lista de mensagens no corpo, cada linha `* tipo(escopo): ...` conta
-como um commit. Na tela de merge, apague do corpo as linhas que não devem contar para a versão.
+Uma linha `* tipo(escopo): ...` no corpo ainda conta como um commit. Isso existe para ler o
+histórico antigo (antes da v0.23.0, o GitHub colocava no corpo a lista dos commits da branch) e
+para quem escreve a descrição assim de propósito. Se você não quer que uma linha conte, não a
+comece com `* feat:` ou `* fix:`.
 
 ## O título do PR é a mensagem que conta
 
@@ -99,6 +104,19 @@ v0.21.0:
 - editar o título reavalia o check (o caller escuta `pull_request: edited`);
 - o `hermes setup org` deixa só o squash ligado nos repositórios (sem merge commit nem rebase),
   para que todo commit da `main` tenha passado por essa conferência.
+
+Desde a v0.23.0, o `hermes setup org` também configura o squash para usar o **título e a
+descrição do PR** (`PR_TITLE` e `PR_BODY`). Antes, o GitHub montava a mensagem de outro jeito:
+
+| | Antes da v0.23.0 | Desde a v0.23.0 |
+|---|---|---|
+| Primeira linha | O título do PR; num PR de um commit só, a mensagem do commit | Sempre o título do PR |
+| Corpo | A lista dos commits da branch (`* feat: ...`) | A descrição do PR |
+| Commits intermediários | Mudavam a versão | Não entram |
+| Rodapé `Versao:` / `BREAKING CHANGE:` | Precisava aparecer no corpo, na tela de merge | Na descrição do PR |
+
+Assim, a versão depende só do que foi revisado no PR: o título e a descrição. Repositórios
+configurados antes da v0.23.0 precisam rodar `hermes setup org --apply` de novo.
 
 O `CMT001` confere o formato, não o conteúdo: escolher `feat` ou `fix` e o escopo certo
 continua sendo trabalho de quem escreve e de quem revisa.

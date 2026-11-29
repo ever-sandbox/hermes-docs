@@ -14,7 +14,7 @@ mora aqui.
 version: 1
 engine:
   repo: acme/hermes-engine
-  ref: hermes/v0.21.0
+  ref: hermes/v0.23.1
 registry: ghcr.io/acme
 runner: ubuntu-latest
 aprovadores_padrao: [acme*plataforma]
@@ -32,6 +32,10 @@ governanca:
   # modo_dev:
   #   expira: 2026-12-31
   #   motivo: validação inicial do sandbox com uma única pessoa
+identidade:                     # opcional (desde a v0.22.0)
+  nome: ACME
+  icone: https://acme.example.com/marca/hermes.png
+  documentacao: https://docs.acme.example.com/hermes/
 ```
 
 ## Campos
@@ -56,6 +60,9 @@ governanca:
 | `governanca.modo_dev.expira` | data | sim (no bloco) | — | Depois desta data o modo é ignorado (máx. 90 dias) |
 | `governanca.modo_dev.motivo` | texto 10–200 | sim (no bloco) | — | Por que o modo está ligado |
 | `governanca.modo_dev.autoaprovacao` | bool | não | `true` | Etiqueta `hermes:aprovado` conta como aprovação |
+| `identidade.nome` | texto 1–60 | não | nome da org no GitHub | Nome da organização no cabeçalho e no rodapé dos textos do Hermes |
+| `identidade.icone` | URL `https://` | não | ícone do engine | Ícone (PNG ou SVG, quadrado) do cabeçalho e do rodapé |
+| `identidade.documentacao` | URL `https://` | não | sem link | Documentação do Hermes para os devs, linkada no rodapé |
 
 ## O que `hermes setup org` aplica
 
@@ -64,9 +71,29 @@ governanca:
 | Arquivo | `<org>/.github:hermes-org.yml` igual ao local |
 | Variables da org (visibilidade `all`) | `HERMES_ENGINE_REPO`, `HERMES_ENGINE_REF`, `HERMES_REGISTRY`, `HERMES_RUNNER` |
 | Secret da org | Só confere se `HERMES_PAT` existe e mostra o comando para criá-lo |
-| Por repositório: merge | Só squash (desliga merge commit e rebase, desde a v0.21.0), auto-merge e apagar branch depois do merge |
+| Por repositório: merge | Só squash (desliga merge commit e rebase, desde a v0.21.0), com o título e o corpo do PR como mensagem do commit (`squash_merge_commit_title=PR_TITLE` e `squash_merge_commit_message=PR_BODY`, desde a v0.23.0), auto-merge e apagar branch depois do merge |
 | Por repositório: ruleset `hermes-main` | No branch padrão: sem deleção, sem force push, histórico linear, PR com `aprovacoes_minimas`, descarta aprovações antigas a cada push, `Hermes CI` exigido, sem bypass; merge queue se `fila_de_merge` |
 | Por repositório: environments | Um GitHub Environment por ambiente do `hermes.yml` |
 
 Repositórios inexistentes ou vazios são pulados. Sem `hermes.yml`, os environments ficam para a
 próxima execução.
+
+!!! warning "Atualizando para a v0.23.0"
+    O squash com título e corpo do PR só vale depois de rodar `hermes setup org --apply` de novo.
+    Até lá, o GitHub continua montando a mensagem do squash do jeito antigo.
+
+## Identidade: como o Hermes se apresenta
+
+Desde a v0.22.0, todo texto que o Hermes escreve no GitHub (PRs de promoção, candidata,
+produção e rollback, o aviso de PR substituído, o resumo do job e o comentário do relatório)
+tem o mesmo visual ([ADR 0017](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0017-identidade-visual-nos-prs.md)):
+
+- **cabeçalho:** ícone, "Hermes · <título>" e, logo abaixo, o nome da organização;
+- **alertas do GitHub** (`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`) para o
+  que você precisa fazer;
+- **tabelas** curtas e **detalhes recolhidos** para o que é técnico;
+- **rodapé:** versão do engine, organização, link da execução e da documentação.
+
+O bloco `identidade` muda só o nome, o ícone e o link da documentação. Sem o bloco, o nome é o da
+org no GitHub (por exemplo, `acme`), o ícone é o do engine (servido da tag da versão em uso) e o
+rodapé fica sem o link da documentação. As duas URLs precisam começar com `https://`.

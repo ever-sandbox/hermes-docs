@@ -52,23 +52,50 @@ digest. O resultado aparece em `plan.targets[].cache`: `reused` ou `executed`.
 **3. A promoção.** O PR de dev leva só os digests que diferem dos que já estão em dev. Se nenhum
 difere, não abre PR.
 
-## O que fica fora do hash do target na raiz
+## O que fica fora do hash
+
+### Documentação, em todos os targets
+
+A documentação não entra na imagem. Por isso, desde a v0.23.0, no **topo da pasta de qualquer
+target** (e das bibliotecas de que ele depende), estes arquivos ficam fora do hash:
+
+| Fica fora do hash | O que é |
+|---|---|
+| `docs/` | Documentação (TechDocs) |
+| `mkdocs.yml` | Configuração do TechDocs |
+| `catalog-info.yaml` | Registro no catálogo do Backstage |
+
+Antes da v0.23.0, isso valia só para o target na raiz (desde a v0.20.5). Num monorepo, mudar o
+`docs/` de `apps/backend/loja-api/` reconstruía a imagem da `loja-api` e gerava versão nova.
+Agora não:
+
+```mermaid
+flowchart LR
+    M["PR muda só<br/>apps/backend/loja-api/docs/"] --> S["Plano seleciona a loja-api<br/>testes e scans rodam"]
+    S --> H["Hash da loja-api<br/>igual ao de antes"]
+    H --> C["Imagem vem do cache<br/>mesmo digest"]
+    C --> V["Versão não sobe<br/>nenhum PR de promoção"]
+```
+
+Vale só para o **topo** da pasta do target. Um `docs/` dentro de `src/` (ou de outra subpasta) e
+o `README.md` continuam no hash: mudar um deles gera imagem nova.
+
+### Configuração do repositório, no target na raiz
 
 Num monorepo, o hash de um target olha só a pasta dele e as das suas dependências. Já o target na
-raiz do repositório (ID `root`) "vê" o repositório inteiro, então o Hermes tira do hash o que não
-entra na imagem:
+raiz do repositório (ID `root`) "vê" o repositório inteiro, então o Hermes também tira do hash o
+que é configuração do repositório:
 
-| Fica fora do hash | O que é | Desde |
-|---|---|---|
-| `infra/` | Overlays dos ambientes, candidatas e aceites | — |
-| `.github/` | Workflows | — |
-| `.hermes/` | Waivers e configuração do Hermes | — |
-| `hermes.yml` | O contrato do repositório | — |
-| `docs/` | Documentação (TechDocs) | v0.20.5 |
-| `mkdocs.yml` | Configuração do TechDocs | v0.20.5 |
-| `catalog-info.yaml` | Registro no catálogo do Backstage | v0.20.5 |
+| Fica fora do hash | O que é |
+|---|---|
+| `infra/` | Overlays dos ambientes, candidatas e aceites |
+| `.github/` | Workflows |
+| `.hermes/` | Waivers e configuração do Hermes |
+| `hermes.yml` | O contrato do repositório |
 
-Os mesmos caminhos ficam de fora no cálculo da [versão](semver-por-target.md) do target na raiz.
+Os mesmos caminhos (a documentação, em todos os targets, e a configuração, no da raiz) ficam de
+fora no cálculo da [versão](semver-por-target.md): um commit que só muda esses arquivos não sobe
+a versão do target.
 
 ```mermaid
 sequenceDiagram
@@ -106,7 +133,8 @@ Um target pode ser selecionado (testes e scans rodam) e mesmo assim reaproveitar
 
 ## Consequências
 
-- Uma mudança só de configuração não reconstrói nem promove nada.
+- Uma mudança só de configuração ou só da documentação do target (`docs/`, `mkdocs.yml`,
+  `catalog-info.yaml`) não reconstrói, não promove e não sobe a versão.
 - Testes e scans continuam rodando para os targets selecionados. Só a imagem vem do cache.
 - O build depende do `Dockerfile` do target e do que ele copia. Um `Dockerfile` que copia algo de
   fora do target e das dependências fica fora do hash. O [padrão de monorepo](../comece-aqui/padroes.md)
@@ -116,4 +144,5 @@ Um target pode ser selecionado (testes e scans rodam) e mesmo assim reaproveitar
 
 - [Do commit à produção: imagens, rc e o que vai para prod](o-que-vai-para-producao.md)
 - [Referência de tags](../referencia/tags.md)
-- ADR: [0014](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0014-cache-por-conteudo.md)
+- ADRs: [0014](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0014-cache-por-conteudo.md)
+  e [0016](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0016-squash-congelamento-e-docs.md)

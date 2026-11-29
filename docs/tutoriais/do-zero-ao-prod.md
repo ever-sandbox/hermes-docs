@@ -91,7 +91,7 @@ Use sempre uma versão fixa do engine (`hermes/vX.Y.Z`). Refs móveis, como `mai
 nos contratos.
 
 ```bash
-uv tool install git+https://github.com/acme/hermes-engine@hermes/v0.21.0
+uv tool install git+https://github.com/acme/hermes-engine@hermes/v0.23.1
 hermes --version
 ```
 
@@ -107,7 +107,7 @@ org": de onde vem o Hermes, onde ficam as imagens e quem aprova produção. Crie
 version: 1
 engine:
   repo: acme/hermes-engine        # de onde vêm o CLI e os workflows
-  ref: hermes/v0.21.0             # versão padrão da org
+  ref: hermes/v0.23.1             # versão padrão da org
 registry: ghcr.io/acme            # prefixo das imagens
 runner: ubuntu-latest
 aprovadores_padrao: [acme*plataforma]   # usuário ou <org>*<time>
@@ -147,7 +147,7 @@ hermes setup org acme --config hermes-org.yml
     ```
     [criar    ] acme/.github:hermes-org.yml
     [criar    ] variable HERMES_ENGINE_REPO  acme/hermes-engine
-    [criar    ] variable HERMES_ENGINE_REF  hermes/v0.21.0
+    [criar    ] variable HERMES_ENGINE_REF  hermes/v0.23.1
     [criar    ] variable HERMES_REGISTRY  ghcr.io/acme
     [criar    ] variable HERMES_RUNNER  ubuntu-latest
     [pendente ] secret HERMES_PAT  rode: gh secret set HERMES_PAT --org acme --visibility all < ~/.pat
@@ -169,8 +169,8 @@ hermes setup org acme --config hermes-org.yml --apply
 
 Para cada repositório de `governanca.repositorios` que já tem conteúdo, o comando também:
 
-- deixa **só o squash** ligado (desliga merge commit e rebase), liga o auto-merge e o "apagar
-  branch depois do merge";
+- deixa **só o squash** ligado (desliga merge commit e rebase), com o título e a descrição do
+  PR como mensagem do commit, liga o auto-merge e o "apagar branch depois do merge";
 - cria o ruleset `hermes-main` no branch padrão: PR obrigatório, check `Hermes CI` exigido,
   histórico linear, sem force push, sem deleção e sem bypass;
 - cria um GitHub Environment para cada ambiente do `hermes.yml` do repositório.
@@ -230,7 +230,7 @@ seguranca:
   modo: observe               # observe | warn | block
 
 engine:
-  ref: hermes/v0.21.0
+  ref: hermes/v0.23.1
 ```
 
 Agora configure o **smoke** do target: o teste rápido de "o serviço subiu?" que roda depois de
@@ -286,7 +286,8 @@ O caller dispara o workflow do engine, que roda `hermes ci`.
     No PR você vê:
 
     - o check **`Hermes CI`**, o único que importa para o merge;
-    - o resumo do job com o plano, os gates e os achados, cada um com "como corrigir";
+    - o **comentário do Hermes** no PR (o mesmo conteúdo do resumo do job) com o veredito, os
+      gates, o plano e os achados, cada um com "como corrigir";
     - o achado informativo `GOV001`: a base ainda não tem `hermes.yml`, então vale o do PR. Isso só
       acontece na adoção. Depois, a governança sempre vem da branch base (veja
       [por quê](../explicacao/governanca-da-base.md));
@@ -330,7 +331,7 @@ O `Hermes CI` agora roda o ciclo de PR completo:
    informativa e nunca reprova.
 
 !!! success "✅ Checkpoint"
-    O resumo do job mostra `loja-api` selecionado e, em "Versões", `loja-api` com a versão
+    O comentário do Hermes (e o resumo do job) mostra `loja-api` selecionado e, em "Versões", `loja-api` com a versão
     prevista `0.1.0` (é a primeira versão: sem tag anterior, o Hermes começa em `0.1.0`).
 
 Se o `Hermes CI` ficar vermelho, siga [diagnosticar o Hermes CI](../guias/diagnosticar-hermes-ci.md).

@@ -50,6 +50,8 @@ As ADRs do Hermes ficam no engine, em
 | [0013](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0013-semver-por-target.md) | SemVer por target a partir dos commits | A versão sai dos Conventional Commits. Liberar cria a tag Git, a tag de imagem e a Release. |
 | [0014](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0014-cache-por-conteudo.md) | Imagem reaproveitada pelo hash de conteúdo | Se o conteúdo do target não mudou, a imagem é reaproveitada. Mudar configuração não reconstrói. |
 | [0015](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0015-imagem-com-id-do-target.md) | Imagem com o ID do target | A imagem se chama `<registry>/<alvo>` (por exemplo `ghcr.io/acme/loja-api`), sem o nome do produto na frente. |
+| [0016](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0016-squash-congelamento-e-docs.md) | Squash pelo PR, ambiente congelado e docs fora do hash | O título do PR vira o assunto do commit e a descrição vira o corpo (com o `Versao:`). Ambiente congelado barra até PR já aberto (`ENV001`), menos o rollback do Hermes. A documentação de qualquer target não reconstrói a imagem. |
+| [0017](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0017-identidade-visual-nos-prs.md) | Identidade visual do Hermes nos PRs | Tudo o que o Hermes escreve no GitHub tem o mesmo visual e diz de qual organização é. O relatório do CI vira um comentário no PR, atualizado a cada execução. |
 
 ## Onde cada ADR é explicada aqui
 
@@ -57,15 +59,16 @@ As ADRs do Hermes ficam no engine, em
 |---|---|
 | 0001, 0002, 0004, 0005, 0006 | [Arquitetura](arquitetura.md) |
 | 0003 | [Governança lida da base](governanca-da-base.md) |
-| 0007, 0010 | [Promoção por PR](promocao-por-pr.md) |
+| 0007, 0010, 0017 | [Promoção por PR](promocao-por-pr.md) |
 | 0008 | [Modo desenvolvimento](../guias/modo-dev.md) |
-| 0009, 0015 | [Os padrões da plataforma](../comece-aqui/padroes.md) |
+| 0009, 0015, 0016 | [Os padrões da plataforma](../comece-aqui/padroes.md) |
 | 0011 | [Assinatura das imagens](assinatura.md) |
 | 0012 | [Candidata e aceite](candidata-e-aceite.md) |
 | 0013 | [SemVer por target](semver-por-target.md) |
-| 0014 | [Cache por conteúdo](cache-por-conteudo.md) |
+| 0014, 0016 | [Cache por conteúdo](cache-por-conteudo.md) |
+| 0017 | [Diagnosticar o Hermes CI](../guias/diagnosticar-hermes-ci.md#como-ler-o-comentario-do-hermes-no-seu-pr) e [hermes-org.yml](../referencia/hermes-org-yml.md#identidade-como-o-hermes-se-apresenta) |
 
 ## Quero propor uma decisão
 
-Abra um PR no engine com a ADR seguinte da numeração (hoje, a 0016), no formato
+Abra um PR no engine com a ADR seguinte da numeração (hoje, a 0018), no formato
 **Contexto, Decisão, Consequências**.

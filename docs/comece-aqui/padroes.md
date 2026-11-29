@@ -32,10 +32,11 @@ certo, usar o ID do target no escopo) é convenção, mas a **versão do seu tar
 mensagem**. Mensagem errada = versão errada.
 
 !!! info "Só o título do PR é cobrado"
-    No merge, o PR vira **um commit só** na `main` (squash), e a mensagem desse commit é o
-    **título do PR**. É dele que o Hermes tira a versão. Por isso o `CMT001` olha só o título.
-    As mensagens dos commits intermediários da sua branch não são cobradas: `wip` ou
-    `ajusta teste` não reprovam nada. Veja o cuidado com o corpo do squash
+    No merge, o PR vira **um commit só** na `main` (squash). Desde a v0.23.0, a mensagem desse
+    commit é o **título do PR** (primeira linha) seguido da **descrição do PR** (corpo). É daí
+    que o Hermes tira a versão. Por isso o `CMT001` olha o título. As mensagens dos commits
+    intermediários da sua branch não entram na `main` e não contam: `wip` ou `ajusta teste` não
+    reprovam nada e não mudam a versão. Veja o cuidado com a descrição do PR
     [na seção 2](#o-titulo-do-pr-importa).
 
 ### O que é
@@ -78,7 +79,7 @@ Qualquer tipo vira **MAJOR** (1.4.0 → 2.0.0) quando a mudança **quebra compat
 duas formas de dizer isso:
 
 - um `!` logo depois do tipo ou do escopo: `feat(loja-api)!: remove o endpoint /v1/saudacao`;
-- um parágrafo `BREAKING CHANGE: ...` no corpo ou no rodapé.
+- um parágrafo `BREAKING CHANGE: ...` no corpo ou no rodapé (no PR, isso vai na **descrição**).
 
 !!! warning "Quebra de compatibilidade é coisa séria"
     "Quebrar" significa que quem usa o seu serviço ou biblioteca vai precisar mudar algo do lado
@@ -114,11 +115,14 @@ Quando um commit toca mais de um target, o Hermes decide **target por target**, 
    quebra.
 
 Exemplo: você criou o cupom na `loja-api` e precisou mexer numa linha da biblioteca
-`loja-core`, sem mudar nada para quem a usa.
+`loja-core`, sem mudar nada para quem a usa. O título do PR e a última linha da descrição do PR
+ficam assim:
 
 ```text
-feat(loja-api): desconto por cupom
+feat(loja-api): desconto por cupom          ← título do PR
 
+Cupom de desconto no carrinho.              ← descrição do PR
+                                              (vira o corpo do commit)
 Versao: loja-core=nenhuma
 ```
 
@@ -129,10 +133,19 @@ Resultado: `loja-api` sobe MINOR e `loja-core` não sobe. Sem o rodapé, `loja-c
     Desde a v0.21.0, o rodapé vale com ou sem acento: `Versao:` e `Versão:` funcionam igual.
     Antes disso, só `Versao:` (sem acento) era reconhecido.
 
-!!! warning "O rodapé precisa chegar à `main`"
-    O rodapé vale na mensagem do commit da `main`, ou seja, no commit do squash. Se você o
-    escreveu num commit da branch, confira na tela de merge se ele aparece no corpo da
-    mensagem. Se não aparecer, cole-o ali antes de confirmar.
+!!! warning "O rodapé vai na descrição do PR"
+    O rodapé vale na mensagem do commit da `main`, ou seja, no commit do squash, e desde a
+    v0.23.0 o corpo desse commit **é a descrição do PR**. Escreva `Versao:` (e
+    `BREAKING CHANGE:`, se for o caso) na descrição do PR, que todo mundo revisa. Num commit da
+    branch, ele **não chega** à `main` e não vale.
+
+```mermaid
+flowchart LR
+    T["Título do PR<br/>feat(loja-api): cupom"] --> SQ["Commit do squash<br/>na main"]
+    D["Descrição do PR<br/>Versao: loja-core=nenhuma"] --> SQ
+    B["Commits da branch<br/>wip, ajusta teste"] -. "não entram" .-> X["descartados"]
+    SQ --> H["Hermes calcula<br/>a versão"]
+```
 
 ### Do commit até a versão
 
@@ -251,15 +264,23 @@ Por isso o título segue o padrão da seção 1, e o `Hermes CI` cobra isso com 
   confere.
 - **Os commits da branch não são cobrados.** Pode commitar `wip` à vontade.
 
-!!! warning "Cuidado com o corpo do squash"
-    Num PR com vários commits, o GitHub sugere, no corpo da mensagem do squash, a lista das
-    mensagens dos commits da branch (`* feat: ...`, `* fix: ...`). O Hermes também lê essas
-    linhas: um `* feat: ...` esquecido ali sobe MINOR mesmo com o título `fix: ...`. Na tela de
-    merge, confira que a primeira linha é o título do PR e apague do corpo o que não deve contar
-    para a versão.
+!!! warning "A descrição do PR é o corpo do commit"
+    Desde a v0.23.0, o `hermes setup org` configura o squash com o **título** e a **descrição**
+    do PR (`PR_TITLE` e `PR_BODY`). A lista dos commits da branch não entra mais na mensagem, e
+    você não precisa mexer em nada na tela de merge: o que está na descrição do PR é o que vai
+    para a `main`. Por isso, escreva na descrição só o que deve valer:
+
+    - os rodapés `Versao: <alvo>=<nivel>` e `BREAKING CHANGE: ...` vão ali;
+    - o Hermes ainda lê linhas no formato `* feat: ...` no corpo como se fossem commits. Uma
+      linha `* feat: ...` colada na descrição sobe MINOR mesmo com o título `fix: ...`. Use
+      outro formato para listar o que mudou (por exemplo, sem o tipo na frente).
 
 Na descrição do PR, conte: o objetivo, os targets afetados, o risco, os testes que você rodou e,
-se for o caso, como desfazer.
+se for o caso, como desfazer. Ela vira o corpo do commit na `main`, então vale caprichar.
+
+Depois de cada execução do CI, o Hermes deixa (e atualiza) **um comentário** no seu PR com o
+resultado: se pode fazer o merge, o que bloqueia e como corrigir, e a versão que cada target vai
+ganhar. Veja [como ler o comentário](../guias/diagnosticar-hermes-ci.md#como-ler-o-comentario-do-hermes-no-seu-pr).
 
 ### Se eu não seguir
 
@@ -371,10 +392,12 @@ Regras práticas:
   `registry` vem da configuração da org, não do repositório.
 - Mudar só a configuração do repositório (`infra/`, `.github/`, `hermes.yml`) ou a
   documentação de fora dos targets (`docs/` da raiz, `observability/`) **não gera imagem nova**.
-  Já **tudo o que fica dentro da pasta de um target**, inclusive o `README.md`, o `docs/`, o
-  `mkdocs.yml` e o `catalog-info.yaml` dele, conta para o
-  [hash de conteúdo](../explicacao/cache-por-conteudo.md): mudar um desses arquivos testa o
-  target de novo e gera uma imagem nova (com a mesma versão, se o commit for `docs`).
+- Desde a v0.23.0, a **documentação no topo da pasta de qualquer target** (`docs/`, `mkdocs.yml`
+  e `catalog-info.yaml`) também fica fora do
+  [hash de conteúdo](../explicacao/cache-por-conteudo.md): mudar só esses arquivos pode testar o
+  target de novo, mas a imagem vem do cache e a versão **não sobe**. O resto da pasta do target,
+  inclusive o `README.md` e um `docs/` dentro de `src/`, continua contando: mudar um desses
+  arquivos gera uma imagem nova (com a mesma versão, se o commit for `docs`).
 
 ### Se eu não seguir
 
@@ -424,7 +447,7 @@ alvos:
     loja-api: {porta: 8080, caminho: /health, contem: ok}
 
 engine:
-  ref: hermes/v0.21.0         # sempre uma versão fixa
+  ref: hermes/v0.23.1         # sempre uma versão fixa
 ```
 
 ### O que você pode e o que não pode mudar
@@ -474,6 +497,39 @@ Consequências práticas:
 
 Mais em [governança lida da base](../explicacao/governanca-da-base.md).
 
+### Congelar um ambiente
+
+Às vezes o time precisa que um ambiente **pare de receber mudanças** por um tempo: uma semana
+de testes em homolog, uma data crítica em produção. Para isso, liste o ambiente em
+`ciclo.entrega.pausar` do `hermes.yml`, num PR só com essa mudança:
+
+```yaml
+ciclo:
+  entrega:
+    pausar: [prod]
+```
+
+Depois do merge, o ambiente fica **congelado**:
+
+- o Hermes não abre promoção, candidata nem PR de produção para ele;
+- desde a v0.23.0, um PR que já estava aberto e muda o ambiente (overlay, candidata ou aceite)
+  também é barrado pelo **`ENV001`** no próximo CI do PR;
+- a exceção é o **rollback** do Hermes: o PR `hermes: rollback ...` (branch
+  `hermes/rollback-...`) passa, porque devolver uma versão que já rodou é a correção de
+  emergência que se quer justamente num ambiente congelado.
+
+```mermaid
+flowchart TD
+    PR["PR muda overlay, candidata<br/>ou aceite de prod"] --> Q{"prod está em pausar<br/>no hermes.yml da main?"}
+    Q -- "não" --> OK["segue as regras normais"]
+    Q -- "sim" --> RB{"PR de rollback<br/>do Hermes?"}
+    RB -- "sim" --> OK
+    RB -- "não" --> B["ENV001 bloqueia"]
+```
+
+Para descongelar, tire o ambiente de `pausar` num PR próprio e faça o merge. Como a governança
+vem da base, descongelar dentro do PR bloqueado não adianta.
+
 ### Se eu não seguir
 
 | Regra | Quando | Como resolver |
@@ -482,6 +538,7 @@ Mais em [governança lida da base](../explicacao/governanca-da-base.md).
 | `CFG002` | Não existe `hermes.yml` | Gere com `hermes init` |
 | `GOV009` | O PR baixa nível ou modo em relação à base | Desfaça. Baixar segurança exige conversa com a plataforma, num PR separado |
 | `POL001` | Nível ou modo abaixo do mínimo da org | Use o mínimo da org ou mais rígido |
+| `ENV001` | O PR muda um ambiente congelado em `ciclo.entrega.pausar` da base | Espere o descongelamento ou descongele num PR próprio; depois atualize a branch do PR |
 
 ---
 
@@ -782,7 +839,7 @@ administradores pulam.
 ### Se eu não seguir
 
 Não tem como não seguir: o botão de merge fica desabilitado. Quando o `Hermes CI` estiver
-vermelho, abra o resumo da execução e procure o ID da regra. O guia
+vermelho, leia o comentário do Hermes no PR (ou o resumo da execução) e procure o ID da regra. O guia
 [diagnosticar o Hermes CI vermelho](../guias/diagnosticar-hermes-ci.md) mostra o caminho.
 
 ---
@@ -791,13 +848,14 @@ vermelho, abra o resumo da execução e procure o ID da regra. O guia
 
 | Padrão | Por quê, em uma frase | Quem cobra | Regra |
 |---|---|---|---|
-| Título do PR em Conventional Commits | O título vira o commit do squash, e a versão sai dele | Hermes CI | `CMT001` |
+| Título do PR em Conventional Commits | O título vira o assunto do commit do squash, e a versão sai dele | Hermes CI | `CMT001` |
 | Tipo certo e escopo = ID do target | A versão sobe no target certo e no nível certo | Convenção | — |
-| Rodapé `Versao: <alvo>=<nivel>` (ou `Versão:`) | Ajustar a versão por target num commit que toca vários | Convenção | — |
+| Rodapé `Versao: <alvo>=<nivel>` (ou `Versão:`) na descrição do PR | Ajustar a versão por target num PR que toca vários | Convenção | — |
 | Branch curta e PR pequeno, só squash | `main` linear, revisão de verdade | GitHub | ruleset e configuração de merge |
 | Estrutura e IDs do monorepo | Um nome para tudo, só constrói o que mudou | Hermes CI | `CFG012` |
 | `hermes.yml` válido | O contrato com a plataforma | Hermes CI | `CFG001`, `CFG002` |
 | Governança da base | Um PR não afrouxa o próprio gate | Hermes CI | `GOV009`, `GOV008` |
+| Ambiente congelado não recebe mudança | Congelar vale até para PR já aberto; rollback passa | Hermes CI | `ENV001` |
 | Nível e modo, piso da org | Adotar aos poucos, sem descer do mínimo | Hermes CI | `POL001` |
 | `secrets` e `compliance` sempre travam | Vazamento não se "observa" | Hermes CI | `SEC001` |
 | Waiver com dono e prazo | Exceção pequena, visível e temporária | Hermes CI | `WAI001`–`WAI003` |

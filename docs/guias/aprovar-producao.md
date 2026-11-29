@@ -46,13 +46,58 @@ sequenceDiagram
     H->>GH: liberação: tag Git, tag vX.Y.Z e GitHub Release
 ```
 
+## Como os PRs do Hermes aparecem
+
+Desde a v0.22.0, todo PR do Hermes tem o mesmo visual: um cabeçalho com o ícone, "Hermes ·" e o
+título, o nome da organização logo abaixo, uma caixa colorida (alerta do GitHub) com o que se
+espera de você, tabelas curtas e um rodapé com a versão do Hermes e o link da execução.
+
+| PR | Caixa no começo | Tabela de resumo |
+|---|---|---|
+| Candidata | **IMPORTANT:** "Aceite (UAT) necessário. Só o que está aqui vai para prod." | Candidata, caminho (`homolog` → `prod`), etiquetas e commit. Depois, "Como dar o aceite" em quatro passos, com quem pode aceitar |
+| Produção | **IMPORTANT:** "Produção. O `Hermes CI` só passa com a aprovação de um aprovador permitido que não seja o autor. Depois do merge, o Hermes grava as tags de versão e o Release." | Ambiente, candidata e aceite (quem aceitou e em qual PR) |
+
+Nos dois, a seção **Imagens** lista cada target com a versão e o digest curto, e as referências
+completas (`imagem@digest`) ficam recolhidas logo abaixo. O PR de produção fica assim no GitHub:
+
+```text
+[ícone] Hermes · Promoção para prod com a candidata 3
+ACME · liberação para produção
+
+  ❗ Produção. O Hermes CI só passa com a aprovação de um aprovador
+     permitido que não seja o autor. Depois do merge, o Hermes grava
+     as tags de versão e o Release.
+
+  Ambiente   Candidata   Aceite
+  prod       3           ana-qa no PR #43
+
+Imagens
+  Target     Versão   Digest
+  loja-api   1.4.0    e6209169297c
+
+▶ Referências completas (imagem@digest)
+─────────────────────────────────────────────
+Hermes v0.23.0 · ACME · execução · documentação · aberto automaticamente:
+não edite os arquivos deste PR à mão
+```
+
+Além da descrição, o Hermes deixa no PR o **comentário do relatório** do CI. Enquanto falta a
+decisão, ele mostra o `ACE001` ou o `PRD001` na tabela de bloqueios, com quem pode aprovar.
+Veja [como ler o comentário](diagnosticar-hermes-ci.md#como-ler-o-comentario-do-hermes-no-seu-pr).
+
+!!! note "O comentário acompanha a aprovação (desde a v0.23.1)"
+    A aprovação reavalia o check `Hermes CI` e atualiza o mesmo comentário: o bloqueio de
+    `ACE001` ou `PRD001` some e o veredito fica verde.
+
 ## Parte 1: aceitar a candidata (UAT)
 
 A candidata é o pacote de versões que vai para produção, congelado num arquivo. O PR da
 candidata aparece depois que uma promoção entra no ambiente anterior à produção (normalmente
 `homolog`).
 
-1. **Abra o PR da candidata.** O arquivo `infra/releases/candidata-<N>.yaml` lista os targets,
+1. **Abra o PR da candidata.** A descrição já mostra o caminho, as etiquetas, quem pode
+   aceitar e as imagens (veja o exemplo completo em
+   [O ciclo do Hermes](../comece-aqui/o-ciclo.md#9-pr-da-candidata-aceite-do-qa)). O arquivo `infra/releases/candidata-<N>.yaml` lista os targets,
    os digests e as versões que vão para produção. Só entram os digests que são diferentes dos que
    já estão em prod.
 
@@ -94,8 +139,8 @@ Passos:
 
 ## Como saber que deu certo
 
-- No PR da candidata, o achado `ACE001` some do resumo e o `Hermes CI` fica verde depois da sua
-  aprovação.
+- No PR da candidata, o `Hermes CI` fica verde depois da sua aprovação e o `ACE001` some do
+  resumo do job.
 - No PR de produção, o achado `PRD001` some e o `Hermes CI` fica verde.
 - Depois do merge de produção, aparecem a tag Git `<alvo>/vX.Y.Z` e a GitHub Release de cada
   target liberado.
@@ -133,6 +178,7 @@ lê o `hermes.yml` da branch base.
 | A candidata sumiu (PR fechado com a etiqueta `hermes:substituido`) | Uma candidata mais nova a substituiu | Valide a candidata nova |
 | O PR da candidata não aparece | Prod está congelado em `ciclo.entrega.pausar`, o smoke de `homolog` falhou, ou `homolog` e prod já têm os mesmos digests | Veja o log do job de promoção no Actions |
 | O merge da candidata não abriu o PR de prod | A candidata entrou sem aceite válido (`candidata N entrou sem aceite válido`) | Leve uma mudança nova até `homolog`: ela gera uma candidata nova. Não faça merge de candidata sem aceite |
+| `ENV001` no PR da candidata ou no PR de prod | Prod foi congelado (`ciclo.entrega.pausar`) depois que o PR abriu. Desde a v0.23.0, o CI do PR reprova a mudança de ambiente congelado, e a aprovação dispara o CI | Não faça o merge. Espere o time descongelar num PR próprio; depois, atualize a branch do PR (**Update branch**) para o CI rodar de novo |
 | O merge da candidata não abriu o PR de prod, e o log diz `prod congelado (entrega.pausar)` | Prod foi congelado depois que a candidata abriu (desde a v0.21.0, o congelamento vale também para ela) | Espere o time descongelar. Depois, a próxima mudança que chegar a `homolog` gera uma candidata nova com o que ainda falta em prod |
 | Só tem uma pessoa no time | O GitHub não deixa o autor aprovar o próprio PR | Use o [modo desenvolvimento](modo-dev.md), que é temporário |
 
