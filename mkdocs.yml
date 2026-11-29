@@ -57,7 +57,9 @@ nav:
       - Adicionar um target: guias/adicionar-target.md
       - Aprovar uma produção: guias/aprovar-producao.md
       - Modo desenvolvimento: guias/modo-dev.md
+      - Promover pelo portal: guias/promover-sob-demanda.md
       - Fazer rollback: guias/rollback.md
+      - Ver o deploy num cluster local: guias/cluster-local.md
       - Pedir um waiver: guias/waivers.md
       - Diagnosticar o Hermes CI vermelho: guias/diagnosticar-hermes-ci.md
       - Ler o portal: guias/ler-portal.md

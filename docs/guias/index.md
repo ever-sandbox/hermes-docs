@@ -25,7 +25,9 @@ Todos os guias têm as mesmas partes, na mesma ordem:
 | ...criar um serviço, front-end ou biblioteca nova no monorepo | [Adicionar um target](adicionar-target.md) |
 | ...aceitar uma candidata (UAT) ou aprovar a ida para produção | [Aprovar uma produção](aprovar-producao.md) |
 | ...testar a plataforma sozinho, sem uma segunda pessoa para aprovar | [Modo desenvolvimento](modo-dev.md) |
+| ...andar com a cadeia de promoção quando ela parou (pelo portal ou pelo Actions) | [Promover pelo portal](promover-sob-demanda.md) |
 | ...voltar um ambiente para a versão anterior | [Fazer rollback](rollback.md) |
+| ...ver a promoção virar pod num cluster local com Argo CD | [Ver o deploy num cluster local](cluster-local.md) |
 | ...liberar um gate por um tempo, com justificativa | [Pedir um waiver](waivers.md) |
 | ...entender por que o `Hermes CI` do meu PR está vermelho | [Diagnosticar o Hermes CI vermelho](diagnosticar-hermes-ci.md) |
 | ...saber qual versão está em cada ambiente e quem aprovou | [Ler o portal](ler-portal.md) |

@@ -29,9 +29,9 @@ permissions:
 
 jobs:
   hermes:
-    uses: acme/hermes-engine/.github/workflows/ci.yml@hermes/v0.24.0
+    uses: acme/hermes-engine/.github/workflows/ci.yml@hermes/v0.25.0
     with:
-      engine-ref: hermes/v0.24.0
+      engine-ref: hermes/v0.25.0
     secrets:
       hermes-token: ${{ secrets.HERMES_PAT }}
 ```

@@ -1,0 +1,89 @@
+# Promover pelo portal (ou pelo Actions)
+
+Normalmente você não precisa pedir promoção: depois de cada merge, o Hermes abre sozinho o PR do
+ambiente seguinte. Este guia é para quando a cadeia **parou** e você quer andar com ela de novo.
+Desde a `hermes/v0.25.0`.
+
+Pedir a promoção **só abre o PR**. Nada muda no ambiente até o PR passar no `Hermes CI`, ter as
+aprovações que o ambiente exige e entrar (pela fila de merge, se a org usa).
+
+## Quando usar este guia
+
+- Alguém fechou o PR `hermes: promover <ambiente>` sem querer (ou de propósito, para esperar).
+- Um ambiente estava congelado (`ciclo.entrega.pausar`) e foi descongelado. Tirar o ambiente
+  da lista não reabre nada sozinho.
+- Você quer levar para `homolog` só um target do monorepo, e não todos.
+
+## O que você precisa antes
+
+- [ ] Permissão de escrita no repositório (quem só lê recebe "sem permissão").
+- [ ] O repositório na `hermes/v0.25.0` ou mais nova, com o arquivo
+      `.github/workflows/hermes-promover.yml` (o `hermes init` cria; o portal avisa se faltar).
+- [ ] Um motivo curto. Ele vai para o PR.
+
+## Visão geral
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Dev as Você
+    participant P as Portal (ou aba Actions)
+    participant H as Hermes
+    participant GH as GitHub (PR)
+    participant A as Argo CD
+
+    Dev->>P: Promover homolog (motivo)
+    P->>H: dispara hermes-promover.yml
+    H->>H: confere: ambiente existe? está congelado? algo mudou?
+    H->>GH: abre "hermes: promover homolog (sha7)"
+    Note over GH: Hermes CI, aprovações e fila de merge, como sempre
+    Dev->>GH: revisa e faz o merge
+    GH-->>A: overlay de homolog mudou na main
+    A->>A: aplica o digest novo no cluster
+```
+
+## Passo a passo pelo portal
+
+1. Abra o monorepo no portal e clique na aba **Ambientes**.
+2. Veja o quadro **Versões por ambiente**: cada linha é um target e cada coluna um ambiente,
+   com a versão (`v1.4.0`, `rc.3`...) e o digest.
+3. Desça até **Pode receber**. Para cada ambiente, ele lista o que está na origem
+   (`promove_de`) e ainda não chegou ali, com a versão de hoje e a que vai entrar.
+4. Clique em **Promover todos** ou em **Só este**, ao lado de um target.
+5. Confira o diálogo: destino, targets e versões de → para. Escreva o motivo e clique em
+   **Pedir a promoção**.
+6. O portal mostra o link da execução. Em instantes o PR aparece no lugar do botão.
+
+!!! note "Para produção, o pedido gera uma candidata"
+    O ambiente de produção nunca recebe uma promoção direta. O pedido abre a **candidata**
+    (`hermes: candidata <N> para prod`), que precisa do aceite (UAT) e, depois, da aprovação do
+    PR de produção. Veja [Aprovar uma produção](aprovar-producao.md).
+
+## Passo a passo pelo Actions (sem portal)
+
+1. No GitHub, abra a aba **Actions** do repositório e escolha **hermes-promover**.
+2. Clique em **Run workflow** e preencha:
+    - `ambiente`: o destino, por exemplo `homolog`;
+    - `target`: deixe vazio para todos, ou escreva o ID do target;
+    - `motivo`: o porquê.
+3. Clique no botão verde **Run workflow**. O PR aparece na aba **Pull requests**.
+
+## Como saber que deu certo
+
+- Existe um PR `hermes: promover <ambiente> (<sha7>)` (ou a candidata). A descrição tem o bloco
+  **Pedida sob demanda por @você**, com o motivo.
+- Depois do merge, o portal mostra a versão nova na coluna do ambiente. Com Argo CD, o pod
+  novo sobe em cerca de um minuto.
+
+## Problemas comuns
+
+| O que aparece | O que fazer |
+|---|---|
+| `nada a promover: homolog já tem os mesmos digests de dev` | Não há o que levar. A versão já está lá |
+| `ambiente 'X' está congelado (ciclo.entrega.pausar)` | Descongele num PR próprio antes (veja [`ENV001`](../referencia/regras.md)) |
+| `ambiente 'dev' não tem promove_de` | O primeiro ambiente só recebe build novo da `main`. Faça um PR com a mudança |
+| `target(s) sem imagem em dev: ...` | Esse target ainda não chegou na origem. Confira o ID do target |
+| Portal: "sem permissão" | Você precisa de escrita no repositório. Peça ao dono do time |
+| Portal: "atualize o engine" | O repositório não tem o `hermes-promover.yml`. Atualize para a `hermes/v0.25.0` |
+
+Pedir duas vezes a mesma promoção não abre dois PRs: o Hermes atualiza o PR que já existe.
