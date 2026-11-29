@@ -188,10 +188,10 @@ primeira execução cria, nas seguintes atualiza o mesmo (ele é reconhecido pel
 | `--report` | `hermes-report.json` | Relatório gravado pelo `hermes ci` |
 | `--org` | — | `hermes-org.yml` local (para o bloco `identidade`). No CI, lê `<org>/.github:hermes-org.yml` |
 
-Usa o `HERMES_TOKEN` (na falta dele, o `GITHUB_TOKEN`). **Sempre sai com 0**: sem PR, sem token
+Exige o `HERMES_TOKEN`. **Sempre sai com 0**: sem PR, sem token
 ou sem relatório, só avisa que não publicou; se a API do GitHub recusar, também só avisa. O
 comentário nunca reprova o check. No workflow reutilizável, roda num passo separado do
-`hermes ci`, só no evento `pull_request` (veja [Workflows](workflows.md)).
+`hermes ci`, nos eventos `pull_request` e `pull_request_review` (veja [Workflows](workflows.md)).
 
 ## `hermes setup org`
 
@@ -217,7 +217,7 @@ Gera os JSON Schemas a partir dos modelos, confere se estão em dia e valida arq
 
 | Variável | Usada por | Para quê |
 |---|---|---|
-| `GITHUB_TOKEN` | `ci`, `promote`, `status`, `comment` | API do GitHub, registry (publicar e etiquetar imagens) |
+| `GITHUB_TOKEN` | `ci`, `promote`, `status` | API do GitHub, registry (publicar e etiquetar imagens) |
 | `HERMES_TOKEN` | `promote`, `rollback`, `comment` | Abrir PRs que disparam o CI e escrever o comentário do relatório (vem do secret `HERMES_PAT`) |
 | `GH_TOKEN` | `setup org` | Administração da org |
 | `NEEDS_JSON` | `status` | Resultado dos jobs |

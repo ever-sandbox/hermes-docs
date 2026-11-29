@@ -52,7 +52,7 @@ Um comentário de CI aprovado, com um aviso, fica assim no Markdown (no GitHub, 
 formatado, com cores e ícones):
 
 ```markdown
-<h3><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.23.0/assets/hermes-icon.png" width="26" height="26" align="top" alt="Hermes"> Hermes · ✅ CI aprovado</h3>
+<h3><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.23.1/assets/hermes-icon.png" width="26" height="26" align="top" alt="Hermes"> Hermes · ✅ CI aprovado</h3>
 <sub><b>ACME</b> · commit <code>a1b2c3d</code> · nível <b>wood</b> · modo <b>block</b></sub>
 
 <!-- hermes:relatorio -->
@@ -96,7 +96,7 @@ formatado, com cores e ícones):
 </details>
 
 ---
-<sub><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.23.0/assets/hermes-icon.png" width="14" height="14" align="top" alt="Hermes"> Hermes v0.23.0 · ACME · <a href="https://github.com/acme/loja/actions/runs/123456789">execução</a> · <a href="https://docs.acme.example.com/hermes/">documentação</a></sub>
+<sub><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.23.1/assets/hermes-icon.png" width="14" height="14" align="top" alt="Hermes"> Hermes v0.23.0 · ACME · <a href="https://github.com/acme/loja/actions/runs/123456789">execução</a> · <a href="https://docs.acme.example.com/hermes/">documentação</a></sub>
 ```
 
 Leia de cima para baixo:

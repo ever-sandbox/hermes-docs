@@ -29,9 +29,9 @@ permissions:
 
 jobs:
   hermes:
-    uses: acme/hermes-engine/.github/workflows/ci.yml@hermes/v0.23.0
+    uses: acme/hermes-engine/.github/workflows/ci.yml@hermes/v0.23.1
     with:
-      engine-ref: hermes/v0.23.0
+      engine-ref: hermes/v0.23.1
     secrets:
       hermes-token: ${{ secrets.HERMES_PAT }}
 ```
@@ -79,17 +79,17 @@ flowchart LR
 Desde a v0.22.0, o job `plan` tem um passo só para o comentário do relatório no PR:
 
 ```yaml
-- if: always() && github.event_name == 'pull_request'
+- if: always() && (github.event_name == 'pull_request' || github.event_name == 'pull_request_review')
   run: uvx --from "git+https://github.com/${{ vars.HERMES_ENGINE_REPO }}@${{ inputs.engine-ref }}" hermes comment --report hermes-report.json
   env:
     HERMES_TOKEN: ${{ secrets.hermes-token }}
-    GITHUB_TOKEN: ${{ github.token }}
 ```
 
 - **`always()`:** roda mesmo quando o `hermes ci` reprovou. É justamente aí que o comentário
   mais ajuda.
-- **Só em `pull_request`:** não comenta em push, revisão (`pull_request_review`) nem fila de
-  merge.
+- **Em `pull_request` e `pull_request_review`:** uma aprovação também atualiza o comentário
+  (desde a v0.23.1). Não comenta em push nem na fila de merge.
+- **Exige o `HERMES_TOKEN`:** sem o secret `HERMES_PAT`, o passo só avisa no log.
 - **Passo separado:** o token de escrita (`HERMES_TOKEN`) nunca fica no mesmo passo que roda o
   código do PR.
 - **Nunca reprova:** se não conseguir comentar, o passo só avisa no log e sai com sucesso.

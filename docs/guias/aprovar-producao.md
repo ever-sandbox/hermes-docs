@@ -85,10 +85,9 @@ Além da descrição, o Hermes deixa no PR o **comentário do relatório** do CI
 decisão, ele mostra o `ACE001` ou o `PRD001` na tabela de bloqueios, com quem pode aprovar.
 Veja [como ler o comentário](diagnosticar-hermes-ci.md#como-ler-o-comentario-do-hermes-no-seu-pr).
 
-!!! note "O comentário não se atualiza com a aprovação"
-    A aprovação reavalia o check `Hermes CI` (que fica verde), mas o comentário só é
-    atualizado em execuções de `pull_request` (abrir, push, editar o título). Depois de aprovar,
-    confie no check, não no comentário.
+!!! note "O comentário acompanha a aprovação (desde a v0.23.1)"
+    A aprovação reavalia o check `Hermes CI` e atualiza o mesmo comentário: o bloqueio de
+    `ACE001` ou `PRD001` some e o veredito fica verde.
 
 ## Parte 1: aceitar a candidata (UAT)
 

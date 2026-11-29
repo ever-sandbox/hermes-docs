@@ -47,7 +47,7 @@ alvos:
       caminho: /health
 
 engine:
-  ref: hermes/v0.23.0
+  ref: hermes/v0.23.1
 ```
 
 ## Raiz
@@ -126,7 +126,7 @@ build ou de uma promoção). A próxima promoção acontece no próximo merge qu
 | `posmortem_horas` | inteiro 1–240 | `48` | Prazo do pós-mortem |
 
 !!! note "Hotfix ainda não tem fluxo próprio"
-    O contrato já aceita a política de hotfix e o canal `hotfix_pr`, mas a `hermes/v0.23.0` não
+    O contrato já aceita a política de hotfix e o canal `hotfix_pr`, mas a `hermes/v0.23.1` não
     tem um fluxo separado de hotfix: uma correção urgente segue o ciclo normal. A linha de
     manutenção `release/X.Y` está no [roadmap](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/roadmap.md).
 

@@ -447,7 +447,7 @@ alvos:
     loja-api: {porta: 8080, caminho: /health, contem: ok}
 
 engine:
-  ref: hermes/v0.23.0         # sempre uma versão fixa
+  ref: hermes/v0.23.1         # sempre uma versão fixa
 ```
 
 ### O que você pode e o que não pode mudar
