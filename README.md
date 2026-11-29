@@ -8,17 +8,68 @@ tutoriais, guias, referência e explicação.
   Component (com TechDocs, `backstage.io/techdocs-ref: dir:.`) e uma Location que traz o
   `hermes-engine` e o `hermes-portal`, que também publicam TechDocs.
 
+## Duas configurações
+
+| Arquivo | Para quê | Tema |
+|---|---|---|
+| `mkdocs.yml` | TechDocs no Backstage (plugin `techdocs-core`, o mesmo que o portal usa) | Material reduzido pelo techdocs-core |
+| `mkdocs.site.yml` | Site público no GitHub Pages | Material completo |
+
+O `mkdocs.site.yml` herda o `mkdocs.yml` com `INHERIT` (navegação, metadados, logo) e troca o
+`techdocs-core` pelo plugin `search`. O motivo: o techdocs-core zera `theme.palette`, adiciona
+recursos de tema próprios e liga as extensões de Markdown por conta própria. No site público
+queremos paleta clara/escura, fontes, `navigation.instant` e os diagramas com zoom.
+
+Como o `INHERIT` mescla: dicionários são mesclados chave a chave; listas (`plugins`,
+`markdown_extensions`, `extra_css`, `theme.features`) são substituídas por inteiro. Por isso o
+`mkdocs.site.yml` repete a lista completa de extensões, igual à que o techdocs-core liga, para as
+páginas renderizarem do mesmo jeito nos dois lugares.
+
+O CI (`.github/workflows/docs.yml`) compila as duas com `--strict`; só o site público vai para o
+Pages.
+
+## Identidade visual
+
+- Ícone em `docs/assets/hermes-icon.svg` (logo) e `.png` (favicon), copiados do `hermes-engine`.
+- Cores e estilo em `docs/stylesheets/extra.css` (vale nos dois lugares): azul `#1E3A8A` →
+  `#0F172A` e âmbar `#FBBF24` / `#F59E0B`. Links e destaques têm contraste AA nos modos claro e
+  escuro; os valores e as razões estão no topo do arquivo.
+- `docs/stylesheets/site.css` (só no site público): diagramas e o modal de ampliação.
+- Fontes Inter e JetBrains Mono (Google Fonts, pelo tema Material) só no site público.
+
+## Diagramas Mermaid
+
+Escreva os diagramas em blocos ` ```mermaid `, como sempre.
+
+- **Site público:** a fence sai como `<pre class="hermes-mermaid">`, fora da integração do
+  Material (que desenha num shadow DOM fechado, inacessível ao JS da página). O
+  `docs/javascripts/diagramas.js` carrega o Mermaid `11.17.2` do jsDelivr com SRI, desenha com
+  as cores da marca (e redesenha ao trocar claro/escuro) e põe um botão de ampliar em cada
+  diagrama. O modal tem zoom pela roda do mouse, pinça e botões `+` / `−` / ajustar, arrastar
+  para mover, tela cheia e fecha com `Esc` ou clique fora. Funciona com `navigation.instant`.
+  Se o Mermaid não carregar, o código-fonte do diagrama aparece no lugar.
+- **Backstage (TechDocs):** o Backstage não roda JS customizado da documentação. A fence continua
+  como `<pre class="mermaid">`: com o addon de Mermaid do TechDocs instalado no portal, o diagrama
+  é desenhado (sem o zoom); sem o addon, aparece o código-fonte. As cores e o estilo do
+  `extra.css` valem lá também.
+
+Para trocar a versão do Mermaid, atualize `MERMAID_SRC` e `MERMAID_SRI` no `diagramas.js`
+(SRI: `openssl dgst -sha384 -binary mermaid.min.js | openssl base64 -A`).
+
 ## Rodar localmente
 
 ```bash
 python -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
-mkdocs serve            # http://127.0.0.1:8000
-mkdocs build --strict   # o mesmo que o CI roda
-```
 
-O `mkdocs.yml` usa o plugin `techdocs-core` (o mesmo do Backstage), que já traz o
-`mkdocs-material`. Por isso uma única configuração serve ao TechDocs e ao site público.
+mkdocs serve -f mkdocs.site.yml            # site público, http://127.0.0.1:8000
+mkdocs serve                               # como o TechDocs vê
+
+# O mesmo que o CI roda:
+mkdocs build --strict --site-dir /tmp/techdocs
+mkdocs build --strict -f mkdocs.site.yml   # gera ./site
+python -m http.server -d site 8000         # confere o build estático
+```
 
 ## Contribuir
 
