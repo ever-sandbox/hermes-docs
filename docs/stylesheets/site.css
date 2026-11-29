@@ -1,0 +1,231 @@
+/* Só no site público (mkdocs.site.yml): diagramas Mermaid desenhados por diagramas.js e o modal
+ * de ampliação. Usa as variáveis de extra.css. */
+
+/* ---------- Diagrama na página ---------- */
+
+.md-typeset .hermes-diagram {
+  position: relative;
+  display: block;
+  width: auto;
+  max-width: 100%;
+  margin: 1.5em 0;
+  padding: 1.25rem 1rem;
+  border: 1px solid var(--hermes-border);
+  border-radius: 12px;
+  background: var(--hermes-surface);
+  text-align: center;
+}
+
+/* Antes do Mermaid desenhar: o bloco cru fica discreto, sem "piscar" código na tela. */
+.md-typeset pre.hermes-mermaid {
+  min-height: 6rem;
+  border: 1px solid var(--hermes-border);
+  border-radius: 12px;
+  background: var(--hermes-surface);
+  color: transparent;
+  overflow: hidden;
+}
+
+.md-typeset pre.hermes-mermaid code {
+  background: transparent;
+  color: transparent;
+}
+
+.hermes-diagram__canvas {
+  overflow-x: auto;
+  cursor: zoom-in;
+  border-radius: 8px;
+  outline-offset: 4px;
+}
+
+.hermes-diagram__canvas:focus-visible {
+  outline: 2px solid var(--md-accent-fg-color);
+}
+
+.hermes-diagram__canvas svg {
+  display: block;
+  margin: 0 auto;
+  height: auto;
+}
+
+.hermes-diagram--error .hermes-diagram__canvas {
+  cursor: auto;
+  text-align: left;
+}
+
+.hermes-diagram--error .hermes-diagram__zoom {
+  display: none;
+}
+
+.hermes-diagram__zoom {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--hermes-border);
+  border-radius: 8px;
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color--light);
+  box-shadow: var(--hermes-shadow);
+  cursor: pointer;
+  opacity: 0.85;
+  transition: opacity 150ms, color 150ms, border-color 150ms, transform 150ms;
+}
+
+.hermes-diagram__zoom svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.hermes-diagram:hover .hermes-diagram__zoom,
+.hermes-diagram__zoom:focus-visible {
+  opacity: 1;
+  color: var(--md-primary-fg-color);
+  border-color: var(--md-primary-fg-color--light);
+}
+
+[data-md-color-scheme="slate"] .hermes-diagram:hover .hermes-diagram__zoom,
+[data-md-color-scheme="slate"] .hermes-diagram__zoom:focus-visible {
+  color: var(--hermes-amber);
+  border-color: var(--hermes-amber-deep);
+}
+
+.hermes-diagram__zoom:hover {
+  transform: scale(1.06);
+}
+
+.hermes-diagram__zoom:focus-visible {
+  outline: 2px solid var(--md-accent-fg-color);
+  outline-offset: 2px;
+}
+
+/* ---------- Modal de ampliação ---------- */
+
+html.hermes-zoom-open {
+  overflow: hidden;
+}
+
+.hermes-zoom {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  overflow: hidden;
+}
+
+.hermes-zoom[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.hermes-zoom::backdrop {
+  background: rgba(15, 23, 42, 0.7);
+}
+
+.hermes-zoom__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--hermes-header-bg);
+  color: #ffffff;
+}
+
+.hermes-zoom__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 150ms, border-color 150ms;
+}
+
+.hermes-zoom__btn svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.hermes-zoom__btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.hermes-zoom__btn:focus-visible {
+  outline: 2px solid var(--hermes-amber);
+  outline-offset: 2px;
+}
+
+.hermes-zoom__btn--close {
+  margin-left: 0.5rem;
+}
+
+.hermes-zoom__level {
+  min-width: 3.5rem;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.hermes-zoom__stage {
+  position: relative;
+  flex: 1 1 auto;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  background:
+    radial-gradient(circle, var(--hermes-border) 1px, transparent 1px) 0 0 / 22px 22px,
+    var(--hermes-surface);
+}
+
+.hermes-zoom__stage.is-grabbing {
+  cursor: grabbing;
+}
+
+.hermes-zoom__content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.hermes-zoom__content svg {
+  display: block;
+}
+
+.hermes-zoom__hint {
+  margin: 0;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.7rem;
+  text-align: center;
+  color: var(--md-default-fg-color--light);
+  background: var(--md-default-bg-color);
+  border-top: 1px solid var(--hermes-border);
+}
+
+@media (hover: none) {
+  .hermes-diagram__zoom {
+    opacity: 1;
+  }
+}
