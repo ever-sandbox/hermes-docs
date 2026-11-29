@@ -59,6 +59,26 @@ sequenceDiagram
     (`hermes: candidata <N> para prod`), que precisa do aceite (UAT) e, depois, da aprovação do
     PR de produção. Veja [Aprovar uma produção](aprovar-producao.md).
 
+## Em nome de quem o portal pede
+
+O botão **Promover** dispara o `hermes-promover.yml` com um token do GitHub. Qual token, depende
+de como o portal foi configurado. Uma faixa no painel **Pode receber** mostra o modo em uso.
+
+| Modo | Como ligar (no servidor do portal) | Quem aparece no PR |
+|---|---|---|
+| Login com GitHub (recomendado) | `HERMES_PORTAL_OAUTH_CLIENT_ID`, `HERMES_PORTAL_OAUTH_CLIENT_SECRET` e `HERMES_PORTAL_SESSION_SECRET` | Quem clicou |
+| Token de serviço (só desenvolvimento) | `HERMES_PORTAL_DISPATCH_TOKEN`, um token com **Actions: write** | O dono do token |
+| Token de leitura (só desenvolvimento, um único token) | `HERMES_PORTAL_DISPATCH_USES_READ_TOKEN=true` | O dono do `HERMES_PORTAL_TOKEN` |
+| Nenhum dos anteriores | nada | O botão vira um link para o Actions |
+
+!!! warning "Os modos de desenvolvimento não dizem quem clicou"
+    Sem o login com GitHub, todo pedido sai em nome do mesmo token. Use só no seu computador ou
+    num ambiente de teste. Em produção, ligue o login com GitHub.
+
+Repetir o `HERMES_PORTAL_TOKEN` em `HERMES_PORTAL_DISPATCH_TOKEN` não funciona: o portal ignora,
+para que o token de leitura não passe a escrever sem querer. Quando você tem um token só, use a
+opção explícita `HERMES_PORTAL_DISPATCH_USES_READ_TOKEN=true`.
+
 ## Passo a passo pelo Actions (sem portal)
 
 1. No GitHub, abra a aba **Actions** do repositório e escolha **hermes-promover**.
@@ -71,7 +91,8 @@ sequenceDiagram
 ## Como saber que deu certo
 
 - Existe um PR `hermes: promover <ambiente> (<sha7>)` (ou a candidata). A descrição tem o bloco
-  **Pedida sob demanda por @você**, com o motivo.
+  **Pedida sob demanda por @você**, com o motivo. Sem o login com GitHub, aparece o dono do
+  token do portal (veja [Em nome de quem o portal pede](#em-nome-de-quem-o-portal-pede)).
 - Depois do merge, o portal mostra a versão nova na coluna do ambiente. Com Argo CD, o pod
   novo sobe em cerca de um minuto.
 
