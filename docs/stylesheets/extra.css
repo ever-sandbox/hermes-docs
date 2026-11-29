@@ -1,8 +1,313 @@
-/* Cores neutras. O techdocs-core zera theme.palette, então as cores vêm daqui. */
-:root {
-  --md-primary-fg-color: #37474f;
-  --md-primary-fg-color--light: #546e7a;
-  --md-primary-fg-color--dark: #263238;
-  --md-accent-fg-color: #455a64;
-  --md-typeset-a-color: #37598a;
+/* Identidade visual do Hermes. Vale para o site público e para o TechDocs (Backstage).
+ *
+ * Cores do ícone: azul #1E3A8A -> #0F172A (gradiente) e âmbar #FBBF24 / #F59E0B.
+ * O techdocs-core zera theme.palette, então as variáveis ficam em :root (valem sem paleta) e
+ * também em [data-md-color-primary="custom"] (paleta "custom" do mkdocs.site.yml).
+ *
+ * Contraste (WCAG AA, texto normal >= 4,5:1):
+ *   claro:  links #1D4ED8 sobre #FFFFFF = 6,7:1; destaque #B45309 sobre #FFFFFF = 5,0:1;
+ *           texto branco sobre o cabeçalho #1E3A8A = 10,4:1.
+ *   escuro: links #93C5FD sobre o fundo slate (~#1B1F2B) = 9,8:1; destaque #FBBF24 = 10,1:1.
+ */
+
+:root,
+[data-md-color-primary="custom"] {
+  --hermes-navy: #1e3a8a;
+  --hermes-navy-deep: #0f172a;
+  --hermes-amber: #fbbf24;
+  --hermes-amber-deep: #f59e0b;
+  --hermes-header-bg: linear-gradient(90deg, #1e3a8a 0%, #172554 55%, #0f172a 100%);
+
+  --md-primary-fg-color: #1e3a8a;
+  --md-primary-fg-color--light: #2b4ba8;
+  --md-primary-fg-color--dark: #0f172a;
+  --md-primary-bg-color: #ffffff;
+  --md-primary-bg-color--light: rgba(255, 255, 255, 0.75);
+
+  --md-accent-fg-color: #b45309;
+  --md-accent-fg-color--transparent: rgba(245, 158, 11, 0.12);
+  --md-accent-bg-color: #ffffff;
+  --md-accent-bg-color--light: rgba(255, 255, 255, 0.75);
+
+  --md-typeset-a-color: #1d4ed8;
+
+  --hermes-surface: #f8fafc;
+  --hermes-border: #e2e8f0;
+  --hermes-table-head: #eef2fb;
+  --hermes-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 16px rgba(15, 23, 42, 0.06);
+  --hermes-shadow-hover: 0 2px 4px rgba(15, 23, 42, 0.08), 0 10px 28px rgba(30, 58, 138, 0.14);
+}
+
+[data-md-color-scheme="slate"] {
+  --md-hue: 222;
+  --md-primary-fg-color: #1e3a8a;
+  --md-primary-fg-color--dark: #0b1220;
+  --md-accent-fg-color: #fbbf24;
+  --md-accent-fg-color--transparent: rgba(251, 191, 36, 0.12);
+  --md-accent-bg-color: #0f172a;
+  --md-typeset-a-color: #93c5fd;
+
+  --hermes-header-bg: linear-gradient(90deg, #172554 0%, #111a33 55%, #0b1220 100%);
+  --hermes-surface: #161b28;
+  --hermes-border: #2a3245;
+  --hermes-table-head: #1c2438;
+  --hermes-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.25);
+  --hermes-shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- Cabeçalho e abas ---------- */
+
+.md-header,
+.md-tabs {
+  background: var(--hermes-header-bg);
+}
+
+.md-header {
+  box-shadow: none;
+}
+
+.md-header--shadow {
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.25);
+}
+
+.md-header__button.md-logo img,
+.md-header__button.md-logo svg {
+  height: 1.7rem;
+}
+
+.md-header__topic:first-child {
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.md-tabs {
+  border-bottom: 2px solid var(--hermes-amber-deep);
+}
+
+.md-tabs__link {
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+.md-tabs__item--active .md-tabs__link {
+  opacity: 1;
+  color: var(--hermes-amber);
+}
+
+/* ---------- Tipografia ---------- */
+
+.md-typeset h1 {
+  font-weight: 700;
+  color: var(--md-default-fg-color);
+  letter-spacing: -0.01em;
+}
+
+.md-typeset h2 {
+  font-weight: 650;
+  letter-spacing: -0.005em;
+}
+
+.md-typeset a {
+  text-underline-offset: 0.15em;
+}
+
+.md-typeset a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Admonitions ---------- */
+
+.md-typeset .admonition,
+.md-typeset details {
+  border-width: 0;
+  border-left-width: 4px;
+  border-radius: 8px;
+  box-shadow: var(--hermes-shadow);
+  font-size: 0.72rem;
+}
+
+.md-typeset .admonition-title,
+.md-typeset summary {
+  font-weight: 650;
+}
+
+/* ---------- Tabelas ---------- */
+
+.md-typeset table:not([class]) {
+  border: 1px solid var(--hermes-border);
+  border-radius: 8px;
+  box-shadow: none;
+  font-size: 0.72rem;
+  overflow: hidden;
+}
+
+.md-typeset table:not([class]) th {
+  background: var(--hermes-table-head);
+  font-weight: 650;
+  border-bottom: 1px solid var(--hermes-border);
+}
+
+.md-typeset table:not([class]) td {
+  border-top: 1px solid var(--hermes-border);
+}
+
+.md-typeset table:not([class]) tbody tr:hover {
+  background: var(--md-accent-fg-color--transparent);
+  box-shadow: none;
+}
+
+/* ---------- Código ---------- */
+
+.md-typeset pre > code {
+  border-radius: 8px;
+}
+
+.md-typeset .highlight,
+.md-typeset pre {
+  border-radius: 8px;
+}
+
+.md-typeset .highlight pre,
+.md-typeset pre:not(.mermaid):not(.hermes-mermaid) {
+  border: 1px solid var(--hermes-border);
+}
+
+.md-typeset :not(pre) > code {
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+}
+
+/* ---------- Cards (grid do Material) ---------- */
+
+/* Cartões mais largos: quatro cards ficam 2 x 2 em vez de 3 + 1. */
+.md-typeset .grid.cards {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 0.8rem;
+}
+
+.md-typeset .grid.cards > ul > li,
+.md-typeset .grid > .card {
+  border: 1px solid var(--hermes-border);
+  border-radius: 12px;
+  background: var(--md-default-bg-color);
+  transition: border-color 150ms, box-shadow 150ms, transform 150ms;
+}
+
+.md-typeset .grid.cards > ul > li:hover,
+.md-typeset .grid > .card:hover {
+  border-color: var(--md-primary-fg-color--light);
+  box-shadow: var(--hermes-shadow-hover);
+  transform: translateY(-2px);
+}
+
+[data-md-color-scheme="slate"] .md-typeset .grid.cards > ul > li:hover {
+  border-color: #3b5bdb;
+}
+
+.md-typeset .grid.cards > ul > li > hr {
+  margin: 0.6rem 0;
+  border-color: var(--hermes-border);
+}
+
+.hermes-card-icon {
+  width: 1.6rem;
+  height: 1.6rem;
+  vertical-align: -0.45rem;
+  margin-right: 0.4rem;
+  color: var(--md-primary-fg-color);
+}
+
+[data-md-color-scheme="slate"] .hermes-card-icon {
+  color: var(--hermes-amber);
+}
+
+/* ---------- Home: hero ---------- */
+
+.hermes-hero {
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+  margin: 0 0 2rem;
+  padding: 1.8rem 2rem;
+  border: 1px solid var(--hermes-border);
+  border-radius: 16px;
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(251, 191, 36, 0.12) 0%, transparent 45%),
+    linear-gradient(135deg, rgba(30, 58, 138, 0.07) 0%, transparent 60%),
+    var(--hermes-surface);
+}
+
+.hermes-hero > p:first-child {
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+.md-typeset .hermes-hero__logo {
+  display: block;
+  width: 6rem;
+  height: 6rem;
+  filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.25));
+}
+
+.hermes-hero__text {
+  min-width: 0;
+}
+
+.md-typeset .hermes-hero h1 {
+  margin: 0 0 0.3rem;
+  font-size: 2.4em;
+  line-height: 1.1;
+}
+
+.md-typeset .hermes-hero__lead {
+  margin: 0 0 1rem;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset .hermes-hero .md-button {
+  margin: 0.2rem 0.4rem 0.2rem 0;
+  border-radius: 8px;
+}
+
+@media screen and (max-width: 44.9375em) {
+  .hermes-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.4rem 1.2rem;
+  }
+
+  .md-typeset .hermes-hero__logo {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+}
+
+/* ---------- Botões ---------- */
+
+.md-typeset .md-button {
+  font-weight: 600;
+  transition: background-color 150ms, color 150ms, border-color 150ms;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .md-button:not(.md-button--primary) {
+  color: #bfdbfe;
+  border-color: #3b5bdb;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .md-button:not(.md-button--primary):hover {
+  color: var(--md-accent-bg-color);
+  border-color: var(--md-accent-fg-color);
+}
+
+/* ---------- Rodapé ---------- */
+
+.md-footer {
+  background: var(--hermes-navy-deep);
+}
+
+.md-footer-meta {
+  background: #0b1220;
 }
