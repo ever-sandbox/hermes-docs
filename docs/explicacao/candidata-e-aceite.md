@@ -162,7 +162,9 @@ autor. Veja [aprovar uma produção](../guias/aprovar-producao.md).
     Se prod está em `ciclo.entrega.pausar`, o Hermes não abre candidata nova. E, desde a
     v0.21.0, o merge de uma candidata aberta antes do congelamento também não abre o PR de
     produção (o log diz `candidata N: prod congelado (entrega.pausar); produção não aberta`).
-    Depois de descongelar, o que faltava entra na próxima candidata.
+    Depois de descongelar, o que faltava entra na próxima candidata. Desde a v0.23.0, o próprio
+    PR da candidata (ou de produção) que estava aberto reprova com `ENV001` na próxima execução
+    do CI, por exemplo quando alguém o aprova.
 
 ## Ninguém dá a volta (anti-bypass)
 

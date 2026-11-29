@@ -108,9 +108,29 @@ assim por diante. O merge é squash.)
 | Merge de uma promoção para X | Abre o PR do ambiente seguinte com o **mesmo digest** de X |
 | O ambiente seguinte é produção | Abre a [candidata](candidata-e-aceite.md) em vez da promoção |
 | Ambiente com `automatico: true` | O PR nasce com auto-merge |
-| Ambiente em `ciclo.entrega.pausar` (congelado) | Não abre promoção, candidata nem PR de produção para ele, nem para uma candidata aberta antes do congelamento (desde a v0.21.0). A cadeia para ali: não pula para o seguinte |
+| Ambiente em `ciclo.entrega.pausar` (congelado) | Não abre promoção, candidata nem PR de produção para ele, nem para uma candidata aberta antes do congelamento (desde a v0.21.0). A cadeia para ali: não pula para o seguinte. Um PR que já estava aberto e muda o ambiente reprova no CI com `ENV001` (desde a v0.23.0); o rollback do Hermes passa |
 | Produção | Exige APPROVED de um aprovador que não seja o autor (`PRD001`), reavaliado a cada revisão |
 | X é o último ambiente | Fim do ciclo e [liberação](semver-por-target.md) |
+
+### Como o PR de promoção aparece
+
+Desde a v0.22.0, todo PR do Hermes tem a mesma identidade visual
+([ADR 0017](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0017-identidade-visual-nos-prs.md)):
+cabeçalho com ícone, "Hermes · <título>" e a organização; um alerta do GitHub com o que se
+espera de você; tabelas; detalhes recolhidos; e um rodapé com a versão do Hermes, o link da
+execução e da documentação. O PR de promoção traz:
+
+| Parte | Conteúdo |
+|---|---|
+| Cabeçalho | "Hermes · Promoção para homolog" e, abaixo, "ACME · mesma imagem do build, sem reconstruir" |
+| Alerta | `NOTE` "Auto-merge ligado" (ambiente automático), `NOTE` "Promoção manual. Faça o merge para promover." ou, em produção, `IMPORTANT` com a exigência de aprovação |
+| Resumo | Ambiente, origem (`build novo` ou `promoção de dev`) e commit |
+| Imagens | Target, versão e digest curto; as referências `imagem@digest` completas ficam recolhidas |
+| Rodapé | Versão do Hermes, organização, execução, documentação e o lembrete "aberto automaticamente: não edite os arquivos deste PR à mão" |
+
+O nome da organização, o ícone e o link da documentação vêm do bloco
+[`identidade`](../referencia/hermes-org-yml.md#identidade-como-o-hermes-se-apresenta) do
+`hermes-org.yml`.
 
 !!! note "Por que um token próprio"
     PRs abertos com o `GITHUB_TOKEN` do Actions não disparam outros workflows, e o PR de promoção
@@ -119,8 +139,10 @@ assim por diante. O merge é squash.)
 ## PRs concorrentes: o mais novo vence
 
 O que acontece se dois builds chegam perto um do outro? O Hermes **nunca acumula PRs de promoção
-para o mesmo ambiente**. Quando abre um novo, fecha o anterior que ainda está aberto, com o
-comentário "Substituído por #N." e a etiqueta `hermes:substituido`:
+para o mesmo ambiente**. Quando abre um novo, fecha o anterior que ainda está aberto, com a
+etiqueta `hermes:substituido` e um comentário "Hermes · PR substituído", com o mesmo visual dos
+PRs, que diz "Substituído por #N. Nada a fazer aqui: acompanhe o PR mais novo." (na candidata:
+"Candidata substituída pela candidata N por #M."):
 
 ```mermaid
 sequenceDiagram
@@ -173,7 +195,13 @@ Ele chega de dois jeitos:
 
 Em ambos, o Hermes abre `hermes: rollback <ambiente> (<sha7>)`. Em ambiente automático, ele ganha
 auto-merge. Em produção, continua exigindo aprovação (`PRD001`), e o digest de destino precisa ter
-estado numa candidata aceita (`REL002`).
+estado numa candidata aceita (`REL002`). A descrição do PR começa com um alerta `WARNING`
+"Rollback de <ambiente>", traz o motivo e a lista dos arquivos restaurados.
+
+O rollback do Hermes é a única mudança que passa num ambiente **congelado**
+(`ciclo.entrega.pausar`): devolver uma versão que já rodou é a correção de emergência que se quer
+justamente ali. Para isso, o PR precisa ter as duas marcas do Hermes, o título `hermes: rollback`
+e a branch `hermes/rollback-` (regra `ENV001`, desde a v0.23.0).
 
 ```mermaid
 gitGraph
@@ -221,5 +249,7 @@ Depois do merge de um rollback:
 - [Do commit à produção: imagens, rc e o que vai para prod](o-que-vai-para-producao.md)
 - [Candidata e aceite](candidata-e-aceite.md)
 - [O ciclo do Hermes](../comece-aqui/o-ciclo.md)
-- ADRs: [0007](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0007-promocao-por-pr.md)
-  e [0010](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0010-smoke-e-rollback.md)
+- ADRs: [0007](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0007-promocao-por-pr.md),
+  [0010](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0010-smoke-e-rollback.md),
+  [0016](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0016-squash-congelamento-e-docs.md)
+  e [0017](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0017-identidade-visual-nos-prs.md)

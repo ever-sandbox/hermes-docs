@@ -50,8 +50,10 @@ uma imagem com a etiqueta `hash-<esse valor>`?"
 - **Existe:** usa aquela imagem. Sem build. O digest é o mesmo de antes.
 - **Não existe:** constrói, publica e grava a etiqueta `hash-<40>`.
 
-Por isso, mexer só em `hermes.yml`, `infra/` ou no `docs/` da raiz **não gera imagem nova** (um
-arquivo dentro da pasta do target, mesmo de documentação, conta). Os detalhes estão
+Por isso, mexer só em `hermes.yml`, `infra/` ou na documentação **não gera imagem nova**. Desde
+a v0.23.0, isso vale para a documentação de **qualquer** target: o `docs/`, o `mkdocs.yml` e o
+`catalog-info.yaml` no topo da pasta dele ficam fora do hash, e a versão também não sobe. O resto
+da pasta do target (código, `README.md`, um `docs/` dentro de `src/`) conta. Os detalhes estão
 em [cache por conteúdo](cache-por-conteudo.md).
 
 ### As etiquetas que a mesma imagem ganha ao longo da vida
@@ -347,6 +349,11 @@ aprovadores_padrao: [acme*plataforma]   # obrigatório (ao menos um); vale para 
     que não é produção faz o Hermes não abrir a promoção para ele. Em todos os casos, a cadeia
     para ali: nada pula para o ambiente seguinte.
 
+    Desde a v0.23.0, um PR que **já estava aberto** e muda o ambiente congelado (overlay,
+    candidata ou aceite) também reprova no CI, com a regra `ENV001`. A exceção é o rollback do
+    Hermes (título `hermes: rollback` e branch `hermes/rollback-`), que é a correção de
+    emergência.
+
 !!! note "Tirar do `pausar` não destrava sozinho"
     A cadeia anda por eventos: o merge de um build novo ou de uma promoção. Depois de tirar o
     ambiente de `pausar`, a próxima promoção acontece no próximo merge que mover a cadeia, por
@@ -369,8 +376,9 @@ aprovadores_padrao: [acme*plataforma]   # obrigatório (ao menos um); vale para 
 ??? question "Por que minha mudança não está na candidata?"
     Confira, nesta ordem:
 
-    - **Ela não muda a imagem.** Só o `docs/` da raiz, `hermes.yml`, `infra/`, `.github/`... O hash é o
-      mesmo, não há imagem nova e não há nada para liberar.
+    - **Ela não muda a imagem.** Só documentação (o `docs/`, o `mkdocs.yml` e o
+      `catalog-info.yaml`, na raiz ou no topo da pasta de um target), `hermes.yml`, `infra/`,
+      `.github/`... O hash é o mesmo, não há imagem nova e não há nada para liberar.
     - **Ela ainda não chegou a homolog.** O PR de dev ou o de homolog ainda está aberto.
     - **A candidata foi aberta antes do seu merge em homolog.** Quando o seu PR de homolog entrar,
       a candidata é refeita (ou vem a próxima).
