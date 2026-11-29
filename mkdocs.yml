@@ -1,5 +1,7 @@
-# Documentação do Hermes. Funciona como TechDocs (Backstage, plugin techdocs-core) e como site
-# público (GitHub Pages). O techdocs-core já traz o mkdocs-material e as extensões de Markdown.
+# Documentação do Hermes: configuração do TechDocs (Backstage, plugin techdocs-core).
+# O site público (GitHub Pages) usa o mkdocs.site.yml, que herda este arquivo (INHERIT) e troca o
+# techdocs-core pelo tema Material completo. O techdocs-core já traz o mkdocs-material e as
+# extensões de Markdown.
 site_name: Hermes
 site_description: Plataforma de CI/CD com GitHub Actions e Dagger. Tutoriais, guias, referência e explicações.
 site_url: https://ever-sandbox.github.io/hermes-docs/
@@ -10,9 +12,11 @@ docs_dir: docs
 copyright: Documentação do Hermes. Exemplos com a org fictícia acme.
 
 theme:
-  # O techdocs-core ignora theme.palette; as cores neutras ficam em docs/stylesheets/extra.css.
+  # O techdocs-core zera theme.palette; as cores da marca ficam em docs/stylesheets/extra.css.
   name: material
   language: pt-BR
+  logo: assets/hermes-icon.svg
+  favicon: assets/hermes-icon.png
   features:
     - navigation.tabs
     - navigation.sections
@@ -24,8 +28,8 @@ theme:
 plugins:
   - techdocs-core
 
-# Diagramas Mermaid (```mermaid). O mkdocs-material desenha no site público; no Backstage, o
-# TechDocs precisa do addon de Mermaid instalado no portal.
+# Diagramas Mermaid (```mermaid). No Backstage, o TechDocs precisa do addon de Mermaid instalado
+# no portal. O site público troca a classe da fence e desenha com docs/javascripts/diagramas.js.
 markdown_extensions:
   - pymdownx.superfences:
       custom_fences:

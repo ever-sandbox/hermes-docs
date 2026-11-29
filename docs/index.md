@@ -1,4 +1,27 @@
+---
+hide:
+  - navigation
+  - toc
+---
+
+<div class="hermes-hero" markdown>
+
+![Logo do Hermes](assets/hermes-icon.svg){ .hermes-hero__logo }
+
+<div class="hermes-hero__text" markdown>
+
 # Hermes
+
+<p class="hermes-hero__lead">Do pull request à produção por um caminho único, testado e
+auditável. Você cuida do código; o Hermes cuida da entrega.</p>
+
+[Comece aqui](comece-aqui/index.md){ .md-button .md-button--primary }
+[Seu primeiro dia](comece-aqui/primeiro-dia.md){ .md-button }
+
+</div>
+
+</div>
+
 
 O Hermes leva o seu código do pull request até a produção. Você escreve o código e abre o PR.
 O Hermes testa, constrói a imagem e prepara a entrega em cada ambiente. As pessoas certas só
@@ -33,6 +56,44 @@ produção é exatamente o que foi testado em dev e homolog.
     Você cuida do código. O Hermes cuida do caminho. As pessoas só aprovam.
 
 ## Por onde começar
+
+<div class="grid cards" markdown>
+
+-   <svg class="hermes-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l4-1 10-10a2.1 2.1 0 0 0-3-3L6 15l-1 4zM14 6l3 3M4 4h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> **Comece aqui**
+
+    ---
+
+    O Hermes em 5 minutos, seu primeiro dia, o ciclo até produção e os padrões da plataforma.
+
+    [Começar →](comece-aqui/index.md)
+
+-   <svg class="hermes-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6M10 4v5L5 18a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2L14 9V4M7.5 14h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> **Guias**
+
+    ---
+
+    Receitas para tarefas do dia a dia: aprovar uma produção, fazer rollback, pedir um waiver.
+
+    [Ver os guias →](guias/index.md)
+
+-   <svg class="hermes-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM8 9h8M8 13h8M8 17h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> **Referência**
+
+    ---
+
+    Campos do `hermes.yml`, comandos do CLI, regras, tags e códigos de saída.
+
+    [Consultar →](referencia/index.md)
+
+-   <svg class="hermes-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3zM9.5 19h5M10.5 21h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> **Explicação**
+
+    ---
+
+    Por que a plataforma funciona assim: arquitetura, promoção por PR, assinatura e ADRs.
+
+    [Entender →](explicacao/index.md)
+
+</div>
+
+### A trilha de quem está chegando
 
 Se você é novo no Hermes, comece pela seção **Comece aqui**, nesta ordem:
 
