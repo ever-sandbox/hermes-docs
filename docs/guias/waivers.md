@@ -1,29 +1,80 @@
 # Pedir um waiver
 
-Um waiver é uma exceção **temporária** a um gate, com dono, justificativa e validade. Ele mora em
-`.hermes/waivers.yml`.
+Um **waiver** é uma exceção **temporária** a um gate. Ele diz: "este gate pode falhar neste
+target, até esta data, por este motivo, e esta pessoa é a dona da exceção".
+
+Todo waiver tem dono, justificativa e validade. Ele mora no arquivo `.hermes/waivers.yml`.
 
 !!! note "Como o waiver age (desde a v0.20.4)"
     Um waiver ativo dispensa o achado do gate (`regra`) no target (`alvo`). O achado continua no
     relatório como `info`, com "dispensado por waiver de <dono> até <data>", e o resultado do
-    gate fica `waived`. Vulnerabilidades CRITICAL e achados não dispensáveis nunca são
-    dispensados. O engine também valida o waiver: formato, validade máxima, regras nunca
+    gate fica `waived` (🟡 no resumo). Vulnerabilidades CRITICAL e achados não dispensáveis nunca
+    são dispensados. O engine também valida o waiver: formato, validade máxima, regras nunca
     dispensáveis, PR próprio e expiração (`WAI001`, `WAI002`, `WAI003`, `GOV008`).
+
+## Quando usar este guia
+
+- Um gate está reprovando seu PR por um motivo conhecido, e a correção vai demorar. Exemplo:
+  achados de SAST num código legado que já está sendo reescrito.
+- Um waiver venceu e você precisa renovar.
+
+**Não use** waiver para esconder um problema sem plano de correção. Ele vence e o problema volta.
+
+## O que você precisa antes
+
+- [ ] O **nome do gate** que você quer dispensar (veja a tabela abaixo).
+- [ ] O **caminho do target** (ex.: `apps/legado/legado-api`). Sem caminho, o waiver vale para o
+      repositório inteiro.
+- [ ] Um **dono**: um usuário ou um time (`acme*pagamentos`).
+- [ ] Uma **justificativa** com um ticket ou plano de correção.
+- [ ] Uma **data de validade** dentro do limite da org (padrão: 90 dias).
 
 ## O que pode e o que não pode
 
-| Pode ser dispensado (achados `dispensável: sim`) | Nunca pode |
+O campo `regra` do waiver é o **nome do gate**, não o ID do achado:
+
+| Gate (`regra:`) | Achado que ele dispensa |
 |---|---|
-| `TST001` testes, `SAS001` SAST, `VUL001` vulnerabilidade, `SCA001` licenças, `SBM001` SBOM | `secrets` e `critical-vuln` (padrão da org em `waivers.nunca_dispensaveis`) e qualquer achado de política ou configuração |
+| `test` | `TST001` (build ou testes falharam) |
+| `sast` | `SAS001` (Semgrep) |
+| `vulnerability` | `VUL001` (Trivy: CVE), menos as CRITICAL |
+| `sca` | `SCA001` (Trivy: licença) |
+| `sbom` | `SBM001` (Syft não gerou o SBOM) |
 
-Pedir waiver para uma regra da lista `nunca_dispensaveis` gera `WAI003` e bloqueia.
+**Nunca podem ser dispensados:**
 
-## Passos
+- `secrets` e `critical-vuln` (padrão da org em `waivers.nunca_dispensaveis`);
+- a assinatura das imagens (gate `signature`: `SIG001` e `SIG002`);
+- o título do PR (`CMT001`);
+- qualquer achado de política ou de configuração;
+- qualquer achado marcado como não dispensável no [catálogo de regras](../referencia/regras.md).
+
+Pedir waiver para uma regra da lista `nunca_dispensaveis` gera `WAI003` e bloqueia. Um waiver
+com `regra: signature` não gera erro, mas também não dispensa nada.
+
+## Como um waiver entra em vigor
+
+```mermaid
+flowchart LR
+    A["PR só com o waivers.yml"] --> B{"Hermes CI verde?"}
+    B -- "não: GOV008, WAI002, WAI003" --> A
+    B -- "sim" --> C["Revisão e merge"]
+    C --> D["Vale nos próximos PRs"]
+    D --> E{"Passou da data expira?"}
+    E -- "não" --> D
+    E -- "sim: WAI001" --> F["Achado volta a contar"]
+```
+
+## Passo a passo
 
 1. **Abra uma branch só para o waiver.** Um PR que adiciona waiver junto com outras mudanças é
-   bloqueado (`GOV008`). O waiver entra antes do código que precisa dele.
+   bloqueado (`GOV008`). O waiver entra **antes** do código que precisa dele.
 
-2. **Adicione a entrada:**
+    ```bash
+    git switch -c chore/waiver-sast-legado-api
+    ```
+
+2. **Adicione a entrada** no `.hermes/waivers.yml`:
 
     ```yaml title=".hermes/waivers.yml"
     version: 1
@@ -36,17 +87,48 @@ Pedir waiver para uma regra da lista `nunca_dispensaveis` gera `WAI003` e bloque
         expira: 2027-02-15
     ```
 
+    Regras dos campos:
+
     - `justificativa`: de 20 a 500 caracteres.
+    - `expira` precisa ser depois de `criado`.
     - `expira - criado` não pode passar de `waivers.max_dias` da org (padrão 90), senão `WAI002`.
 
-3. **Valide:** `hermes validate`.
+3. **Valide no seu computador:**
 
-4. **Abra o PR e peça revisão.** Depois do merge, o waiver vale para os próximos PRs. No próprio
-   PR do waiver ele ainda não vale, porque a governança vem da branch base.
+    ```bash
+    hermes validate
+    ```
+
+4. **Abra o PR e peça revisão.** Faça o merge com o `Hermes CI` verde.
+
+!!! warning "No próprio PR do waiver ele ainda não vale"
+    O Hermes lê a governança da branch base. Então o waiver só passa a valer **depois do merge**,
+    nos próximos PRs. Veja [governança lida da base](../explicacao/governanca-da-base.md).
+
+## Como saber que deu certo
+
+- No PR seguinte, o gate dispensado aparece como 🟡 (`waived`) na tabela de gates.
+- O achado continua listado, mas como `info`, com o texto
+  "dispensado por waiver de <dono> até <data>".
+- O `Hermes CI` fica verde (se não houver outro problema).
 
 ## Quando o waiver vence
 
-Waiver expirado gera o aviso `WAI001` e deixa de dispensar o achado. Corrija a causa ou, se ainda
-for necessário, abra um novo PR com uma nova validade.
+Waiver vencido gera o aviso `WAI001` e **deixa de dispensar** o achado. Você tem duas saídas:
+
+1. corrigir a causa (o melhor caminho); ou
+2. se ainda for necessário, abrir um **novo PR só com o waiver**, com uma nova validade.
+
+## Problemas comuns
+
+| O que aparece | Por quê | O que fazer |
+|---|---|---|
+| `GOV008` | O PR tem o waiver e outras mudanças | Separe o waiver num PR só dele |
+| `WAI002` | A validade passa do máximo da org | Reduza `expira` para no máximo `waivers.max_dias` depois de `criado` |
+| `WAI003` | O gate está em `nunca_dispensaveis` (ex.: `secrets`) | Não dá para dispensar. Corrija a causa |
+| `WAI001` | O waiver venceu | Corrija ou renove num PR próprio |
+| `CFG001` no `waivers.yml` | Campo errado ou faltando, ou justificativa curta | Compare com a [referência do waivers.yml](../referencia/waivers-yml.md) |
+| O waiver entrou, mas o gate ainda reprova | `alvo` não é o caminho exato do target, `regra` usa o ID do achado em vez do nome do gate, a vulnerabilidade é CRITICAL ou o gate é `signature` (nunca dispensável) | Use o caminho da pasta do target e o nome do gate (`sast`, não `SAS001`). CRITICAL e assinatura só se resolvem corrigindo a causa |
+| Ainda reprova no PR do próprio waiver | A governança vem da base | Normal. Faça o merge; vale nos próximos PRs |
 
 Veja todos os campos na [referência do waivers.yml](../referencia/waivers-yml.md).

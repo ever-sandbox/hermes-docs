@@ -1,62 +1,191 @@
 # Candidata e aceite
 
+Antes da produção, o Hermes faz duas coisas: **congela** o que vai subir (a **candidata**, também
+chamada de `rc`) e espera alguém **aceitar** (o UAT, teste de aceitação do usuário). Esta página
+explica por quê e como. Para a visão completa, com exemplos do que entra e do que não entra em
+prod, veja [do commit à produção](o-que-vai-para-producao.md).
+
 ## O problema
 
-Promover direto de homolog para produção levava um conjunto que podia mudar até o merge. E não
-havia registro de quem aceitou o quê.
+Sem candidata, a promoção ia direto de homolog para prod. Dois problemas:
 
-## A decisão
+- **O conjunto podia mudar até o merge.** Se outro build chegasse a homolog no meio do caminho,
+  prod receberia algo que ninguém validou.
+- **Não havia registro de quem aceitou o quê.**
 
-Antes da produção, o conjunto é **congelado** (candidata) e **aceito** (UAT) por pessoas
-autorizadas. Só então a produção recebe o PR.
+## Uma analogia
 
+Pense num pedido de compra. Antes de pagar, você **fecha o carrinho** (candidata): a lista não
+muda mais. Alguém confere e **assina o pedido** (aceite). Só então o **caixa** libera (aprovação de
+produção). Se alguém quiser outro item, abre-se um carrinho novo.
+
+## O caminho até produção
+
+São **dois PRs humanos** depois de homolog: o aceite e a aprovação de produção.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant H as Hermes
+    participant Main as main
+    participant UAT as Quem aceita
+    participant Apr as Aprovador de prod
+    Note over Main: promoção de homolog entrou e o smoke passou
+    H->>Main: PR "hermes: candidata 7 para prod (sha7)"
+    Note over H: cria infra/releases/candidata-7.yaml
+    H->>H: grava rc.7 e vX.Y.Z-rc.7 nas imagens
+    Note over Main: ACE001 bloqueia até o aceite
+    UAT->>Main: aprova (Approve) e faz o merge
+    H->>Main: PR "hermes: promover prod com a candidata 7 (sha7)"
+    Note over H: overlays de prod, aceite-candidata-7.yaml, hermes-origem com candidata 7
+    Note over Main: PRD001 e REL002 conferem
+    Apr->>Main: aprova e faz o merge
+    H->>H: liberação (tag Git, tag vX.Y.Z, Release)
 ```
-homolog mergeado + smoke ok
-        │
-        ▼
-PR "candidata N"  ── infra/releases/candidata-N.yaml (só digests ≠ prod)
-        │             etiquetas rc.N e vX.Y.Z-rc.N nas imagens
-        │  ACE001: APPROVED de quem está em `aceite` (ou `aprovadores`); autor não conta
-        ▼
-merge = aceite
-        │
-        ▼
-PR "promover prod com a candidata N"
-        │  overlays nos digests do manifesto
-        │  infra/releases/aceite-candidata-N.yaml (hash do manifesto, PR, quem aceitou)
-        │  hermes-origem.yaml com candidata: N
-        │  PRD001: APPROVED de um aprovador; autor não conta
-        ▼
-merge = produção + liberação
+
+## A candidata
+
+O PR da candidata cria `infra/releases/candidata-<N>.yaml`:
+
+```yaml title="infra/releases/candidata-7.yaml"
+# Candidata gerada pelo Hermes. Imutável depois do merge (REL001).
+alvos:
+  loja-api:
+    digest: sha256:8ca4...
+    imagem: ghcr.io/acme/loja-api
+    versao: 1.3.0
+candidata: 7
+commit: 3aa8884...
+de: homolog
+para: prod
 ```
 
-### Candidata
+- **O que entra:** cada target cujo digest em homolog é diferente do digest em prod, com a versão.
+  Se nada difere, não há candidata.
+- **Numeração:** sequencial (1, 2, 3...).
+- **Etiquetas no registry:** depois de abrir o PR, o Hermes grava `rc.N` e, quando o target tem
+  versão, `vX.Y.Z-rc.N` em cada imagem, **no mesmo digest**. São só rótulos: o deploy segue por
+  digest. Se gravar a etiqueta falhar, a candidata continua valendo e a falha aparece no
+  relatório.
 
-- Contém só os digests que diferem de prod, com a versão de cada target.
-- A numeração é sequencial.
-- Uma candidata nova substitui a anterior ainda aberta: a anterior é fechada com o comentário
-  "Candidata substituída pela candidata N por #PR." e a etiqueta `hermes:substituido`. Candidata
-  fechada **sem** essa etiqueta foi reprovada.
-- As etiquetas `rc.N` e `vX.Y.Z-rc.N` são só rótulos no registry (o deploy segue por digest). Antes
-  do merge, uma candidata que substitui a anterior reaproveita o número e move a etiqueta; depois
-  do merge, o número nunca volta a ser usado.
+### Candidata substituída
 
-### Aceite
+Se uma candidata nova chega enquanto a anterior ainda está aberta (porque outro PR de homolog
+entrou), a nova **substitui** a anterior:
 
-Fechar o PR da candidata é reprovar. Aprovar e mergear é aceitar.
+```mermaid
+sequenceDiagram
+    participant H as Hermes
+    participant A as PR candidata 7 (antigo)
+    participant B as PR candidata 7 (novo)
+    H->>A: abre, rc.7 aponta para as imagens de então
+    Note over A: esperando aceite
+    Note over H: outro PR de homolog entrou
+    H->>B: abre com o conteúdo atual de homolog
+    H->>A: fecha com o comentário e a etiqueta hermes:substituido
+    H->>H: rc.7 passa a apontar para as imagens novas
+```
 
-### Anti-bypass
+- O PR antigo recebe o comentário "Candidata substituída pela candidata N por #PR." e a etiqueta
+  **`hermes:substituido`**.
+- Antes do merge, a substituta **reaproveita o número** e as etiquetas `rc.N` acompanham as
+  imagens novas.
+- Depois do merge, o número **nunca mais é usado**.
+- Candidata fechada **sem** `hermes:substituido` foi **reprovada** por uma pessoa.
 
-- `REL002`: todo digest novo num overlay de produção precisa estar numa candidata aceita. O CI
-  confere o hash do manifesto da base e reconfere o aceite na API (PR mergeado, contendo o
-  manifesto e com aprovação válida).
-- `REL001`: o que já está em `infra/releases/` não muda nem some.
+### Os estados de uma candidata
+
+O [portal](portal.md) mostra cada candidata num destes estados:
+
+```mermaid
+stateDiagram-v2
+    state "Aguardando aceite" as Aguardando
+    state "Aceita" as Aceita
+    state "Em prod" as EmProd
+    state "Liberada" as Liberada
+    state "Substituída" as Substituida
+    state "Reprovada" as Reprovada
+    [*] --> Aguardando: PR da candidata aberto
+    Aguardando --> Aceita: aprovada e mergeada
+    Aguardando --> Substituida: candidata nova (hermes substituido)
+    Aguardando --> Reprovada: PR fechado sem a etiqueta
+    Aceita --> EmProd: PR de prod mergeado
+    EmProd --> Liberada: tags e Release gravados
+    Substituida --> [*]
+    Reprovada --> [*]
+    Liberada --> [*]
+```
+
+## O aceite (UAT)
+
+O PR da candidata fica vermelho pela regra **`ACE001`** até alguém autorizado aprovar. Quem pode
+aceitar:
+
+1. quem está em `aceite` do ambiente de produção no `hermes.yml`;
+2. se `aceite` está vazio, quem está em `aprovadores`;
+3. se `aprovadores` também está vazio, os `aprovadores_padrao` do `hermes-org.yml`.
+
+**O autor do PR não conta.** O CI escuta as revisões e reavalia sozinho quando alguém aprova.
+
+| Ação no PR da candidata | Significado |
+|---|---|
+| Approve + merge | Candidata **aceita**. O Hermes abre o PR de produção |
+| Fechar sem merge | Candidata **reprovada** |
+| O Hermes fecha com `hermes:substituido` | Candidata **substituída** por uma mais nova |
+
+!!! tip "Sandbox com uma pessoa só"
+    No [modo desenvolvimento](../guias/modo-dev.md), a etiqueta `hermes:aprovado` colocada por um
+    aprovador, inclusive o próprio autor, também vale como aceite e como aprovação de produção.
+
+## O PR de produção
+
+O merge da candidata abre `hermes: promover prod com a candidata N (<sha7>)`, que leva:
+
+- os overlays de prod com **os digests do manifesto** (não o que estiver em homolog agora);
+- o registro `infra/releases/aceite-candidata-N.yaml`, com o hash do manifesto, o número do PR e
+  quem aceitou;
+- o `hermes-origem.yaml` de cada target com `candidata: N`.
+
+```yaml title="infra/releases/aceite-candidata-7.yaml"
+aceita_por:
+  - maria
+candidata: 7
+manifesto_sha256: 34a9...
+pr: 103
+resultado: aceita
+```
+
+Esse PR ainda exige a aprovação de produção (`PRD001`): APPROVED de um aprovador que não seja o
+autor. Veja [aprovar uma produção](../guias/aprovar-producao.md).
+
+!!! note "Produção congelada"
+    Se prod está em `ciclo.entrega.pausar`, o Hermes não abre candidata nova. E, desde a
+    v0.21.0, o merge de uma candidata aberta antes do congelamento também não abre o PR de
+    produção (o log diz `candidata N: prod congelado (entrega.pausar); produção não aberta`).
+    Depois de descongelar, o que faltava entra na próxima candidata.
+
+## Ninguém dá a volta (anti-bypass)
+
+| Regra | O que garante |
+|---|---|
+| `ACE001` | O PR da candidata só passa com o aceite de quem pode aceitar |
+| `REL002` | Todo digest novo num overlay de prod está numa candidata aceita. O CI confere o hash do manifesto na base e reconfere o aceite na API (PR mergeado, com o manifesto e aprovação válida) |
+| `REL001` | Nada que já está em `infra/releases/` muda ou some |
+| `PRD001` | O PR de prod tem a aprovação de um aprovador que não é o autor |
+
+Por causa do `REL002`, até um PR escrito à mão que mude o overlay de prod fica vermelho se o
+digest não veio de uma candidata aceita. E um rollback em prod só pode voltar para um digest que
+já esteve numa candidata aceita.
 
 ## Consequências
 
 - São dois PRs humanos até produção (aceite e aprovação), ambos com trilha no Git.
-- Um rollback em produção só volta para um digest que já esteve numa candidata aceita.
-- O portal mostra cada candidata com estado (aguardando aceite, aceita, em prod, liberada,
-  substituída, reprovada) e quem aceitou.
+- O que vai para prod é exatamente o que foi aceito.
+- O histórico de candidatas e aceites fica em `infra/releases/`, para sempre.
 
-ADR: [0012](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0012-candidata-e-aceite.md).
+## Leia também
+
+- [Do commit à produção: imagens, rc e o que vai para prod](o-que-vai-para-producao.md)
+- [Promoção por PR](promocao-por-pr.md)
+- [SemVer por target](semver-por-target.md)
+- ADR: [0012](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0012-candidata-e-aceite.md)

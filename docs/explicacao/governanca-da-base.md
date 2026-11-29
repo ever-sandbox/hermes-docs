@@ -1,33 +1,101 @@
 # Governança lida da base
 
-## O problema
+Resumo: **num PR, as regras vêm da branch de destino (a "base"), não do próprio PR.** Assim,
+ninguém consegue afrouxar as regras e passar na prova no mesmo PR.
 
-Se o CI lê a configuração do head do PR, o próprio PR pode afrouxar o gate que o avalia: baixar o
-nível de segurança, desligar um check ou adicionar um waiver para si mesmo, tudo junto com o
-código que precisava disso.
+## O problema, com uma analogia
+
+Imagine uma prova em que o aluno pudesse trazer, junto com as respostas, uma folha nova de
+regras: "nesta prova, nota 2 já aprova". Ele sempre passaria.
+
+No CI é igual. As regras do Hermes ficam em arquivos do próprio repositório (`hermes.yml` e
+`.hermes/waivers.yml`). Se o CI lesse esses arquivos **do PR** (o "head"), o PR poderia:
+
+- baixar o nível de segurança;
+- desligar um check;
+- dar a si mesmo uma exceção (waiver);
+
+tudo junto com o código que precisava disso.
 
 ## A decisão
 
-Em PRs, o `hermes.yml`, o `.hermes/waivers.yml` e a política vêm do commit **base**. O head só
-fornece o diff e é comparado contra a base:
+Num PR, o Hermes lê o `hermes.yml`, os waivers e a política do commit **base**. Do PR (head) ele
+só usa o diff, ou seja, quais arquivos mudaram. Depois compara o head com a base para pegar
+tentativas de afrouxar.
+
+```mermaid
+flowchart LR
+    subgraph BASE["Branch base (main)"]
+        B1["hermes.yml"]
+        B2[".hermes/waivers.yml"]
+    end
+    subgraph HEAD["Seu PR (head)"]
+        H1["código alterado"]
+        H2["hermes.yml alterado?"]
+    end
+    ORG["hermes-org.yml<br/>repo .github da org"]
+    BASE -->|"regras que valem"| ENG["Engine hermes"]
+    ORG -->|"piso da org"| ENG
+    H1 -->|"só o diff"| ENG
+    H2 -.->|"só para comparar"| ENG
+    ENG --> V{"o PR afrouxa<br/>alguma regra?"}
+    V -->|"sim"| X["achado de política<br/>bloqueia"]
+    V -->|"não"| OK["segue o plano normal"]
+```
+
+## O que o Hermes pega
 
 | O PR tenta... | Resultado |
 |---|---|
-| Baixar `seguranca.nivel` ou `seguranca.modo` | `GOV009`, bloqueado |
-| Adicionar um waiver junto com outras mudanças | `GOV008`, bloqueado |
-| Ficar abaixo do piso da org | `POL001`, o piso continua valendo |
+| Baixar `seguranca.nivel` ou `seguranca.modo` no `hermes.yml` | `GOV009`, bloqueado; vale a configuração da base |
+| Adicionar um waiver junto com outras mudanças | `GOV008`, bloqueado; o waiver precisa de um PR só dele |
+| Ficar abaixo do piso da org | `POL001`; o piso continua valendo |
 
-A política da org vem do `hermes-org.yml` do repositório `<org>/.github`, que nenhum PR do
-repositório consegue mudar.
+Nenhum desses achados pode ser dispensado com waiver.
 
-## Consequências
+A política da org vem do `hermes-org.yml` do repositório `<org>/.github`. Nenhum PR do seu
+repositório consegue mudá-la.
 
-- **Mudar a governança exige um PR próprio, mergeado antes.** Por exemplo: para subir o smoke de
-  um target ou mudar os aprovadores de produção, faça um PR só com o `hermes.yml`.
-- **Waivers entram sozinhos**, revisados, antes do código que precisa deles.
-- **Adoção é a exceção:** quando a base ainda não tem `hermes.yml`, vale o do head, e o Hermes
-  avisa com `GOV001` (info).
-- O mesmo vale localmente: `hermes plan --base REV` lê a configuração de `REV`.
+## Então como mudo uma regra?
 
-ADRs: [0003](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0003-governanca-da-base.md)
-e [0004](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0004-so-endurece.md).
+Em **dois passos**. Primeiro a regra, depois o código.
+
+```mermaid
+sequenceDiagram
+    actor Dev
+    participant PR1 as PR 1 (só hermes.yml ou waivers)
+    participant MAIN as main
+    participant PR2 as PR 2 (código)
+
+    Dev->>PR1: abre PR só com a mudança de regra
+    PR1->>PR1: revisão e Hermes CI verde
+    PR1->>MAIN: merge
+    Note over MAIN: agora a base tem a regra nova
+    Dev->>PR2: abre o PR do código
+    PR2->>MAIN: avaliado com a regra nova da base
+```
+
+Exemplos:
+
+- Quer subir o smoke de um target ou trocar os aprovadores de produção? Abra um PR só com o
+  `hermes.yml`.
+- Precisa de um waiver? Abra um PR só com o `.hermes/waivers.yml`, antes do código. Veja
+  [pedir um waiver](../guias/waivers.md).
+- Afrouxar segurança exige aprovação da plataforma, num PR separado.
+
+## Casos especiais
+
+- **Adoção.** Quando a base ainda não tem `hermes.yml` (o repositório está adotando o Hermes),
+  vale o do PR. O Hermes avisa com `GOV001` (só informação). Depois do merge, a base passa a
+  governar.
+- **Push na `main`.** Depois do merge, o commit já foi revisado e aprovado. Nesse caso (push
+  confiável no branch padrão), o próprio commit governa.
+- **No seu computador.** Vale a mesma regra: `hermes plan --base REV` lê a configuração de
+  `REV`.
+
+## Para saber mais
+
+- [A org define o piso: "só endurece"](arquitetura.md#a-org-define-o-piso-so-endurece).
+- [Regras (IDs)](../referencia/regras.md) para todos os códigos `GOV`, `POL` e `WAI`.
+- ADRs [0003](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0003-governanca-da-base.md)
+  e [0004](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0004-so-endurece.md).

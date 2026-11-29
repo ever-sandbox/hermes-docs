@@ -117,10 +117,14 @@ resultado: aceita
 
 | Título | Branch |
 |---|---|
-| `hermes: promover <ambiente> (<sha7>)` | gerada pelo Hermes |
+| `hermes: promover <ambiente> (<sha7>)` | `hermes/promover-<ambiente>-<sha7>` |
 | `hermes: candidata <N> para <prod> (<sha7>)` | `hermes/candidata-<ambiente>-<sha7>` |
-| `hermes: promover <prod> com a candidata <N> (<sha7>)` | gerada pelo Hermes |
+| `hermes: promover <prod> com a candidata <N> (<sha7>)` | `hermes/promover-<ambiente>-<sha7>` |
 | `hermes: rollback <ambiente> (<sha7>)` | `hermes/rollback-<ambiente>-<sha7>` |
 
-Etiquetas: `hermes:substituido` (candidata fechada porque uma mais nova a substituiu) e
-`hermes:aprovado` (aprovação em [modo desenvolvimento](../guias/modo-dev.md)).
+Como as branches começam com `hermes/`, esses PRs ficam fora do `CMT001` (título em
+Conventional Commits).
+
+Etiquetas: `hermes:substituido` (PR do Hermes fechado porque um mais novo, para o mesmo
+ambiente, o substituiu) e `hermes:aprovado` (aprovação em
+[modo desenvolvimento](../guias/modo-dev.md)).

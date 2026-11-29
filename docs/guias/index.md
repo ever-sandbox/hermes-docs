@@ -1,15 +1,54 @@
 # Guias
 
-Guias resolvem uma tarefa específica. Eles supõem que você já conhece o ciclo do Hermes. Se não
-conhece, comece pelo [tutorial](../tutoriais/do-zero-ao-prod.md).
+Um guia é uma **receita para uma tarefa só**. Você chega com um objetivo ("quero voltar a versão
+de produção") e sai com ele resolvido.
 
-| Tarefa | Guia |
+Todos os guias têm as mesmas partes, na mesma ordem:
+
+1. **Quando usar este guia:** para você saber se está no lugar certo.
+2. **O que você precisa antes:** acessos, ferramentas e arquivos.
+3. **Passo a passo:** passos numerados. Faça na ordem.
+4. **Como saber que deu certo:** o que você deve ver no fim.
+5. **Problemas comuns:** a mensagem que aparece e o que fazer.
+
+!!! tip "Primeira vez no Hermes?"
+    Os guias supõem que você já sabe o básico do ciclo (PR, build, ambientes, promoção). Se
+    ainda não sabe, leia antes [O ciclo do Hermes](../comece-aqui/o-ciclo.md) ou faça o
+    [tutorial do zero à produção](../tutoriais/do-zero-ao-prod.md). Palavras estranhas estão no
+    [glossário](../referencia/glossario.md).
+
+## Eu quero...
+
+| Eu quero... | Guia |
 |---|---|
-| Colocar um repositório existente no Hermes | [Adotar um repositório](adotar-repositorio.md) |
-| Incluir um serviço ou biblioteca nova num monorepo | [Adicionar um target](adicionar-target.md) |
-| Aceitar uma candidata e aprovar a ida para produção | [Aprovar uma produção](aprovar-producao.md) |
-| Validar a plataforma sozinho, com a etiqueta `hermes:aprovado` | [Modo desenvolvimento](modo-dev.md) |
-| Voltar um ambiente para a versão anterior | [Fazer rollback](rollback.md) |
-| Registrar uma exceção temporária a um gate | [Pedir um waiver](waivers.md) |
-| Entender por que o `Hermes CI` está vermelho | [Diagnosticar o Hermes CI](diagnosticar-hermes-ci.md) |
-| Saber o que está em cada ambiente | [Ler o portal](ler-portal.md) |
+| ...colocar um repositório que já existe no Hermes | [Adotar um repositório](adotar-repositorio.md) |
+| ...criar um serviço, front-end ou biblioteca nova no monorepo | [Adicionar um target](adicionar-target.md) |
+| ...aceitar uma candidata (UAT) ou aprovar a ida para produção | [Aprovar uma produção](aprovar-producao.md) |
+| ...testar a plataforma sozinho, sem uma segunda pessoa para aprovar | [Modo desenvolvimento](modo-dev.md) |
+| ...voltar um ambiente para a versão anterior | [Fazer rollback](rollback.md) |
+| ...liberar um gate por um tempo, com justificativa | [Pedir um waiver](waivers.md) |
+| ...entender por que o `Hermes CI` do meu PR está vermelho | [Diagnosticar o Hermes CI vermelho](diagnosticar-hermes-ci.md) |
+| ...saber qual versão está em cada ambiente e quem aprovou | [Ler o portal](ler-portal.md) |
+
+## Onde cada guia entra no ciclo
+
+O desenho mostra o caminho de uma mudança, do PR até produção, e em que ponto cada guia ajuda.
+
+```mermaid
+flowchart LR
+    PR["Seu PR"] --> CI{"Hermes CI verde?"}
+    CI -- "não" --> G1["Diagnosticar o Hermes CI"]
+    G1 --> PR
+    CI -- "sim" --> MAIN["Merge na main"]
+    MAIN --> DEV["dev"]
+    DEV --> HML["homolog"]
+    HML --> CAND["Candidata (UAT)"]
+    CAND --> PRD["prod"]
+    CAND -.-> G2["Aprovar uma produção"]
+    PRD -.-> G2
+    PRD -. "deu problema" .-> G3["Fazer rollback"]
+    HML -. "deu problema" .-> G3
+```
+
+Os outros guias são de preparação (adotar um repositório, adicionar um target, modo
+desenvolvimento, waiver) ou de consulta (ler o portal).

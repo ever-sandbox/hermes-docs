@@ -1,7 +1,8 @@
 # Tags de imagem e Git
 
-O deploy é **sempre por digest**. As tags são rótulos para pessoas e para o cache. Nenhuma tag é
-reescrita, e o mesmo digest atravessa todos os ambientes.
+O deploy é **sempre por digest**. As tags são rótulos para pessoas e para o cache, e o mesmo
+digest atravessa todos os ambientes. Só `rc.N` e `vX.Y.Z-rc.N` podem ser regravadas em outra
+imagem, e só antes do merge da candidata (veja a tabela).
 
 ## Nome da imagem
 
@@ -22,7 +23,7 @@ reescrita, e o mesmo digest atravessa todos os ambientes.
 | `sha-<12>` | `sha-96783b6f3e17` | Build na `main` | Commit que gerou (ou reaproveitou) a imagem; 12 primeiros caracteres |
 | `X.Y.Z-build.N.sha7` | `0.2.0-build.42.96783b6` | Build na `main` | Versão SemVer prevista + número da execução + commit. OCI não aceita o `+` do SemVer |
 | `rc.N` | `rc.3` | Abertura do PR da candidata N | Rótulo da candidata. Antes do merge pode mudar de imagem se uma candidata substituir a anterior; depois, nunca |
-| `vX.Y.Z-rc.N` | `v0.2.0-rc.3` | Abertura do PR da candidata N (target com versão) | Versão + candidata |
+| `vX.Y.Z-rc.N` | `v0.2.0-rc.3` | Abertura do PR da candidata N (target com versão) | Versão + candidata. Como `rc.N`, pode ser regravada por uma candidata substituta com o mesmo N e a mesma versão |
 | `vX.Y.Z` | `v0.2.0` | Merge do PR de produção | Versão liberada em produção |
 
 As tags `rc.N`, `vX.Y.Z-rc.N` e `vX.Y.Z` são gravadas com `crane tag` no mesmo digest: nada é
@@ -33,7 +34,7 @@ candidata nem a liberação.
 
 | Item | Formato | Quando |
 |---|---|---|
-| Tag Git (monorepo) | `<alvo>/vX.Y.Z` | Merge do PR de produção, no commit do build |
+| Tag Git (monorepo) | `<alvo>/vX.Y.Z` | Merge do PR de produção, no commit do build. É a única tag Git que o Hermes cria: `rc.N` e `vX.Y.Z-rc.N` existem só no registry |
 | Tag Git (target na raiz) | `vX.Y.Z` | Idem |
 | GitHub Release | título `<alvo> vX.Y.Z` | Idem, com as notas desde a versão anterior (quebras, novidades, correções) |
 

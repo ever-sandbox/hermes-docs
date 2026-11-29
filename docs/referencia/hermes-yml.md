@@ -47,7 +47,7 @@ alvos:
       caminho: /health
 
 engine:
-  ref: hermes/v0.20.0
+  ref: hermes/v0.21.0
 ```
 
 ## Raiz
@@ -67,7 +67,7 @@ engine:
 |---|---|---|---|
 | `canais` | lista | `[pull_request, merge_main]` | Eventos aceitos: `pull_request`, `merge_main`, `hotfix_pr`, `rollback_pr` |
 | `ambientes` | lista (mín. 1) | — | Cadeia linear de ambientes, na ordem de promoção |
-| `entrega.pausar` | lista de nomes | `[]` | Ambientes congelados: a promoção os pula |
+| `entrega.pausar` | lista de nomes | `[]` | Ambientes congelados. Veja [abaixo](#cicloentregapausar) |
 | `hotfix` | objeto ou nulo | `null` | Quem declara e aprova hotfix, e o prazo do pós-mortem |
 
 ### `ciclo.ambientes[]`
@@ -85,6 +85,28 @@ engine:
 !!! note "`aprovadores` vazio"
     Em ambiente de produção, a lista vazia herda os `aprovadores_padrao` da org (desde a v0.20.2).
 
+### `ciclo.entrega.pausar`
+
+Lista de ambientes **congelados**. Cada nome precisa existir em `ciclo.ambientes`
+(`entrega.pausar: ambientes inexistentes ...`, senão). Para um ambiente congelado, o Hermes não
+abre:
+
+- PR de promoção para ele;
+- candidata para ele (quando é produção);
+- PR de produção, nem para uma candidata aberta antes do congelamento e aceita (mergeada)
+  durante ele (desde a v0.21.0).
+
+O congelamento age quando o Hermes **abriria** um PR. Um PR de promoção ou de produção que já
+estava aberto antes de congelar não é fechado: não faça o merge dele enquanto o ambiente estiver
+congelado.
+
+A cadeia **para** no ambiente congelado: o Hermes não pula para o ambiente seguinte. Os
+ambientes anteriores continuam recebendo promoções. O log do job diz, por exemplo,
+`ambiente prod congelado (entrega.pausar): sem candidata`.
+
+Tirar o ambiente da lista não destrava nada sozinho: a cadeia anda por eventos (o merge de um
+build ou de uma promoção). A próxima promoção acontece no próximo merge que mover a cadeia.
+
 ### `ciclo.hotfix`
 
 | Campo | Tipo | Padrão | Descrição |
@@ -94,16 +116,17 @@ engine:
 | `exigir_incidente` | bool | `true` | Exige referência a um incidente |
 | `posmortem_horas` | inteiro 1–240 | `48` | Prazo do pós-mortem |
 
-!!! note
-    O contrato já aceita a política de hotfix e o canal `hotfix_pr`. A linha de manutenção
-    `release/X.Y` ainda está no [roadmap](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/roadmap.md).
+!!! note "Hotfix ainda não tem fluxo próprio"
+    O contrato já aceita a política de hotfix e o canal `hotfix_pr`, mas a `hermes/v0.21.0` não
+    tem um fluxo separado de hotfix: uma correção urgente segue o ciclo normal. A linha de
+    manutenção `release/X.Y` está no [roadmap](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/roadmap.md).
 
 ## `seguranca`
 
 | Campo | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `nivel` | `wood` \| `bronze` \| `silver` \| `gold` | — | Quais gates rodam e bloqueiam. Veja [níveis e gates](niveis-e-gates.md) |
-| `modo` | `observe` \| `warn` \| `block` | `block` | Fora de `block`, gates bloqueantes só informam, exceto `compliance` e `secrets` |
+| `modo` | `observe` \| `warn` \| `block` | `block` | Fora de `block`, gates bloqueantes não travam o merge: em `observe` só informam, em `warn` avisam. `compliance` e `secrets` travam sempre |
 
 O valor efetivo nunca fica abaixo do piso da org (`POL001`). Um PR não pode afrouxar estes campos
 em relação à base (`GOV009`).

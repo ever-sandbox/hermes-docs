@@ -1,51 +1,111 @@
 # Aprovar uma produção
 
-Chegar a produção exige dois PRs com decisão humana, cada um com uma regra própria:
+Para uma mudança chegar a produção, **duas decisões humanas** são necessárias, cada uma num PR
+diferente. O Hermes abre os dois PRs sozinho. Você só revisa, aprova e faz o merge.
 
 | PR | Título | Regra | Quem decide |
 |---|---|---|---|
-| Candidata | `hermes: candidata <N> para <prod> (<sha7>)` | `ACE001` | Quem está em `aceite` do ambiente de produção (vazio: `aprovadores`) |
-| Produção | `hermes: promover <prod> com a candidata <N> (<sha7>)` | `PRD001` | Quem está em `aprovadores` do ambiente de produção |
+| 1. Candidata | `hermes: candidata <N> para <prod> (<sha7>)` | `ACE001` | Quem está em `aceite` do ambiente de produção (vazio: `aprovadores`) |
+| 2. Produção | `hermes: promover <prod> com a candidata <N> (<sha7>)` | `PRD001` | Quem está em `aprovadores` do ambiente de produção |
 
-Nos dois, **o autor do PR não conta**. Os PRs são abertos pelo Hermes com o token de automação,
-então qualquer pessoa da lista pode decidir.
+!!! warning "O autor do PR não conta"
+    Nos dois PRs, a aprovação do autor não vale. Como quem abre os PRs é o Hermes (com o token
+    de automação), qualquer pessoa da lista pode decidir.
 
-## Aceitar a candidata (UAT)
+## Quando usar este guia
 
-1. Abra o PR da candidata. O arquivo `infra/releases/candidata-<N>.yaml` lista os targets, os
-   digests e as versões que vão para produção. Só entram os digests que diferem de prod.
-2. Valide esse conjunto no ambiente anterior à produção (normalmente homolog). As imagens também
-   têm as etiquetas `rc.<N>` e `vX.Y.Z-rc.<N>` no registry, só como rótulo.
-3. Se está bom, aprove o PR (**Review changes → Approve**). O `Hermes CI` é reavaliado sozinho
-   no evento de revisão e fica verde. Faça o merge.
-4. Se não está bom, **feche o PR**. Fechar sem merge é reprovar a candidata. A próxima mudança
-   que chegar a homolog gera uma candidata nova.
+- O Hermes abriu um PR `hermes: candidata N para prod (...)` e pediram seu aceite (UAT).
+- O Hermes abriu um PR `hermes: promover prod com a candidata N (...)` e você é aprovador.
+- Você quer configurar quem pode aprovar produção.
 
-Também pelo terminal:
+## O que você precisa antes
+
+- [ ] Estar na lista certa do ambiente de produção no `hermes.yml`: `aceite` para a candidata,
+      `aprovadores` para a produção. Pode ser seu usuário ou um time seu (`acme*qa`).
+- [ ] Acesso ao ambiente anterior à produção (normalmente `homolog`) para validar a candidata.
+- [ ] Não ser o autor do PR.
+
+## O fluxo completo
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant H as Hermes
+    participant GH as GitHub (PRs)
+    participant QA as Quem aceita (aceite)
+    participant AP as Quem aprova (aprovadores)
+    participant ARGO as Deploy (Argo CD)
+    H->>GH: abre "hermes: candidata N para prod"
+    Note over GH: ACE001 bloqueia: aguardando aceite
+    QA->>QA: valida em homolog
+    QA->>GH: Approve e merge
+    H->>GH: abre "hermes: promover prod com a candidata N"
+    Note over GH: PRD001 bloqueia: aguardando aprovação
+    AP->>GH: Approve e merge
+    ARGO->>ARGO: aplica o overlay de prod
+    H->>GH: liberação: tag Git, tag vX.Y.Z e GitHub Release
+```
+
+## Parte 1: aceitar a candidata (UAT)
+
+A candidata é o pacote de versões que vai para produção, congelado num arquivo. O PR da
+candidata aparece depois que uma promoção entra no ambiente anterior à produção (normalmente
+`homolog`).
+
+1. **Abra o PR da candidata.** O arquivo `infra/releases/candidata-<N>.yaml` lista os targets,
+   os digests e as versões que vão para produção. Só entram os digests que são diferentes dos que
+   já estão em prod.
+
+2. **Valide esse conjunto** no ambiente anterior à produção (normalmente `homolog`). As imagens
+   também ganham as etiquetas `rc.<N>` e `vX.Y.Z-rc.<N>` no registry. É só um rótulo: o deploy
+   continua por digest.
+
+3. **Está bom? Aprove.** No GitHub: **Files changed → Review changes → Approve**. O
+   `Hermes CI` é reavaliado sozinho quando a revisão é enviada e fica verde. Faça o merge.
+
+4. **Não está bom? Feche o PR.** Fechar sem merge é **reprovar** a candidata. A próxima mudança
+   que chegar a `homolog` gera uma candidata nova.
+
+Pelo terminal, o mesmo fica assim:
 
 ```bash
 gh pr review <número> --approve --body "Aceite: validado em homolog"
 gh pr merge <número> --squash
 ```
 
-## Aprovar a produção
+## Parte 2: aprovar a produção
 
-O merge da candidata abre o PR de produção. Ele contém os overlays de prod nos digests do
-manifesto, o registro `infra/releases/aceite-candidata-<N>.yaml` e o `hermes-origem.yaml` de cada
-target com `candidata: <N>`.
+O merge da candidata faz o Hermes abrir o PR de produção. Ele contém:
 
-1. Confira que os digests do PR são os da candidata aceita. O CI confere isso também
-   (`REL002`): digest fora de uma candidata aceita reprova o PR.
-2. Aprove o PR. O `PRD001` passa e o `Hermes CI` fica verde.
-3. Faça o merge. O Argo CD (ou o seu mecanismo de deploy) aplica o overlay, e o Hermes faz a
-   [liberação](../tutoriais/do-zero-ao-prod.md#11-liberacao): tag Git, tag `vX.Y.Z` na imagem e
-   GitHub Release.
+- os overlays de prod com os digests da candidata;
+- o registro do aceite, em `infra/releases/aceite-candidata-<N>.yaml`;
+- o `hermes-origem.yaml` de cada target, com `candidata: <N>`.
+
+Passos:
+
+1. **Confira os digests.** Eles devem ser os da candidata aceita. O CI também confere
+   (`REL002`): um digest que não está numa candidata aceita reprova o PR.
+
+2. **Aprove o PR.** O `PRD001` passa e o `Hermes CI` fica verde.
+
+3. **Faça o merge.** O Argo CD (ou o mecanismo de deploy do seu time) aplica o overlay. Depois, o
+   Hermes faz a **liberação**: tag Git, tag `vX.Y.Z` na imagem e GitHub Release. Detalhes no
+   [tutorial](../tutoriais/do-zero-ao-prod.md).
+
+## Como saber que deu certo
+
+- No PR da candidata, o achado `ACE001` some do resumo e o `Hermes CI` fica verde depois da sua
+  aprovação.
+- No PR de produção, o achado `PRD001` some e o `Hermes CI` fica verde.
+- Depois do merge de produção, aparecem a tag Git `<alvo>/vX.Y.Z` e a GitHub Release de cada
+  target liberado.
+- No [portal](ler-portal.md), a candidata aparece como "aceita", depois "em prod" e "liberada".
 
 ## Quem pode aprovar
 
 Configure no ambiente de produção do `hermes.yml`:
 
-```yaml
+```yaml title="hermes.yml"
 - nome: prod
   promove_de: homolog
   producao: true
@@ -56,17 +116,24 @@ Configure no ambiente de produção do `hermes.yml`:
 !!! note "Lista de aprovadores vazia"
     `aprovadores: []` herda os `aprovadores_padrao` do `hermes-org.yml` (desde a v0.20.2). Isso
     vale para o `PRD001` e para o aceite da candidata (`ACE001`), quando `aceite` também está
-    vazio.
+    vazio. A mensagem do achado mostra quem pode aprovar:
+    `promoção para prod aguardando aprovação (<aprovadores>); o autor não conta.`
 
-Mudar `aprovadores` ou `aceite` é mudar governança: vale só depois do merge, porque o Hermes lê o
-`hermes.yml` da branch base.
+Mudar `aprovadores` ou `aceite` é mudar a governança. Vale só **depois do merge**, porque o Hermes
+lê o `hermes.yml` da branch base.
 
 ## Problemas comuns
 
-| Sintoma | Causa | O que fazer |
+| O que aparece | Por quê | O que fazer |
 |---|---|---|
-| `ACE001` continua depois da aprovação | Quem aprovou não está em `aceite`/`aprovadores`, ou é o autor | Peça a revisão a alguém da lista |
-| `PRD001` continua depois da aprovação | Idem, para `aprovadores` | Idem |
-| `REL002` no PR de prod | Digest em prod que não está numa candidata aceita (PR editado à mão, por exemplo) | Não edite overlays de prod à mão; deixe o Hermes abrir o PR a partir da candidata |
-| `REL001` | O PR altera ou apaga algo em `infra/releases/` | Esses arquivos são imutáveis. Reverta a mudança |
-| Só uma pessoa no time | O GitHub não deixa o autor aprovar o próprio PR | Use o [modo desenvolvimento](modo-dev.md), temporário |
+| `ACE001` continua depois da aprovação | Quem aprovou não está em `aceite` (ou em `aprovadores`, se `aceite` está vazio), ou é o autor | Peça a revisão a alguém da lista |
+| `PRD001` continua depois da aprovação | Quem aprovou não está em `aprovadores`, ou é o autor | Peça a revisão a alguém da lista |
+| `REL002` no PR de prod | Há um digest em prod que não está numa candidata aceita (PR editado à mão, por exemplo) | Não edite overlays de prod à mão. Deixe o Hermes abrir o PR a partir da candidata |
+| `REL001` | O PR altera ou apaga algo em `infra/releases/` | Esses arquivos são imutáveis. Desfaça a mudança |
+| A candidata sumiu (PR fechado com a etiqueta `hermes:substituido`) | Uma candidata mais nova a substituiu | Valide a candidata nova |
+| O PR da candidata não aparece | Prod está congelado em `ciclo.entrega.pausar`, o smoke de `homolog` falhou, ou `homolog` e prod já têm os mesmos digests | Veja o log do job de promoção no Actions |
+| O merge da candidata não abriu o PR de prod | A candidata entrou sem aceite válido (`candidata N entrou sem aceite válido`) | Leve uma mudança nova até `homolog`: ela gera uma candidata nova. Não faça merge de candidata sem aceite |
+| O merge da candidata não abriu o PR de prod, e o log diz `prod congelado (entrega.pausar)` | Prod foi congelado depois que a candidata abriu (desde a v0.21.0, o congelamento vale também para ela) | Espere o time descongelar. Depois, a próxima mudança que chegar a `homolog` gera uma candidata nova com o que ainda falta em prod |
+| Só tem uma pessoa no time | O GitHub não deixa o autor aprovar o próprio PR | Use o [modo desenvolvimento](modo-dev.md), que é temporário |
+
+Para entender o porquê deste fluxo, leia [Candidata e aceite](../explicacao/candidata-e-aceite.md).

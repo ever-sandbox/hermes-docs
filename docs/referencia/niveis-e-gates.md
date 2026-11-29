@@ -6,7 +6,7 @@ Os gates têm nomes agnósticos de ferramenta: o gate é o contrato, a ferrament
 
 | Gate | Ferramenta atual | O que verifica | Regra |
 |---|---|---|---|
-| `compliance` | engine | Contratos, governança, waivers, overlays, aprovações | `CFG`, `POL`, `GOV`, `WAI`, `PRD`, `ACE`, `REL` |
+| `compliance` | engine | Contratos, governança, waivers, overlays, aprovações, título do PR | `CFG`, `POL`, `CMT`, `GOV`, `WAI`, `PRD`, `ACE`, `REL` |
 | `secrets` | gitleaks | Segredos no código | `SEC001` |
 | `sast` | Semgrep | Análise estática | `SAS001` |
 | `test` | runner da stack em contêiner | Build e testes por target | `TST001` |
