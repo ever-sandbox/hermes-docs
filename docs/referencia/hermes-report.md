@@ -14,7 +14,7 @@ resumo fica na página da execução (botão **Details** do check).
 ```json
 {
   "schema": "hermes-report/v1",
-  "engine": {"version": "0.21.0", "ref": "hermes/v0.21.0"},
+  "engine": {"version": "0.23.0", "ref": "hermes/v0.23.0"},
   "run": {
     "repo": "acme/loja",
     "sha": "96783b6f3e17facc97a78d7a35bf0c23500a339b",

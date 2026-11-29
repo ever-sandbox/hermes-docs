@@ -26,7 +26,10 @@ O mesmo que [target](#target). Os arquivos do Hermes usam a palavra em portuguê
 Um ambiente listado em `ciclo.entrega.pausar` do [hermes.yml](#hermesyml). Enquanto estiver
 lá, o Hermes não abre promoção, [candidata](#candidata) nem PR de produção para ele, nem para
 uma candidata aberta antes do congelamento. A cadeia para ali; não pula para o ambiente
-seguinte. Serve, por exemplo, para segurar produção durante uma data crítica.
+seguinte. Desde a v0.23.0, um PR já aberto que muda o ambiente congelado também reprova
+(regra `ENV001`); só o [rollback](#rollback) do Hermes passa. Serve, por exemplo, para segurar
+produção durante uma data crítica. Veja a
+[ADR 0016](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0016-squash-congelamento-e-docs.md).
 
 ## Ambiente
 
@@ -94,7 +97,8 @@ imagem ganha os rótulos `rc.N` e `vX.Y.Z-rc.N`. Depois do merge, o arquivo nunc
 ## Catálogo (catalog-info.yaml)
 
 O arquivo que cadastra um serviço no catálogo do Backstage: nome, dono, links. Fica na pasta do
-target. Como tudo na pasta do target, conta para o [hash de conteúdo](#hash-de-conteudo).
+target. Desde a v0.23.0, o `catalog-info.yaml` no topo da pasta de qualquer target fica fora do
+[hash de conteúdo](#hash-de-conteudo): mudá-lo não gera imagem nem versão nova.
 
 ## Check
 
@@ -112,13 +116,20 @@ O gate que confere se o repositório segue as regras do próprio Hermes: contrat
 overlays só com digest, aprovações de produção, waivers dentro do prazo. **Trava sempre**, em
 qualquer nível e modo.
 
+## Comentário do Hermes
+
+O comentário que o Hermes deixa no seu PR a cada execução do CI (desde a v0.22.0), sempre o
+mesmo, atualizado: veredito, bloqueios com "como corrigir", avisos, gates e, recolhidos, plano,
+versões e informações. Nunca muda o resultado do check e não aparece em PR de fork. Veja
+[como ler o comentário](../guias/diagnosticar-hermes-ci.md#como-ler-o-comentario-do-hermes-no-seu-pr).
+
 ## Conventional Commits
 
 O padrão de mensagem de commit `<tipo>(<escopo>): <descrição>`, por exemplo
 `feat(loja-api): desconto por cupom`. O Hermes lê essas mensagens para calcular a
 [SemVer](#semver) de cada target: `feat` sobe MINOR, `fix` sobe PATCH, `!` ou
 `BREAKING CHANGE` sobe MAJOR. Desde a v0.21.0, o **título do PR** precisa seguir esse padrão
-(regra `CMT001`), porque ele vira a mensagem do commit do [squash](#squash).
+(regra `CMT001`), porque ele vira a primeira linha do commit do [squash](#squash).
 
 ## Dagger
 
@@ -175,7 +186,8 @@ imagens ficam guardadas. Exemplo: `ghcr.io/acme/loja-api`.
 Uma impressão digital dos **arquivos** de um target e das bibliotecas que ele usa. Mesmos
 arquivos, mesmo hash, mesma imagem: o build reaproveita a imagem já publicada com a etiqueta
 `hash-<40>`. Mudar só a configuração do repositório (`hermes.yml`, `infra/`, `.github/`) ou a
-documentação fora dos targets não muda o hash; mudar qualquer arquivo dentro da pasta do target
+documentação (o `docs/`, o `mkdocs.yml` e o `catalog-info.yaml` no topo da pasta de qualquer
+target, desde a v0.23.0) não muda o hash; mudar qualquer outro arquivo dentro da pasta do target
 muda. Veja
 [cache por conteúdo](../explicacao/cache-por-conteudo.md).
 
@@ -187,7 +199,8 @@ rodou e passou. Se não aparecer, o merge continua travado. Ninguém tem bypass.
 ## hermes-org.yml
 
 A configuração da org inteira, num repositório central: [registry](#registry), versão padrão do
-engine, aprovadores padrão, [piso](#piso) de segurança e limite de dias dos waivers. Veja
+engine, aprovadores padrão, [piso](#piso) de segurança, limite de dias dos waivers e a
+[identidade visual](#identidade-visual). Veja
 [hermes-org.yml](hermes-org-yml.md).
 
 ## hermes-origem.yaml
@@ -208,6 +221,14 @@ Uma correção urgente de produção. O `hermes.yml` já aceita a política de h
 quem aprova, prazo do pós-mortem), mas nesta versão não existe um fluxo separado de hotfix: a
 correção segue o ciclo normal (e, se preciso, um [rollback](#rollback) antes). A linha de
 manutenção `release/X.Y` está no roadmap.
+
+## Identidade visual
+
+O visual comum de tudo o que o Hermes escreve no GitHub (desde a v0.22.0): cabeçalho com ícone,
+"Hermes · <título>" e a organização; alertas coloridos do GitHub; tabelas; detalhes recolhidos;
+e rodapé com a versão, a execução e a documentação. O nome da organização, o ícone e o link da
+documentação vêm do bloco `identidade` do [hermes-org.yml](#hermes-orgyml). Veja a
+[ADR 0017](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0017-identidade-visual-nos-prs.md).
 
 ## ID do target
 
@@ -314,7 +335,8 @@ novidades e correções. É o CHANGELOG do target: não existe arquivo `CHANGELO
 
 Voltar um ambiente para o digest anterior. Também é um PR: o Hermes abre sozinho quando o
 [smoke](#smoke) falha, ou você pede pelo workflow `hermes-rollback`. Em produção, ainda precisa
-de aprovação. Veja [fazer rollback](../guias/rollback.md).
+de aprovação. É a única mudança que passa num [ambiente congelado](#ambiente-congelado). Veja
+[fazer rollback](../guias/rollback.md).
 
 ## Ruleset
 
@@ -352,9 +374,11 @@ se sai fumaça.
 
 ## Squash
 
-Juntar todos os commits de um PR num só na hora do merge. A `main` fica com um commit por PR, e
-o **título do PR** vira a mensagem desse commit (por isso o `CMT001` confere o título). O
-`hermes setup org` deixa só o squash ligado nos repositórios governados.
+Juntar todos os commits de um PR num só na hora do merge. A `main` fica com um commit por PR. O
+**título do PR** vira a primeira linha desse commit (por isso o `CMT001` confere o título) e,
+desde a v0.23.0, a **descrição do PR** vira o corpo: é ali que vão os rodapés `Versao:` e
+`BREAKING CHANGE:`. Os commits intermediários da branch não entram. O `hermes setup org` deixa só
+o squash ligado nos repositórios governados, com essa configuração (`PR_TITLE` e `PR_BODY`).
 
 ## Stack
 
@@ -379,9 +403,10 @@ nos overlays, nos checks e nas tags.
 ## TechDocs
 
 A documentação de um serviço escrita em Markdown, com um `mkdocs.yml`, que o Backstage
-publica como site. Fica na pasta do target (`docs/` e `mkdocs.yml`). Num target na raiz do
-repositório, fica fora do hash de conteúdo (desde a v0.20.5); num target em `apps/`, conta para
-o hash como o resto da pasta.
+publica como site. Fica na pasta do target (`docs/` e `mkdocs.yml`). Fica fora do
+[hash de conteúdo](#hash-de-conteudo): mudar só a documentação não gera imagem nem versão nova.
+Vale para o target na raiz desde a v0.20.5 e para qualquer target desde a v0.23.0 (só no topo da
+pasta do target; um `docs/` dentro de `src/` conta).
 
 ## Trunk-based
 

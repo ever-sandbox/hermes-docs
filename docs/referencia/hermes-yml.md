@@ -47,7 +47,7 @@ alvos:
       caminho: /health
 
 engine:
-  ref: hermes/v0.21.0
+  ref: hermes/v0.23.0
 ```
 
 ## Raiz
@@ -96,9 +96,18 @@ abre:
 - PR de produção, nem para uma candidata aberta antes do congelamento e aceita (mergeada)
   durante ele (desde a v0.21.0).
 
-O congelamento age quando o Hermes **abriria** um PR. Um PR de promoção ou de produção que já
-estava aberto antes de congelar não é fechado: não faça o merge dele enquanto o ambiente estiver
-congelado.
+Um PR de promoção ou de produção que já estava aberto antes de congelar não é fechado. Desde a
+v0.23.0, porém, o CI do PR reprova com **`ENV001`** qualquer PR que altere o overlay, a candidata
+ou o aceite de um ambiente congelado no `hermes.yml` da branch base. A exceção é o PR de rollback
+do Hermes (título `hermes: rollback` e branch `hermes/rollback-`). Veja a
+[regra](regras.md#env001-ambiente-congelado).
+
+!!! warning "O `ENV001` precisa de uma execução nova do CI"
+    A regra só reprova quando o CI do PR roda depois do congelamento (push, edição do título,
+    revisão ou atualização da branch). O PR de produção sempre passa por isso, porque a
+    aprovação dispara o CI. Um PR de ambiente não produtivo com o check verde de antes do
+    congelamento ainda pode ser mergeado: não faça o merge dele enquanto o ambiente estiver
+    congelado.
 
 A cadeia **para** no ambiente congelado: o Hermes não pula para o ambiente seguinte. Os
 ambientes anteriores continuam recebendo promoções. O log do job diz, por exemplo,
@@ -117,7 +126,7 @@ build ou de uma promoção). A próxima promoção acontece no próximo merge qu
 | `posmortem_horas` | inteiro 1–240 | `48` | Prazo do pós-mortem |
 
 !!! note "Hotfix ainda não tem fluxo próprio"
-    O contrato já aceita a política de hotfix e o canal `hotfix_pr`, mas a `hermes/v0.21.0` não
+    O contrato já aceita a política de hotfix e o canal `hotfix_pr`, mas a `hermes/v0.23.0` não
     tem um fluxo separado de hotfix: uma correção urgente segue o ciclo normal. A linha de
     manutenção `release/X.Y` está no [roadmap](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/roadmap.md).
 
