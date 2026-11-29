@@ -11,7 +11,8 @@ já existente impediria a liberação.
 
 **Hash de conteúdo.** O plano calcula, para cada target, o sha256 dos pares (caminho, blob do git)
 do target e das suas dependências internas. Para o target na raiz, ficam de fora `infra/`,
-`.github/`, `.hermes/` e `hermes.yml`. O valor vai em `plan.targets[].content_hash`.
+`.github/`, `.hermes/`, `hermes.yml` e a documentação (`docs/`, `mkdocs.yml`,
+`catalog-info.yaml`, desde a v0.20.5). O valor vai em `plan.targets[].content_hash`.
 
 **Reaproveitamento.** No push da `main`:
 

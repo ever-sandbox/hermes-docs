@@ -49,5 +49,5 @@ pergunta.
     Troque pelos seus nomes.
 
 !!! info "Versão"
-    Esta documentação descreve o engine a partir da versão `hermes/v0.20.4`. Quando um
+    Esta documentação descreve o engine a partir da versão `hermes/v0.20.5`. Quando um
     comportamento depende de versão, o texto diz qual.
