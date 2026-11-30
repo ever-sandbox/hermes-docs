@@ -433,7 +433,7 @@ Passo a passo completo: [Fazer rollback](../guias/rollback.md).
 
 ## Correção urgente: hotfix
 
-Desde a `hermes/v0.26.0`, uma correção urgente pode pular `homolog`, a candidata e o aceite.
+Desde a `hermes/v0.26.2`, uma correção urgente pode pular `homolog`, a candidata e o aceite.
 Primeiro, tire o problema do ar com o rollback. Depois, se a correção não pode esperar:
 
 1. Um declarante abre um PR da branch `hotfix/<nome>`, com título
