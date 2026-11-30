@@ -16,6 +16,13 @@ Cada coisa que o Hermes encontra numa execução: um teste que falhou, uma senha
 aprovação faltando. Todo achado tem um ID de [regra](regras.md) (como `SEC001`), um peso
 (`block`, `warn` ou `info`) e um "como corrigir".
 
+## Administrador do Hermes
+
+Quem está listado em `administradores` no [hermes-org.yml](#hermes-orgyml): um login ou um time
+no formato `org*time`. Só administradores veem o menu **Políticas** no portal, com o resultado da
+[auditoria das políticas](#politica-da-organizacao); para os outros, as páginas respondem 404.
+Desde a `hermes/v0.28.0`.
+
 ## Alvo
 
 O mesmo que [target](#target). Os arquivos do Hermes usam a palavra em português (`alvos`,
@@ -118,6 +125,15 @@ O arquivo que cadastra um serviço no catálogo do Backstage: nome, dono, links.
 target. Desde a v0.23.0, o `catalog-info.yaml` no topo da pasta de qualquer target fica fora do
 [hash de conteúdo](#hash-de-conteudo): mudá-lo não gera imagem nem versão nova.
 
+## Catálogo de políticas (catalogo.yml)
+
+O arquivo, escrito por pessoas, com a [política da organização](#politica-da-organizacao): o
+código e a versão da política, os parâmetros da org e a lista de regras (`GOV-REPO-001`, por
+exemplo), cada uma com nível (`DEVE`, `DEVERIA`, `PODE`), o porquê e qual checagem em
+[Rego](#opa-e-rego) a confere. O catálogo real tem dados internos e fica num lugar privado. Não
+confundir com o [catálogo do Backstage](#catalogo-catalog-infoyaml). Veja
+[Auditar as políticas da organização](../guias/politicas-da-org.md).
+
 ## Check
 
 Um resultado que aparece no PR (verde, vermelho ou amarelo). O Hermes publica vários, mas só um
@@ -140,6 +156,13 @@ O comentário que o Hermes deixa no seu PR a cada execução do CI (desde a v0.2
 mesmo, atualizado: veredito, bloqueios com "como corrigir", avisos, gates e, recolhidos, plano,
 versões e informações. Nunca muda o resultado do check e não aparece em PR de fork. Veja
 [como ler o comentário](../guias/diagnosticar-hermes-ci.md#como-ler-o-comentario-do-hermes-no-seu-pr).
+
+## Conformidade (conformidade.json)
+
+O quanto a org segue a [política da organização](#politica-da-organizacao). O
+`conformidade.json` é o relatório da auditoria: cada regra do
+[catálogo](#catalogo-de-politicas-catalogoyml) com um status (`conforme`, `nao_conforme`,
+`a_verificar`...) e os achados (o que está fora e onde). Quem gera é o [OPA](#opa-e-rego).
 
 ## Conventional Commits
 
@@ -332,6 +355,14 @@ marcial, cada nível exige tudo do anterior e mais alguns [gates](#gate). Veja
 
 O mesmo que [wave](#wave).
 
+## OPA e Rego
+
+O **OPA** (Open Policy Agent) é uma ferramenta aberta que avalia regras; **Rego** é a linguagem
+dessas regras. As checagens da [política da organização](#politica-da-organizacao) são escritas em
+Rego no repositório `hermes-politicas`, fora do Hermes. Por isso qualquer ferramenta, ou você no
+terminal, avalia as mesmas regras com `opa eval`. Veja a
+[ADR 0023](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0023-politicas-da-org.md).
+
 ## Overlay
 
 A pasta de um ambiente dentro do [Kustomize](#kustomize):
@@ -355,6 +386,15 @@ o piso vale mesmo assim.
 
 A lista do que uma execução vai rodar: quais targets, em que ordem ([waves](#wave)) e por quê
 (o que mudou). O mesmo commit sempre gera o mesmo plano. Rode `hermes plan` para ver.
+
+## Política da organização
+
+As regras de uso do GitHub da org: nomes de repositórios e times, permissões, proteção de branch,
+segurança e ciclo de vida. Ficam no [catálogo de políticas](#catalogo-de-politicas-catalogoyml) e
+são conferidas pelo `hermes politicas auditar`, que só lê a org e grava a
+[conformidade](#conformidade-conformidadejson). Por enquanto é só auditoria; aplicar as regras
+virá depois, com Terraform. Não confundir com o [piso](#piso) do `hermes-org.yml`. Veja
+[Auditar as políticas da organização](../guias/politicas-da-org.md).
 
 ## Pós-mortem
 

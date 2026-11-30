@@ -23,6 +23,7 @@ hermes --version
 | `hermes status` | Publica o commit status `Hermes CI` |
 | `hermes comment` | Cria ou atualiza o comentário do Hermes no PR com o relatório |
 | `hermes setup org` | Aplica arquivo da org, variables, rulesets e environments |
+| `hermes politicas auditar` | Coleta o estado da org (só leitura) e avalia as políticas no OPA; grava `estado.json` e `conformidade.json` |
 | `hermes-schemas` | `export`, `check` e `validate` dos contratos |
 
 ## `hermes validate`
@@ -232,6 +233,32 @@ commit e rebase). Desde a v0.23.0, o squash usa o título e o corpo do PR como m
 (`squash_merge_commit_title=PR_TITLE` e `squash_merge_commit_message=PR_BODY`); repositórios
 configurados antes precisam de um novo `--apply`. Veja o que ele aplica na [referência do hermes-org.yml](hermes-org-yml.md#o-que-hermes-setup-org-aplica).
 
+## `hermes politicas auditar`
+
+```
+hermes politicas auditar --org ORG --catalogo catalogo.yml --regras DIR --saida DIR
+                         [--opa container|local] [--apenas-coletar]
+```
+
+Desde a `hermes/v0.28.0` ([ADR 0023](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0023-politicas-da-org.md)).
+Requer `GH_TOKEN`, com leitura da org (de um owner, para ver permissões e pacotes). Só faz
+chamadas `GET`: não muda nada na org. Grava o retrato da org em `<saida>/estado.json`, entrega
+catálogo e estado ao OPA e grava o resultado, como veio, em `<saida>/conformidade.json`. Mostra
+a contagem por status e as regras não conformes por domínio.
+
+| Flag | Padrão | Descrição |
+|---|---|---|
+| `--org` | obrigatório | Org do GitHub auditada |
+| `--catalogo` | obrigatório | O `catalogo.yml` com a política e os parâmetros da org |
+| `--regras` | obrigatório | Pasta `policy/` do [`hermes-politicas`](https://github.com/ever-sandbox/hermes-politicas) (checagens em Rego) |
+| `--saida` | obrigatório | Onde gravar os JSON |
+| `--opa` | `container` | `container`: OPA de uma imagem fixada por digest, via Dagger. `local`: o `opa` (1.x) do `PATH` |
+| `--apenas-coletar` | — | Só grava o `estado.json` |
+
+Sai com `0` mesmo com regras não conformes (é auditoria); `2` para catálogo ou pasta de regras
+inválidos; `4` para falha do GitHub ou do OPA. Como ler o resultado está em
+[Auditar as políticas da organização](../guias/politicas-da-org.md).
+
 ## `hermes-schemas`
 
 ```
@@ -246,7 +273,7 @@ Gera os JSON Schemas a partir dos modelos, confere se estão em dia e valida arq
 |---|---|---|
 | `GITHUB_TOKEN` | `ci`, `promote`, `status` | API do GitHub, registry (publicar e etiquetar imagens) |
 | `HERMES_TOKEN` | `promote`, `rollback`, `comment` | Abrir PRs que disparam o CI e escrever o comentário do relatório (vem do secret `HERMES_PAT`) |
-| `GH_TOKEN` | `setup org` | Administração da org |
+| `GH_TOKEN` | `setup org`, `politicas auditar` | Administração da org; leitura da org na auditoria de políticas |
 | `NEEDS_JSON` | `status` | Resultado dos jobs |
 | `HERMES_ENGINE_REPO` | `ci` | Repositório do engine quando não há `hermes-org.yml` |
 | `GITHUB_*` | todos no CI | Evento, commit, repositório e execução |

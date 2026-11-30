@@ -64,6 +64,7 @@ nav:
       - Pedir um waiver: guias/waivers.md
       - Diagnosticar o Hermes CI vermelho: guias/diagnosticar-hermes-ci.md
       - Ler o portal: guias/ler-portal.md
+      - Auditar as políticas da org: guias/politicas-da-org.md
   - Referência:
       - referencia/index.md
       - hermes.yml v2: referencia/hermes-yml.md

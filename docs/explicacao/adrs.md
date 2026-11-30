@@ -57,6 +57,7 @@ As ADRs do Hermes ficam no engine, em
 | [0020](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0020-hotfix.md) | Hotfix: correção urgente direto para produção | Um PR `hotfix/` e, depois do merge, um PR urgente para prod sem candidata, com aprovação de outra pessoa e pós-mortem obrigatório (`HOT001` a `HOT009`). |
 | [0021](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0021-build-no-pr.md) | Build da imagem sem publicar no PR | O PR já constrói a imagem, sem publicar. `Dockerfile` quebrado reprova antes do merge (`BLD001`). |
 | [0022](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0022-modo-dev-no-repo.md) | Modo desenvolvimento no repositório | Um projeto novo liga o próprio modo desenvolvimento no `hermes.yml`, se a org permitir (`DEV004`, senão). Vale depois do merge e sai com um PR que apaga o bloco. |
+| [0023](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0023-politicas-da-org.md) | Políticas da organização | As regras de uso do GitHub ficam fora do engine, em Rego no `hermes-politicas`. `hermes politicas auditar` só lê a org e chama o OPA; impor vem depois, com Terraform. |
 
 ## Onde cada ADR é explicada aqui
 
@@ -76,8 +77,9 @@ As ADRs do Hermes ficam no engine, em
 | 0019 | [Promover pelo portal](../guias/promover-sob-demanda.md) |
 | 0020 | [Corrigir produção com hotfix](../guias/hotfix.md) |
 | 0021 | [Diagnosticar o Hermes CI](../guias/diagnosticar-hermes-ci.md#bld001-o-build-da-imagem-falhou) |
+| 0023 | [Auditar as políticas da organização](../guias/politicas-da-org.md) |
 
 ## Quero propor uma decisão
 
-Abra um PR no engine com a ADR seguinte da numeração (hoje, a 0022), no formato
+Abra um PR no engine com a ADR seguinte da numeração (hoje, a 0024), no formato
 **Contexto, Decisão, Consequências**.
