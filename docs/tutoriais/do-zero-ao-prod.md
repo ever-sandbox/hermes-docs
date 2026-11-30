@@ -188,7 +188,7 @@ Use sempre uma versão fixa do engine (`hermes/vX.Y.Z`). Refs móveis, como `mai
 nos contratos.
 
 ```bash
-uv tool install git+https://github.com/acme/hermes-engine@hermes/v0.26.3
+uv tool install git+https://github.com/acme/hermes-engine@hermes/v0.28.1
 hermes --version
 ```
 
@@ -204,7 +204,7 @@ org": de onde vem o Hermes, onde ficam as imagens e quem aprova produção. Crie
 version: 1
 engine:
   repo: acme/hermes-engine        # de onde vêm o CLI e os workflows
-  ref: hermes/v0.26.3             # versão padrão da org
+  ref: hermes/v0.28.1             # versão padrão da org
 registry: ghcr.io/acme            # prefixo das imagens
 runner: ubuntu-latest
 aprovadores_padrao: [acme*plataforma]   # usuário ou <org>*<time>
@@ -369,7 +369,7 @@ seguranca:
   modo: observe               # observe | warn | block
 
 engine:
-  ref: hermes/v0.26.3
+  ref: hermes/v0.28.1
 
 # Modo desenvolvimento (ADR 0022): o autor pode aprovar a própria ida para
 # produção com a etiqueta hermes:aprovado. Vale só se a org permitir
