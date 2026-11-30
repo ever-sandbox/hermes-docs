@@ -1,7 +1,7 @@
 # Corrigir produção com hotfix
 
 Um **hotfix** é uma correção urgente que vai **direto para produção**, sem esperar `homolog`,
-a candidata e o aceite (UAT). Desde a `hermes/v0.26.3`.
+a candidata e o aceite (UAT). Desde a `hermes/v0.26.0`.
 
 O caminho normal é longo de propósito. Quando a produção está quebrada, ele atrasa a correção.
 O hotfix encurta o caminho, mas não tira a governança: a correção passa pelo `Hermes CI`, por
