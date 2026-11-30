@@ -17,7 +17,7 @@ aprovações que o ambiente exige e entrar (pela fila de merge, se a org usa).
 ## O que você precisa antes
 
 - [ ] Permissão de escrita no repositório (quem só lê recebe "sem permissão").
-- [ ] O repositório na `hermes/v0.25.0` ou mais nova (atual: `hermes/v0.29.0`), com o arquivo
+- [ ] O repositório na `hermes/v0.25.0` ou mais nova (atual: `hermes/v0.30.0`), com o arquivo
       `.github/workflows/hermes-promover.yml` (o `hermes init` cria; o portal avisa se faltar).
 - [ ] Um motivo curto. Ele vai para o PR.
 
