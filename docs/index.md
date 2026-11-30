@@ -135,5 +135,5 @@ Você não precisa disto no dia a dia, mas ajuda a entender o que aparece no Git
     Troque pelos seus nomes.
 
 !!! info "Versão"
-    Esta documentação descreve o engine a partir da versão `hermes/v0.26.2`. Quando um
+    Esta documentação descreve o engine a partir da versão `hermes/v0.26.3`. Quando um
     comportamento depende de versão, o texto diz qual.
