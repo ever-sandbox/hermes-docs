@@ -51,6 +51,10 @@ alvos:
 
 engine:
   ref: hermes/v0.26.3
+
+modo_dev:                     # opcional; só vale se a org permitir
+  expira: 2027-02-28
+  motivo: projeto novo em adoção do Hermes
 ```
 
 ## Raiz
@@ -63,6 +67,7 @@ engine:
 | `seguranca` | objeto | sim | Nível e modo de adoção |
 | `alvos` | objeto | não | Ajustes de targets e smoke |
 | `engine` | objeto | sim | Versão fixa do engine |
+| `modo_dev` | objeto ou nulo | não | [Modo desenvolvimento](../guias/modo-dev.md) só deste repositório. Veja [abaixo](#modo_dev) (desde a `hermes/v0.27.0`) |
 
 ## `ciclo`
 
@@ -194,6 +199,35 @@ O smoke só roda em ambientes com `smoke: true` e para targets listados aqui.
 | Campo | Tipo | Descrição |
 |---|---|---|
 | `ref` | `hermes/vX.Y.Z` ou `hermes/vX.Y.Z-rc.N` | Versão fixa do engine. Refs móveis não são aceitas. Deve ser igual ao `engine-ref` do caller |
+
+## `modo_dev`
+
+O [modo desenvolvimento](../guias/modo-dev.md) **só deste repositório** (desde a
+`hermes/v0.27.0`): enquanto ativo, o autor pode aprovar a própria ida para produção (e o aceite
+e o hotfix) com a etiqueta `hermes:aprovado`. Serve para um projeto novo com uma pessoa só.
+
+| Campo | Tipo | Obrigatório | Padrão | Descrição |
+|---|---|---|---|---|
+| `expira` | data `AAAA-MM-DD` | sim (no bloco) | — | Último dia do modo. No máximo 90 dias à frente (`DEV003`, senão). Depois dela, o modo é ignorado (`DEV002`) |
+| `motivo` | texto 10–200 | sim (no bloco) | — | Por que o modo está ligado |
+| `autoaprovacao` | bool | não | `true` | A etiqueta `hermes:aprovado` conta como aprovação |
+
+```yaml
+modo_dev:
+  expira: 2027-02-28
+  motivo: projeto novo em adoção do Hermes
+```
+
+- **Só vale se a org permitir**, com `governanca.modo_dev_no_repo: true` no
+  [`hermes-org.yml`](hermes-org-yml.md). Sem a permissão, o bloco é ignorado com o aviso `DEV004`.
+- É lido do `hermes.yml` confiável: o da **branch base** no PR e na fila de merge, o da `main`
+  na entrega. Um PR que liga o modo não se aprova sozinho: vale depois do merge.
+- Ativo, mostra o aviso `DEV001` em toda execução.
+- Se o modo da org (`governanca.modo_dev`) também estiver ativo, vale o da org.
+- O `hermes init` gera o bloco com `expira` daqui a 90 dias. `--dias-modo-dev N` (1 a 90) muda o
+  prazo; `--sem-modo-dev` não gera o bloco.
+- Para sair do modo, apague o bloco num PR. Depois do merge, produção volta a exigir a aprovação
+  de outra pessoa.
 
 ## Identificadores e aprovadores
 

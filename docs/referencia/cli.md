@@ -69,7 +69,7 @@ versão não sobe.
 ```
 hermes init [--produto X] [--engine-repo O/R] [--engine-ref hermes/vX.Y.Z] [--registry R]
             [--nivel wood|bronze|silver|gold] [--modo observe|warn|block] [--dry-run]
-            [--repo DIR] [--org hermes-org.yml]
+            [--dias-modo-dev 1..90 | --sem-modo-dev] [--repo DIR] [--org hermes-org.yml]
 ```
 
 | Flag | Padrão | Descrição |
@@ -80,12 +80,19 @@ hermes init [--produto X] [--engine-repo O/R] [--engine-ref hermes/vX.Y.Z] [--re
 | `--registry` | `registry` do `--org` | Sem registry, a base do Kustomize não é gerada |
 | `--nivel` | `bronze` | Nível de segurança inicial |
 | `--modo` | `observe` | Modo de adoção inicial |
+| `--dias-modo-dev` | `90` | Validade, em dias (1 a 90), do bloco `modo_dev` gerado no `hermes.yml` (desde a `hermes/v0.27.0`) |
+| `--sem-modo-dev` | — | Não gera o bloco `modo_dev`: o projeto não começa em modo desenvolvimento (desde a `hermes/v0.27.0`) |
 | `--dry-run` | — | Só mostra o que seria criado |
 
 Cria `hermes.yml`, `.hermes/waivers.yml`, `.github/workflows/hermes.yml`,
 `.github/workflows/hermes-rollback.yml`, `.github/workflows/hermes-promover.yml` (desde a v0.25.0) e, com registry, `infra/kubernetes/kustomize/<alvo>/base/`
 (`kustomization.yaml` e `deployment.yaml`) para cada target com `Dockerfile`. **Nunca
 sobrescreve.** Sempre sai com 0 quando conclui.
+
+Desde a `hermes/v0.27.0`, o `hermes.yml` gerado já vem com o bloco `modo_dev` (expira daqui a 90
+dias): o projeto nasce em [modo desenvolvimento](../guias/modo-dev.md), que só vale se a org
+permitir (`governanca.modo_dev_no_repo: true`). Sem a permissão, o bloco é ignorado com o aviso
+`DEV004`.
 
 ## `hermes doctor`
 

@@ -29,6 +29,7 @@ governanca:
   aprovacoes_minimas: 1
   code_owners: true
   fila_de_merge: false
+  modo_dev_no_repo: false       # true: cada repo pode ligar o próprio modo_dev
   # modo_dev:
   #   expira: 2026-12-31
   #   motivo: validação inicial do sandbox com uma única pessoa
@@ -56,10 +57,11 @@ identidade:                     # opcional (desde a v0.22.0)
 | `governanca.aprovacoes_minimas` | 0–6 | não | `1` | Aprovações exigidas pelo ruleset |
 | `governanca.code_owners` | bool | não | `true` | Exige revisão de code owners (quando há aprovações) |
 | `governanca.fila_de_merge` | bool | não | `false` | Liga a fila de merge: squash, um PR por vez, e as regras de PR reavaliadas contra a `main` atual (desde a v0.24.0) |
-| `governanca.modo_dev` | objeto ou nulo | não | `null` | [Modo desenvolvimento](../guias/modo-dev.md) |
+| `governanca.modo_dev` | objeto ou nulo | não | `null` | [Modo desenvolvimento](../guias/modo-dev.md) da org inteira. Ativo, vale antes do `modo_dev` de qualquer repositório |
 | `governanca.modo_dev.expira` | data | sim (no bloco) | — | Depois desta data o modo é ignorado (máx. 90 dias) |
 | `governanca.modo_dev.motivo` | texto 10–200 | sim (no bloco) | — | Por que o modo está ligado |
 | `governanca.modo_dev.autoaprovacao` | bool | não | `true` | Etiqueta `hermes:aprovado` conta como aprovação |
+| `governanca.modo_dev_no_repo` | bool | não | `false` | Deixa cada repositório ligar o próprio [modo desenvolvimento](../guias/modo-dev.md) com o bloco `modo_dev` no `hermes.yml`. Com `false`, esse bloco é ignorado com o aviso `DEV004` (desde a `hermes/v0.27.0`) |
 | `identidade.nome` | texto 1–60 | não | nome da org no GitHub | Nome da organização no cabeçalho e no rodapé dos textos do Hermes |
 | `identidade.icone` | URL `https://` | não | ícone do engine | Ícone (PNG ou SVG, quadrado) do cabeçalho e do rodapé |
 | `identidade.documentacao` | URL `https://` | não | sem link | Documentação do Hermes para os devs, linkada no rodapé |

@@ -806,9 +806,10 @@ flowchart TD
 | `REL002` | Digest novo em prod que não está numa candidata aceita | Não edite overlay de prod à mão; siga o fluxo da candidata |
 | `REL001` | O PR altera ou apaga arquivo de `infra/releases/` | Desfaça: esses arquivos são registros e nunca mudam |
 
-!!! note "E se eu estiver sozinho testando a plataforma?"
-    Existe o [modo desenvolvimento](../guias/modo-dev.md): uma exceção da org, com prazo de no
-    máximo 90 dias e aviso `DEV001` em toda execução. Não é para uso real.
+!!! note "E se eu estiver sozinho?"
+    Existe o [modo desenvolvimento](../guias/modo-dev.md): uma exceção com prazo de no máximo 90
+    dias e aviso `DEV001` em toda execução. Liga na org inteira (sandbox) ou só no seu
+    repositório, se a org permitir. Saia dele quando o time tiver uma segunda pessoa.
 
 Passo a passo em [aprovar uma produção](../guias/aprovar-producao.md) e o porquê em
 [candidata e aceite](../explicacao/candidata-e-aceite.md).

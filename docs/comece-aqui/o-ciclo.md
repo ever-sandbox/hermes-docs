@@ -312,11 +312,11 @@ Saiba mais: [Candidata e aceite](../explicacao/candidata-e-aceite.md).
 Como aprovar: [Aprovar uma produção](../guias/aprovar-producao.md).
 
 !!! warning "Sandbox com uma pessoa só"
-    O GitHub não deixa o autor aprovar o próprio PR. Para testar o ciclo sozinho, a org pode
-    ligar o **modo desenvolvimento**, temporário e com prazo. Nele, a etiqueta
-    `hermes:aprovado`, colocada por um aprovador, conta como aprovação. Toda execução mostra o
-    aviso `DEV001`. Veja [Modo desenvolvimento](../guias/modo-dev.md). Nunca use isso em
-    produção real.
+    O GitHub não deixa o autor aprovar o próprio PR. Para quem está sozinho existe o **modo
+    desenvolvimento**, temporário e com prazo: na org inteira (sandbox) ou só no repositório de
+    um projeto novo. Nele, a etiqueta `hermes:aprovado`, colocada por um aprovador, conta como
+    aprovação. Toda execução mostra o aviso `DEV001`. Quando o time tiver uma segunda pessoa,
+    saia do modo. Veja [Modo desenvolvimento](../guias/modo-dev.md).
 
 ### 11. Liberação (tag e GitHub Release)
 
