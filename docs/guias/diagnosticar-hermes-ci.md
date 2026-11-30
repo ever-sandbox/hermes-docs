@@ -256,7 +256,7 @@ Para consertar:
 | `CFG011` | Imagem de overlay com tag em vez de `digest: sha256:...` | Overlays usam só digest. Deixe o Hermes gravar |
 | `CFG012` | Target com `Dockerfile` sem base do Kustomize | `hermes init` gera a base que falta |
 | `POL001` | `seguranca` abaixo do piso da org | Suba o nível ou o modo no `hermes.yml` |
-| `CMT001` | O título do PR não segue Conventional Commits (`<tipo>(<escopo>)!: descrição`, com tipo entre `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`) | **Edite o título do PR** no GitHub ou com `gh pr edit <número> --title "fix(loja-api): corrige o frete"`. O check roda de novo sozinho. Não é dispensável. Veja [os padrões](../comece-aqui/padroes.md#o-titulo-do-pr-importa) |
+| `CMT001` | O título do PR não segue Conventional Commits (`<tipo>(<escopo>)!: descrição`, com tipo entre `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`) | **Edite o título do PR** no GitHub ou com `gh pr edit <número> --title "fix(loja-api): corrige o frete"` (com `gh` antigo: `gh api -X PATCH repos/<org>/<repo>/pulls/<número> -f title='fix(loja-api): corrige o frete'`). O check roda de novo sozinho. Não é dispensável. Veja [os padrões](../comece-aqui/padroes.md#o-titulo-do-pr-importa) |
 | `GOV008` | Waiver junto com outras mudanças | Separe o waiver num PR próprio |
 | `GOV009` | O PR afrouxa `seguranca` em relação à base | Não dá para baixar o nível ou o modo num PR |
 | `TST001` | Build ou testes de um target falharam | Veja o log do gate `test` do target |

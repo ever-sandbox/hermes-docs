@@ -102,10 +102,19 @@ git commit -m "feat(loja-api): frete grátis acima de 200 reais"
 | descrição | `frete grátis...` | O que muda, em uma frase |
 
 !!! warning "O tipo decide a versão"
-    O Hermes calcula a versão do serviço a partir do título do PR (que vira o commit na `main`).
-    `feat` sobe a versão do meio
-    (1.**4**.0), `fix` sobe a última (1.4.**1**) e `!` ou `BREAKING CHANGE` sobe a primeira
-    (**2**.0.0). Os outros tipos não sobem a versão.
+    `feat` sobe a versão do meio (1.**4**.0), `fix` sobe a última (1.4.**1**) e `!` ou
+    `BREAKING CHANGE` sobe a primeira (**2**.0.0). Os outros tipos não sobem a versão.
+
+    De onde o Hermes tira o tipo:
+
+    - **No PR**, a previsão de versão do comentário do Hermes usa o **título do PR** (nas versões
+      novas do Hermes; nas antigas, usava a mensagem dos commits).
+    - **No merge**, o squash usa o título do PR como mensagem do commit na `main`, e a versão de
+      verdade sai desse commit. Isso vale **desde que o setup da org esteja aplicado** no
+      repositório (só squash, com o título do PR). Sem ele, o merge pode usar a mensagem dos
+      commits e a versão sai diferente do previsto.
+    - **Se a versão calculada já existe** (já tem tag), a liberação daquele serviço é pulada: não
+      sai tag nem Release nova.
 
 ## 4. Abra o PR
 
@@ -128,8 +137,12 @@ Veja [os padrões](padroes.md#o-titulo-do-pr-importa).
 !!! warning "Título fora do padrão bloqueia (`CMT001`)"
     Desde a v0.21.0, o `Hermes CI` reprova o PR cujo título não segue Conventional Commits,
     com o achado `CMT001`. Para corrigir, **edite o título do PR** no GitHub (ou
-    `gh pr edit --title "feat(loja-api): frete grátis"`). O check roda de novo sozinho, sem
-    push. As mensagens dos commits da branch não são cobradas nem mudam a versão.
+    `gh pr edit <número> --title "feat(loja-api): frete grátis"`). O check roda de novo sozinho,
+    sem push. As mensagens dos commits da branch não são cobradas nem mudam a versão.
+
+    Se o seu `gh` for antigo, o `gh pr edit` pode falhar com um erro sobre *Projects (classic)*.
+    Atualize o `gh` ou use a API direto:
+    `gh api -X PATCH repos/<org>/<repo>/pulls/<número> -f title='feat(loja-api): frete grátis'`.
 
 ## 5. Leia o check `Hermes CI` e o comentário do Hermes
 
@@ -246,6 +259,10 @@ Onde olhar no GitHub:
     - **Hermes CI vermelho no PR de dev:** leia o comentário do Hermes, como no passo 5.
     - **Esperando revisão:** se a org exige aprovações em todo PR, o auto-merge também espera
       uma revisão. Peça para alguém do time aprovar.
+    - **Verde e parado, sem pedir revisão:** o auto-merge está desligado no repositório
+      (**Settings → General → Allow auto-merge**). É sinal de que o setup da org não foi aplicado
+      neste repositório. Faça o merge manual e avise o time da plataforma para incluir o
+      repositório em `governanca.repositorios` e rodar `hermes setup org --apply`.
     - **Nenhum PR de dev apareceu:** a imagem pode ser igual à que já está em dev (por
       exemplo, você mudou só o `hermes.yml`, a `infra/` ou o `docs/` da raiz). Sem mudança,
       sem PR.

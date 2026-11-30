@@ -9,8 +9,28 @@ diferente. O Hermes abre os dois PRs sozinho. Você só revisa, aprova e faz o m
 | 2. Produção | `hermes: promover <prod> com a candidata <N> (<sha7>)` | `PRD001` | Quem está em `aprovadores` do ambiente de produção |
 
 !!! warning "O autor do PR não conta"
-    Nos dois PRs, a aprovação do autor não vale. Como quem abre os PRs é o Hermes (com o token
-    de automação), qualquer pessoa da lista pode decidir.
+    Nos dois PRs, a aprovação do autor não vale. O Hermes abre os PRs com o token de automação
+    (`HERMES_PAT`), então o GitHub mostra como **autor a pessoa dona desse token** (veja
+    [autor dos PRs do Hermes](../referencia/glossario.md#autor-dos-prs-do-hermes)). Qualquer
+    outra pessoa da lista pode decidir; o dono do token, não: o GitHub nem mostra o botão
+    **Approve** para o autor. Num sandbox com uma pessoa só, use o
+    [modo desenvolvimento](modo-dev.md) e a etiqueta `hermes:aprovado`.
+
+## Como o aprovador fica sabendo
+
+Desde a v0.26.1, nos PRs que esperam uma decisão (candidata, produção e rollback de produção), o
+Hermes:
+
+- **pede a revisão** (*review request*) a quem pode decidir: a pessoa recebe a notificação e o
+  e-mail do GitHub, e o PR aparece na lista **Review requested** dela
+  (`github.com/pulls/review-requested`);
+- **menciona** essas pessoas na descrição do PR (`@maria-ops`).
+
+Um time no formato `org*time` (`acme*qa`) vira um pedido de revisão para o time e a menção
+`@acme/qa`. O autor do PR fica de fora, porque não pode aprovar. Se o GitHub recusar o pedido
+(por exemplo, um time sem acesso ao repositório), o Hermes só registra um aviso no log da
+execução: avise os aprovadores por outro canal. O [portal](ler-portal.md) também mostra o que
+está esperando aprovação.
 
 ## Quando usar este guia
 

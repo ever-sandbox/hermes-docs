@@ -11,6 +11,11 @@ Você não precisa saber DevOps. Cada passo diz o que digitar, o que vai acontec
 ver na tela (os **checkpoints ✅**). Se algo não bater com o checkpoint, pare e confira antes de
 seguir.
 
+!!! info "Quanto tempo leva"
+    Com a org já preparada (passos 1 e 2 prontos), quem nunca usou o Hermes leva **cerca de 45
+    minutos a 1 hora** do passo 3 ao 11. Preparar a org pela primeira vez (token, repositório
+    `.github`, `hermes setup org`) soma mais uns 30 minutos. Boa parte do tempo é esperar o CI.
+
 ## O caminho todo
 
 ```mermaid
@@ -47,12 +52,16 @@ entender isso antes de começar, leia [o ciclo do Hermes](../comece-aqui/o-ciclo
 
 | Item | Para quê |
 |---|---|
-| Uma org no GitHub em que você é **owner** | `hermes setup org` cria variables da org e rulesets |
+| Uma org no GitHub em que você é **owner** (o papel de administrador da org, o mais alto; veja [owner](../referencia/glossario.md#owner-da-org)) | `hermes setup org` cria variables da org e rulesets |
 | [`gh`](https://cli.github.com/) autenticado (`gh auth status`) | O Hermes usa o token do `gh` no setup |
 | [`uv`](https://docs.astral.sh/uv/) | Instala o CLI `hermes` |
 | O repositório do engine acessível pela org (`<org>/hermes-engine` ou uma cópia) | Os workflows reutilizáveis e o CLI vêm dele |
 | Um repositório com **um target** e um `Dockerfile` | O que vamos entregar (veja abaixo) |
 | Um token de automação (PAT) | O secret `HERMES_PAT`, que abre os PRs de promoção |
+
+Não é owner da org? Dá para fazer o tutorial a partir do passo 3, mas antes leia o quadro
+["Não é owner da org?"](#2-prepare-a-org-com-hermes-setup-org) no fim do passo 2: alguém da
+plataforma precisa governar o seu repositório.
 
 ### O repositório de exemplo
 
@@ -65,10 +74,11 @@ Hermes descobre os **targets** (as coisas que ele constrói) pelos arquivos da s
 | Java | `pom.xml`, `build.gradle` ou `build.gradle.kts` |
 | Angular | `angular.json` |
 
-Um serviço mínimo basta:
+Um serviço mínimo basta. Crie estes quatro arquivos num repositório novo:
 
 ```text
 loja/
+├── .dockerignore
 └── apps/backend/loja-api/
     ├── LojaApi.csproj
     ├── Program.cs
@@ -78,6 +88,88 @@ loja/
 Pelo padrão de pastas, o target em `apps/backend/loja-api/` tem o ID **`loja-api`**. O ID aparece
 na imagem, nos overlays, nos checks e nas tags (veja [IDs de target](../referencia/glossario.md#target)).
 
+O projeto .NET (o arquivo `.csproj` é o marcador que faz o Hermes achar o target):
+
+```xml title="apps/backend/loja-api/LojaApi.csproj"
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+</Project>
+```
+
+O serviço, com o endereço de saúde `/health` que o smoke vai chamar:
+
+```csharp title="apps/backend/loja-api/Program.cs"
+var builder = WebApplication.CreateBuilder(args);
+var app = builder.Build();
+
+app.MapGet("/", () => "loja-api no ar");
+app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
+
+app.Run();
+```
+
+A receita da imagem:
+
+```dockerfile title="apps/backend/loja-api/Dockerfile"
+# O Hermes constrói da raiz do repositório:
+#   docker build -f apps/backend/loja-api/Dockerfile .
+# Por isso os caminhos do COPY partem da raiz.
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+COPY apps/backend/loja-api/ ./
+RUN dotnet publish LojaApi.csproj -c Release -o /out
+
+FROM mcr.microsoft.com/dotnet/aspnet:8.0
+WORKDIR /app
+COPY --from=build /out .
+ENV ASPNETCORE_HTTP_PORTS=8080
+EXPOSE 8080
+# Usuário sem privilégios, com UID numérico (exigência do runAsNonRoot do Kubernetes).
+USER $APP_UID
+ENTRYPOINT ["dotnet", "LojaApi.dll"]
+```
+
+E, na raiz, um `.dockerignore` para não mandar para o build as pastas que o `dotnet` gera no seu
+computador:
+
+```text title=".dockerignore"
+**/bin/
+**/obj/
+.git/
+```
+
+!!! warning "O build roda da raiz do repositório"
+    O Hermes sempre constrói a imagem com `docker build -f <pasta do target>/Dockerfile .`,
+    **a partir da raiz do repositório**, não de dentro da pasta do target. Por isso o `COPY` usa o
+    caminho completo (`COPY apps/backend/loja-api/ ./`). Um `COPY . .` copiaria o repositório
+    inteiro, e um `COPY Program.cs .` não acharia o arquivo. Num monorepo, isso também permite
+    copiar uma biblioteca de `shared/libraries/` para dentro da imagem.
+
+Por que cada detalhe:
+
+- **Porta 8080.** O smoke e o `deployment.yaml` gerado pelo `init` esperam o serviço na 8080. A
+  imagem `aspnet:8.0` já usa essa porta; o `ENV` só deixa isso explícito.
+- **`USER $APP_UID`.** A imagem oficial do .NET traz um usuário sem privilégios com UID
+  numérico (`APP_UID`). O `deployment.yaml` gerado pelo `init` liga o `runAsNonRoot` do
+  Kubernetes, que **recusa** contêiner rodando como root e só consegue conferir isso com um UID
+  numérico (`USER app`, por nome, também é recusado). Sem essa linha, o pod não sobe.
+- **Sem testes ainda.** O Hermes roda `dotnet test` no target. Sem projeto de testes, isso só
+  compila. Acrescente testes quando quiser.
+
+Antes de seguir, confira na sua máquina (se tiver Docker), também da raiz:
+
+```bash
+docker build -f apps/backend/loja-api/Dockerfile -t loja-api .
+docker run --rm -p 8080:8080 loja-api      # em outro terminal: curl localhost:8080/health
+```
+
+Faça o commit desses arquivos na `main` e dê push: o repositório precisa ter conteúdo para o
+`hermes setup org` configurá-lo.
+
 !!! note "Por que um PAT?"
     PRs abertos com o `GITHUB_TOKEN` do Actions **não disparam** outros workflows. Sem CI, o PR
     de promoção nunca ficaria verde. Por isso o Hermes abre os PRs com o `HERMES_PAT`. Ele
@@ -85,13 +177,18 @@ na imagem, nos overlays, nos checks e nas tags (veja [IDs de target](../referenc
     governados. Um token *fine-grained* com **Contents** e **Pull requests** em leitura e
     escrita nesses repositórios atende a isso.
 
+    Guarde uma consequência: no GitHub, o **autor** de todo PR que o Hermes abre é a **pessoa
+    dona desse token** (veja [autor dos PRs do Hermes](../referencia/glossario.md#autor-dos-prs-do-hermes)).
+    Se o token é seu, os PRs do Hermes aparecem como seus, e o GitHub não deixa você aprovar o
+    próprio PR. Isso importa nos passos 9 e 10.
+
 ## 1. Instale o CLI
 
 Use sempre uma versão fixa do engine (`hermes/vX.Y.Z`). Refs móveis, como `main`, não são aceitas
 nos contratos.
 
 ```bash
-uv tool install git+https://github.com/acme/hermes-engine@hermes/v0.26.0
+uv tool install git+https://github.com/acme/hermes-engine@hermes/v0.26.1
 hermes --version
 ```
 
@@ -107,7 +204,7 @@ org": de onde vem o Hermes, onde ficam as imagens e quem aprova produção. Crie
 version: 1
 engine:
   repo: acme/hermes-engine        # de onde vêm o CLI e os workflows
-  ref: hermes/v0.26.0             # versão padrão da org
+  ref: hermes/v0.26.1             # versão padrão da org
 registry: ghcr.io/acme            # prefixo das imagens
 runner: ubuntu-latest
 aprovadores_padrao: [acme*plataforma]   # usuário ou <org>*<time>
@@ -142,16 +239,19 @@ hermes setup org acme --config hermes-org.yml
 
 !!! success "✅ Checkpoint"
     A saída lista cada passo com um estado (`ok`, `criar`, `atualizar`, `pular`, `pendente`) e
-    termina com "Plano apenas (dry-run)":
+    termina com "Plano apenas (dry-run)". Se o `loja` aparecer como `repositório vazio`, você
+    ainda não fez o push dos arquivos do exemplo:
 
     ```
     [criar    ] acme/.github:hermes-org.yml
     [criar    ] variable HERMES_ENGINE_REPO  acme/hermes-engine
-    [criar    ] variable HERMES_ENGINE_REF  hermes/v0.26.0
+    [criar    ] variable HERMES_ENGINE_REF  hermes/v0.26.1
     [criar    ] variable HERMES_REGISTRY  ghcr.io/acme
     [criar    ] variable HERMES_RUNNER  ubuntu-latest
     [pendente ] secret HERMES_PAT  rode: gh secret set HERMES_PAT --org acme --visibility all < ~/.pat
-    [pular    ] acme/loja  repositório vazio; rode de novo depois do primeiro push
+    [atualizar] acme/loja merge  ajustar allow_auto_merge, ... (squash com título e corpo do PR, auto-merge, apagar branch)
+    [criar    ] acme/loja ruleset  Hermes CI obrigatório, sem bypass
+    [pular    ] acme/loja environments  sem hermes.yml (rode hermes init)
     Plano apenas (dry-run). Para aplicar: --apply
     ```
 
@@ -173,7 +273,8 @@ Para cada repositório de `governanca.repositorios` que já tem conteúdo, o com
   PR como mensagem do commit, liga o auto-merge e o "apagar branch depois do merge";
 - cria o ruleset `hermes-main` no branch padrão: PR obrigatório, check `Hermes CI` exigido,
   histórico linear, sem force push, sem deleção e sem bypass;
-- cria um GitHub Environment para cada ambiente do `hermes.yml` do repositório.
+- cria um GitHub Environment para cada ambiente do `hermes.yml` do repositório (por isso, no
+  `loja`, os environments só aparecem quando você rodar de novo, no passo 4).
 
 O comando é idempotente: pode rodar quantas vezes quiser. Rode de novo sempre que mudar o
 `hermes-org.yml` ou adotar um repositório novo.
@@ -181,6 +282,35 @@ O comando é idempotente: pode rodar quantas vezes quiser. Rode de novo sempre q
 !!! success "✅ Checkpoint"
     Rodando o plano de novo (sem `--apply`), o secret `HERMES_PAT` não aparece mais como
     `pendente` e as variables não aparecem mais como `criar`.
+
+!!! danger "Não é owner da org? Seu repositório precisa ser governado"
+    Quase todo o resto do tutorial supõe que o repositório é **governado**: está na lista
+    `governanca.repositorios` do `hermes-org.yml` e o `hermes setup org --apply` já rodou depois
+    disso. Se você não é owner da org, **peça ao time da plataforma** para incluir o seu
+    repositório em `governanca.repositorios` e rodar `hermes setup org <org> --config
+    hermes-org.yml --apply`. Isso é feito de novo depois do merge do PR de adoção (passo 4).
+
+    Sem isso, o Hermes até roda, mas várias coisas quebram sem aviso claro:
+
+    | O que falta | O que você vê |
+    |---|---|
+    | Ruleset `hermes-main` | O `Hermes CI` não é obrigatório: dá para fazer merge com ele vermelho, e um `CMT001` (título fora do padrão) não impede o merge |
+    | Environments | `dev`, `homolog` e `prod` não aparecem em **Settings → Environments** |
+    | Auto-merge | O PR `hermes: promover dev` não entra sozinho: fica parado esperando um merge manual |
+    | Squash com o título do PR | O merge pode usar a mensagem dos commits em vez do título do PR, e a versão sai dessa mensagem, não do título que o `CMT001` conferiu |
+
+    **Como conferir.** O `hermes doctor` olha só os arquivos no seu computador; ele não enxerga
+    as configurações do GitHub. Confira no repositório:
+
+    - **Settings → Rules → Rulesets:** existe o `hermes-main`;
+    - **Settings → General → Pull Requests:** só *Allow squash merging* marcado, com a mensagem
+      "Pull request title and description", e *Allow auto-merge* ligado;
+    - **Settings → Environments:** um environment por ambiente do `hermes.yml`.
+
+    Quem tem acesso pode rodar o plano (`hermes setup org <org> --config hermes-org.yml`, sem
+    `--apply`): num repositório governado, as linhas `merge`, `ruleset` e `env` dele aparecem como
+    `ok`. Versões novas do Hermes também avisam no comentário do PR quando o repositório não
+    parece governado.
 
 ## 3. Adote o repositório com `hermes init`
 
@@ -195,14 +325,22 @@ Com `--org`, o `init` lê o engine, a versão e o registry do arquivo da org. Ta
 tudo por flag (`--engine-repo`, `--engine-ref`, `--registry`). O `init` **nunca sobrescreve** um
 arquivo existente. Use `--dry-run` para só ver o que seria criado.
 
+!!! warning "A versão do engine vem da org"
+    Com `--org`, o `init` copia o `engine.ref` do `hermes-org.yml` para o `hermes.yml` e para os
+    workflows. Se a org está numa versão antiga do Hermes, o repositório nasce nessa versão
+    antiga. Confira o `engine.ref` do `hermes-org.yml` antes (aqui, `hermes/v0.26.1`). Para usar
+    outra versão, passe `--engine-ref hermes/vX.Y.Z` ou peça ao time da plataforma para atualizar
+    a org.
+
 Ele cria:
 
 | Arquivo | O que é |
 |---|---|
 | `hermes.yml` | O contrato do repositório: ambientes, nível de segurança e versão do engine |
 | `.hermes/waivers.yml` | Lista de exceções, vazia |
-| `.github/workflows/hermes.yml` | O caller: um workflow fino que só chama o workflow do engine |
+| `.github/workflows/hermes.yml` | O **caller**: um workflow curto que só chama (*call*) o workflow reutilizável do engine, onde está toda a lógica (veja [caller](../referencia/glossario.md#caller)) |
 | `.github/workflows/hermes-rollback.yml` | O workflow de rollback manual |
+| `.github/workflows/hermes-promover.yml` | O workflow de promoção sob demanda (pelo Actions ou pelo portal; veja [promover sob demanda](../guias/promover-sob-demanda.md)) |
 | `infra/kubernetes/kustomize/loja-api/base/` | `kustomization.yaml` e `deployment.yaml` do target (só com registry) |
 
 O `hermes.yml` gerado já descreve a cadeia `dev → homolog → prod`:
@@ -230,7 +368,7 @@ seguranca:
   modo: observe               # observe | warn | block
 
 engine:
-  ref: hermes/v0.26.0
+  ref: hermes/v0.26.1
 ```
 
 Agora configure o **smoke** do target: o teste rápido de "o serviço subiu?" que roda depois de
@@ -251,16 +389,19 @@ informe a URL de cada ambiente em `urls` para testar o ambiente real.
 Confira o resultado:
 
 ```bash
-hermes validate                      # contratos válidos?
-hermes doctor                        # git, contratos, caller, alvos, padrão, kustomize
-hermes plan --base origin/main --why # o que rodaria neste PR e por quê
+hermes validate   # contratos válidos?
+hermes doctor     # git, contratos, caller, promover, alvos, padrão, kustomize
 ```
 
 !!! success "✅ Checkpoint"
-    - `hermes validate` não acusa erro.
-    - `hermes doctor` mostra o checklist sem itens bloqueantes (itens bloqueantes saem com
-      código 2).
-    - `hermes plan --why` lista o target `loja-api`.
+    - `hermes validate` **não imprime nada** e termina com código 0 (`echo $?` mostra `0`). Sem
+      saída e código 0 = tudo certo. Só aparece texto quando há achado.
+    - `hermes doctor` mostra o checklist sem itens bloqueantes (`✗`). Itens bloqueantes fazem o
+      comando sair com código 2; `!` é só aviso.
+
+O `hermes plan` (o que o CI rodaria neste PR) fica para o próximo passo: ele compara **commits**
+(a base com o seu `HEAD`), então só enxerga o `hermes.yml` depois do commit. Rodado antes, ele
+falha com `hermes.yml não existe na base nem no head`.
 
 !!! warning "Histórico completo"
     O Hermes precisa do histórico Git inteiro para calcular o plano e a versão. Num clone raso,
@@ -270,12 +411,22 @@ hermes plan --base origin/main --why # o que rodaria neste PR e por quê
 ## 4. Abra o PR de adoção
 
 Faça commit com uma mensagem no formato Conventional Commits (`tipo: descrição`, veja
-[os padrões](../comece-aqui/padroes.md)) e abra o PR. Com um commit só, o `--fill` usa a
-mensagem dele como **título do PR**, e é o título que o Hermes confere (`CMT001`):
+[os padrões](../comece-aqui/padroes.md)) e confira o plano, agora que os arquivos estão
+commitados:
 
 ```bash
 git add -A
 git commit -m "chore: adota o Hermes"
+hermes plan --base origin/main --why   # o que rodaria neste PR e por quê
+```
+
+!!! success "✅ Checkpoint"
+    `hermes plan --why` lista o target `loja-api` e o motivo (arquivos que mudaram).
+
+Abra o PR. Com um commit só, o `--fill` usa a mensagem dele como **título do PR**, e é o título
+que o Hermes confere (`CMT001`):
+
+```bash
 git push -u origin chore/adotar-hermes
 gh pr create --fill
 ```
@@ -291,13 +442,16 @@ O caller dispara o workflow do engine, que roda `hermes ci`.
     - o achado informativo `GOV001`: a base ainda não tem `hermes.yml`, então vale o do PR. Isso só
       acontece na adoção. Depois, a governança sempre vem da branch base (veja
       [por quê](../explicacao/governanca-da-base.md));
-    - nenhum `CMT001`. Se ele aparecer, o título do PR está fora do padrão: edite o título
-      (`gh pr edit --title "chore: adota o Hermes"`) e o check roda de novo.
+    - nenhum `CMT001`. Se ele aparecer, o título do PR está fora do padrão: edite o título pelo
+      site ou com `gh pr edit <número> --title "chore: adota o Hermes"`, e o check roda de novo.
+      Se o seu `gh` for antigo e o `gh pr edit` falhar com um erro sobre *Projects (classic)*,
+      use a API direto: `gh api -X PATCH repos/acme/loja/pulls/<número> -f title='chore: adota o Hermes'`.
 
 Com o `Hermes CI` verde, faça o merge (squash).
 
-Agora que o repositório tem `hermes.yml`, rode o setup de novo para criar o ruleset e os
-environments:
+Agora que o repositório tem `hermes.yml` na `main`, rode o setup de novo (ou peça ao time da
+plataforma) para criar os environments. O ruleset e o squash já foram configurados no passo 2;
+se não foram, esta execução também os cria:
 
 ```bash
 hermes setup org acme --config hermes-org.yml --apply
@@ -322,8 +476,11 @@ gh pr create --fill
 
 O `Hermes CI` agora roda o ciclo de PR completo:
 
-1. **Plano.** Quais targets o diff afeta e em que ordem (waves). Um PR que mexe só no `docs/`
-   ou em `*.md` **fora** das pastas dos targets não seleciona target nenhum.
+1. **Plano.** Quais targets o diff afeta e em que ordem. A ordem vem em **ondas** (*waves*):
+   cada onda é um grupo de targets que não dependem um do outro e rodam juntos; as bibliotecas
+   vêm antes de quem as usa (veja [wave](../referencia/glossario.md#wave)). Aqui há um target só,
+   então uma onda só. Um PR que mexe só no `docs/` ou em `*.md` **fora** das pastas dos targets
+   não seleciona target nenhum.
 2. **Gates** do nível de segurança: `compliance` e `secrets` sempre; em `bronze`, também `sast`,
    `test`, `sca` e `sbom` (veja [níveis e gates](../referencia/niveis-e-gates.md)).
 3. **Testes** de cada target selecionado, num contêiner da stack.
@@ -333,6 +490,18 @@ O `Hermes CI` agora roda o ciclo de PR completo:
 !!! success "✅ Checkpoint"
     O comentário do Hermes (e o resumo do job) mostra `loja-api` selecionado e, em "Versões", `loja-api` com a versão
     prevista `0.1.0` (é a primeira versão: sem tag anterior, o Hermes começa em `0.1.0`).
+
+!!! info "Um gate com ❌ e o `Hermes CI` verde?"
+    É o **modo `observe`** do `hermes.yml` (`seguranca.modo`). Nele, os gates de segurança
+    (`sast`, `sca`, `sbom`...) rodam e mostram o resultado, mas **só observam**: um ❌ ali fica
+    registrado e não trava o merge. Só `compliance` e `secrets` travam em qualquer modo. Serve para
+    adotar os gates aos poucos; depois, suba para `warn` ou `block` (veja
+    [modo](../referencia/glossario.md#modo-observe-warn-block)).
+
+!!! info "Aviso `DEV001` em todo PR?"
+    Se a org ligou o [modo desenvolvimento](../guias/modo-dev.md) (comum num sandbox com uma
+    pessoa só), **toda** execução do Hermes mostra o aviso `DEV001`. Ele só lembra que o modo
+    está ativo e não trava nada. Some quando a org desliga o modo ou quando ele expira.
 
 Se o `Hermes CI` ficar vermelho, siga [diagnosticar o Hermes CI](../guias/diagnosticar-hermes-ci.md).
 Com ele verde, faça o merge.
@@ -360,6 +529,13 @@ estão na [referência de tags](../referencia/tags.md).
 !!! success "✅ Checkpoint"
     Em **Packages** da org aparece `loja-api` com as três tags no mesmo digest.
 
+!!! note "A imagem nasce privada"
+    No GHCR, um pacote novo é criado **privado**: só quem tem acesso à org consegue baixar. Isso
+    é o esperado. Para mudar, abra o pacote e vá em **Package settings → Change visibility**.
+    Um cluster que vai rodar a imagem privada precisa de um *pull secret* (uma credencial de
+    leitura do registry); veja [o cluster local](../guias/cluster-local.md), que mostra como
+    passar esse token.
+
 ## 7. Dev: promoção automática
 
 Logo depois do build, no mesmo job, o `hermes promote` abre o PR **`hermes: promover dev
@@ -378,6 +554,13 @@ O ambiente `dev` é `automatico`, então o PR já nasce com auto-merge e entra s
 
 !!! success "✅ Checkpoint"
     O PR `hermes: promover dev (...)` aparece, fica verde e é mergeado sozinho.
+
+!!! warning "O PR de dev ficou verde e não entrou sozinho?"
+    Confira **Settings → General → Allow auto-merge** no repositório. Desligado, o GitHub não
+    deixa o PR entrar sozinho. É sinal de que o `hermes setup org --apply` não rodou com o
+    repositório em `governanca.repositorios` (veja o quadro
+    ["Não é owner da org?"](#2-prepare-a-org-com-hermes-setup-org)). Por enquanto, faça o merge
+    manual do PR e peça o setup ao time da plataforma.
 
 !!! note "Aprovações do ruleset"
     O ruleset vale para todo PR na `main`, inclusive os do Hermes. Com
@@ -435,8 +618,25 @@ O PR fica bloqueado pelo achado **`ACE001`** até alguém que pode aceitar aprov
   `aprovadores_padrao` da org);
 - **o autor do PR não conta.**
 
-Valide o comportamento em homolog e aprove o PR (**Approve** na revisão). O caller escuta
-`pull_request_review`, então o `Hermes CI` é reavaliado sozinho e fica verde. Faça o merge.
+!!! warning "Quem é o autor deste PR?"
+    Os PRs do Hermes são abertos com o token `HERMES_PAT`, então o GitHub mostra como **autor a
+    pessoa dona do token** (veja [autor dos PRs do Hermes](../referencia/glossario.md#autor-dos-prs-do-hermes)).
+    O GitHub não deixa o autor aprovar o próprio PR: o botão **Approve** nem aparece para ele.
+    Se o token é seu, quem aprova precisa ser **outra pessoa** da lista.
+
+    Está sozinho num sandbox? Use o [modo desenvolvimento](../guias/modo-dev.md): com ele ligado
+    na org, você (estando na lista) coloca a etiqueta **`hermes:aprovado`** no PR e ela vale como
+    aprovação, aqui e no passo 10.
+
+**Como o aprovador fica sabendo.** Desde a v0.26.1, o Hermes **pede a revisão** (*review
+request*) a quem pode aceitar e menciona essas pessoas (`@usuario`) na descrição do PR. Elas
+recebem a notificação e o e-mail do GitHub, e o PR aparece na lista *Review requested* delas. Um
+time no formato `org*time` vira um pedido de revisão para o time (`@org/time`). O autor do PR
+fica de fora do pedido, porque não pode aprovar.
+
+Quem pode aceitar valida o comportamento em homolog e aprova o PR (**Files changed → Review
+changes → Approve**). O caller escuta `pull_request_review`, então o `Hermes CI` é reavaliado
+sozinho e fica verde. Faça o merge.
 
 !!! success "✅ Checkpoint"
     Antes da aprovação, o `Hermes CI` do PR da candidata está vermelho com `ACE001`. Depois da
@@ -464,9 +664,10 @@ Dois achados protegem este PR:
 | `PRD001` | APPROVED de um aprovador permitido que não seja o autor |
 | `REL002` | Todo digest novo em prod está numa candidata aceita (o CI confere o manifesto e o aceite na API) |
 
-Peça a aprovação. Com o `Hermes CI` verde, faça o merge. Num sandbox com uma só pessoa, use o
-[modo desenvolvimento](../guias/modo-dev.md): nele, a etiqueta `hermes:aprovado` colocada por um
-aprovador também vale.
+Os aprovadores recebem o pedido de revisão e a menção, como no passo 9. Um deles (que não seja
+o autor, isto é, o dono do token) aprova. Com o `Hermes CI` verde, faça o merge. Num sandbox com
+uma só pessoa, use o [modo desenvolvimento](../guias/modo-dev.md): nele, a etiqueta
+`hermes:aprovado` colocada por um aprovador também vale.
 
 !!! success "✅ Checkpoint"
     O PR de prod fica vermelho com `PRD001` até a aprovação, e verde depois dela.
@@ -491,7 +692,8 @@ gh release list
     `git tag --list` mostra `loja-api/v0.1.0` e `gh release list` mostra `loja-api v0.1.0`.
 
 Cada target tem a própria versão. Para um target na raiz do repositório (ID `root`), a tag seria
-só `v0.1.0`. Se a tag já existe em outro commit, o target é pulado sem gravar nada. Reexecutar é
+só `v0.1.0`. Se a versão já existe (a tag já está em outro commit), a liberação daquele target é
+pulada sem gravar nada: não sai tag nem Release nova. Reexecutar é
 seguro. Veja [SemVer por target](../explicacao/semver-por-target.md).
 
 ## 12. Rollback

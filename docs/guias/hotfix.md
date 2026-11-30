@@ -167,9 +167,16 @@ A cadeia normal **também** segue: o PR `hermes: promover dev` é aberto, como e
 
 ### 5. Peça a aprovação
 
-Peça a revisão a alguém de `aprovadores`. **Não contam:**
+Desde a v0.26.1, o Hermes já **pede a revisão** (*review request*) a quem está em
+`ciclo.hotfix.aprovadores` e menciona essas pessoas na descrição do PR urgente. Elas recebem a
+notificação e o e-mail do GitHub, e o PR aparece na lista **Review requested** delas. Um time
+`org*time` vira um pedido de revisão para o time (`@org/time`). Num incidente, vale também
+avisar no canal do time.
 
-- o autor do PR urgente (o dono do token do Hermes);
+**Não contam** (e ficam de fora do pedido de revisão):
+
+- o autor do PR urgente: o GitHub mostra como autor a pessoa **dona do token** `HERMES_PAT`
+  (veja [autor dos PRs do Hermes](../referencia/glossario.md#autor-dos-prs-do-hermes));
 - quem declarou o hotfix (você).
 
 Enquanto falta a aprovação, o `Hermes CI` fica vermelho com `HOT006`. Depois da revisão, ele é

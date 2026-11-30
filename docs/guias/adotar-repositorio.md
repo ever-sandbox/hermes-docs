@@ -64,8 +64,11 @@ flowchart TD
     ```
 
     - O `init` cria o `hermes.yml`, o `.hermes/waivers.yml`, os workflows
-      `.github/workflows/hermes.yml` e `.github/workflows/hermes-rollback.yml` e a base do
-      Kustomize de cada target com `Dockerfile`.
+      `.github/workflows/hermes.yml`, `.github/workflows/hermes-rollback.yml` e
+      `.github/workflows/hermes-promover.yml` (promoção sob demanda) e a base do Kustomize de
+      cada target com `Dockerfile`.
+    - Com `--org`, a versão do engine (`engine.ref`) é copiada do `hermes-org.yml`. Se a org
+      está atrasada, o repositório também fica. Para outra versão, use `--engine-ref`.
     - O `init` **nunca sobrescreve** um arquivo que já existe. Pode rodar de novo sem medo.
     - `--modo observe` é o jeito mais tranquilo de começar: os gates rodam e informam, mas só
       `compliance` e `secrets` bloqueiam o PR.
@@ -83,8 +86,13 @@ flowchart TD
     ```bash
     hermes validate                        # os arquivos estão no formato certo?
     hermes doctor                          # o repositório está pronto para o Hermes?
+    git add -A && git commit -m "chore: adota o Hermes"
     hermes plan --base origin/main --why   # o que o CI vai rodar, e por quê
     ```
+
+    - `hermes validate` sem saída e com código 0 = tudo certo.
+    - O `plan` compara commits, então rode depois do commit. Antes, ele falha com
+      `hermes.yml não existe na base nem no head`.
 
     Se o repositório tem um `Makefile` como o do repositório de exemplo, `make doctor` e
     `make plan` fazem o mesmo.
@@ -106,8 +114,13 @@ flowchart TD
 
 ## Como saber que deu certo
 
-- O `hermes doctor` mostra todas as verificações ok: `git`, `contratos`, `caller`, `alvos`,
-  `padrão` e `kustomize`.
+- O `hermes doctor` mostra todas as verificações ok: `git`, `contratos`, `caller`, `promover`,
+  `alvos`, `padrão` e `kustomize`.
+- Em **Settings** do repositório: o ruleset `hermes-main` (em **Rules**), só o squash e o
+  *Allow auto-merge* ligados (em **General**) e os environments. O `doctor` não enxerga essas
+  configurações do GitHub; sem elas, o `Hermes CI` não é obrigatório e o PR de dev não entra
+  sozinho (veja o quadro "Não é owner da org?" no
+  [tutorial](../tutoriais/do-zero-ao-prod.md#2-prepare-a-org-com-hermes-setup-org)).
 - O PR de adoção teve o `Hermes CI` verde e entrou na `main`.
 - Depois do merge, o build roda na `main` e, se algum target tem `Dockerfile`, o Hermes abre o
   PR `hermes: promover dev (<sha7>)`.
