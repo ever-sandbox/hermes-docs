@@ -152,9 +152,9 @@ O padrão de mensagem de commit `<tipo>(<escopo>): <descrição>`, por exemplo
 ## DEV001
 
 O aviso que aparece em **toda** execução do Hermes enquanto o
-[modo desenvolvimento](#modo-desenvolvimento) está ligado na org. Não trava nada: só lembra que
-a etiqueta `hermes:aprovado` está valendo como aprovação. Some quando o modo é desligado ou
-expira.
+[modo desenvolvimento](#modo-desenvolvimento) está ligado, na org ou só no repositório (aí o
+texto diz "DESTE REPOSITÓRIO"). Não trava nada: só lembra que a etiqueta `hermes:aprovado` está
+valendo como aprovação. Some quando o modo é desligado ou expira.
 
 ## Dagger
 
@@ -309,10 +309,12 @@ antes de subir para `warn` ou `block`.
 
 ## Modo desenvolvimento
 
-Uma exceção da org, com prazo de no máximo 90 dias, para quem está testando a plataforma
-sozinho. Enquanto ativo, a etiqueta `hermes:aprovado` conta como aprovação de produção, inclusive
-do autor, e toda execução mostra o aviso `DEV001`. Não é para uso real. Veja
-[modo desenvolvimento](../guias/modo-dev.md).
+Uma exceção temporária, com prazo de no máximo 90 dias, para quem está sozinho. Liga na org
+inteira (`governanca.modo_dev`, para testar a plataforma) ou, desde a `hermes/v0.27.0`, só num
+repositório (bloco `modo_dev` no `hermes.yml`, se a org permitir), para um projeto novo chegar a
+produção com uma pessoa só. Enquanto ativo, a etiqueta `hermes:aprovado` conta como aprovação de
+produção, inclusive do autor, e toda execução mostra o aviso `DEV001`. Para sair, apague o bloco
+num PR. Veja [modo desenvolvimento](../guias/modo-dev.md).
 
 ## Monorepo
 

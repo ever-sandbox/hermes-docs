@@ -184,8 +184,9 @@ reavaliado sozinho. Neste PR, a aprovação de hotfix **substitui** o `PRD001`: 
 candidata nem aceite.
 
 !!! note "Modo desenvolvimento"
-    Com o [modo desenvolvimento](modo-dev.md) ligado na org, a etiqueta `hermes:aprovado` vale
-    como aprovação, igual ao `PRD001`. Use só para testar a plataforma, nunca em produção real.
+    Com o [modo desenvolvimento](modo-dev.md) ligado (na org ou no repositório), a etiqueta
+    `hermes:aprovado` vale como aprovação, igual ao `PRD001`. É para quem está sozinho; com uma
+    segunda pessoa no time, saia do modo.
 
 ### 6. Faça o merge do PR urgente
 

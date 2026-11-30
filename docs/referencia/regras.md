@@ -79,9 +79,10 @@ sempre do `hermes.yml` da branch base. Passo a passo em
 | Regra | Severidade | Quando |
 |---|---|---|
 | `ENG001` | info | Gates do nível ainda não executados por esta versão do engine |
-| `DEV001` | warn | Modo desenvolvimento ativo: o autor pode aprovar a própria promoção via `hermes:aprovado` |
+| `DEV001` | warn | Modo desenvolvimento ativo (da org ou, desde a `hermes/v0.27.0`, só deste repositório): o autor pode aprovar a própria promoção via `hermes:aprovado` |
 | `DEV002` | warn | Modo desenvolvimento expirado: ignorado |
 | `DEV003` | warn | Modo desenvolvimento com validade acima de 90 dias: ignorado |
+| `DEV004` | warn | `modo_dev` no `hermes.yml`, mas a org não permite o modo por repositório (`governanca.modo_dev_no_repo`): ignorado (desde a `hermes/v0.27.0`) |
 
 ## `CMT001`: o título do PR
 

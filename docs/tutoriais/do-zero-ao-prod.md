@@ -219,6 +219,7 @@ governanca:
   aprovacoes_minimas: 1           # 0 num sandbox com uma pessoa
   code_owners: true
   fila_de_merge: false
+  modo_dev_no_repo: true          # deixa um repo novo começar em modo desenvolvimento
 ```
 
 Todos os campos estão na [referência do `hermes-org.yml`](../referencia/hermes-org-yml.md).
@@ -369,7 +370,23 @@ seguranca:
 
 engine:
   ref: hermes/v0.26.3
+
+# Modo desenvolvimento (ADR 0022): o autor pode aprovar a própria ida para
+# produção com a etiqueta hermes:aprovado. Vale só se a org permitir
+# (governanca.modo_dev_no_repo) e até a data. Para sair, apague este bloco num PR.
+modo_dev:
+  expira: 2027-02-28          # hoje + 90 dias
+  motivo: projeto novo em adoção do Hermes
 ```
+
+!!! info "O projeto nasce em modo desenvolvimento"
+    Desde a `hermes/v0.27.0`, o `init` acrescenta o bloco `modo_dev`, com validade de 90 dias.
+    Com ele, depois do merge do PR de adoção, **você mesmo** pode aprovar as idas para produção
+    com a etiqueta `hermes:aprovado` (passos 9 e 10). Junto com `aprovacoes_minimas: 0` na org
+    (passo 2), é o que permite seguir este tutorial sozinho. Só vale se a org permitir (`modo_dev_no_repo: true`, como no passo 2); senão, o
+    Hermes avisa com `DEV004` e ignora o bloco. Quando o time tiver uma segunda pessoa, apague o
+    bloco num PR (veja [Modo desenvolvimento](../guias/modo-dev.md)). Para outro prazo, use
+    `--dias-modo-dev 30`; para não gerar o bloco, `--sem-modo-dev`.
 
 Agora configure o **smoke** do target: o teste rápido de "o serviço subiu?" que roda depois de
 cada promoção. Sem uma entrada em `alvos.smoke`, o target não tem smoke. Acrescente ao
@@ -498,10 +515,14 @@ O `Hermes CI` agora roda o ciclo de PR completo:
     adotar os gates aos poucos; depois, suba para `warn` ou `block` (veja
     [modo](../referencia/glossario.md#modo-observe-warn-block)).
 
-!!! info "Aviso `DEV001` em todo PR?"
-    Se a org ligou o [modo desenvolvimento](../guias/modo-dev.md) (comum num sandbox com uma
-    pessoa só), **toda** execução do Hermes mostra o aviso `DEV001`. Ele só lembra que o modo
-    está ativo e não trava nada. Some quando a org desliga o modo ou quando ele expira.
+!!! info "Aviso `DEV001` (ou `DEV004`) em todo PR?"
+    Com o [modo desenvolvimento](../guias/modo-dev.md) ativo, na org ou no repositório,
+    **toda** execução do Hermes mostra o aviso `DEV001`. Ele só lembra que o modo está ativo e
+    não trava nada. Some quando o modo é desligado ou expira. Neste PR de adoção ele ainda não
+    aparece pelo bloco do repositório: o `modo_dev` é lido da branch base, que ainda não tem
+    `hermes.yml`, e passa a valer depois do merge. Se aparecer o `DEV004`, a org não permite o
+    modo por repositório: peça `governanca.modo_dev_no_repo: true` à plataforma ou apague o
+    bloco.
 
 Se o `Hermes CI` ficar vermelho, siga [diagnosticar o Hermes CI](../guias/diagnosticar-hermes-ci.md).
 Com ele verde, faça o merge.
@@ -624,8 +645,8 @@ O PR fica bloqueado pelo achado **`ACE001`** até alguém que pode aceitar aprov
     O GitHub não deixa o autor aprovar o próprio PR: o botão **Approve** nem aparece para ele.
     Se o token é seu, quem aprova precisa ser **outra pessoa** da lista.
 
-    Está sozinho num sandbox? Use o [modo desenvolvimento](../guias/modo-dev.md): com ele ligado
-    na org, você (estando na lista) coloca a etiqueta **`hermes:aprovado`** no PR e ela vale como
+    Está sozinho? Use o [modo desenvolvimento](../guias/modo-dev.md): com ele ativo (o bloco
+    `modo_dev` que o `init` gerou, ou o da org), você (estando na lista) coloca a etiqueta **`hermes:aprovado`** no PR e ela vale como
     aprovação, aqui e no passo 10.
 
 **Como o aprovador fica sabendo.** Desde a v0.26.1, o Hermes **pede a revisão** (*review

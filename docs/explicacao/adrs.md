@@ -56,6 +56,7 @@ As ADRs do Hermes ficam no engine, em
 | [0019](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0019-promocao-sob-demanda.md) | Promoção sob demanda pelo workflow_dispatch | Dá para pedir uma promoção (pelo portal ou pelo Actions). O pedido só abre o PR, com os mesmos gates. |
 | [0020](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0020-hotfix.md) | Hotfix: correção urgente direto para produção | Um PR `hotfix/` e, depois do merge, um PR urgente para prod sem candidata, com aprovação de outra pessoa e pós-mortem obrigatório (`HOT001` a `HOT009`). |
 | [0021](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0021-build-no-pr.md) | Build da imagem sem publicar no PR | O PR já constrói a imagem, sem publicar. `Dockerfile` quebrado reprova antes do merge (`BLD001`). |
+| [0022](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0022-modo-dev-no-repo.md) | Modo desenvolvimento no repositório | Um projeto novo liga o próprio modo desenvolvimento no `hermes.yml`, se a org permitir (`DEV004`, senão). Vale depois do merge e sai com um PR que apaga o bloco. |
 
 ## Onde cada ADR é explicada aqui
 
@@ -64,7 +65,7 @@ As ADRs do Hermes ficam no engine, em
 | 0001, 0002, 0004, 0005, 0006 | [Arquitetura](arquitetura.md) |
 | 0003 | [Governança lida da base](governanca-da-base.md) |
 | 0007, 0010, 0017 | [Promoção por PR](promocao-por-pr.md) |
-| 0008 | [Modo desenvolvimento](../guias/modo-dev.md) |
+| 0008, 0022 | [Modo desenvolvimento](../guias/modo-dev.md) |
 | 0009, 0015, 0016 | [Os padrões da plataforma](../comece-aqui/padroes.md) |
 | 0011 | [Assinatura das imagens](assinatura.md) |
 | 0012 | [Candidata e aceite](candidata-e-aceite.md) |
