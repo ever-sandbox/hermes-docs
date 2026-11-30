@@ -14,7 +14,7 @@ mora aqui.
 version: 1
 engine:
   repo: acme/hermes-engine
-  ref: hermes/v0.26.2
+  ref: hermes/v0.26.3
 registry: ghcr.io/acme
 runner: ubuntu-latest
 aprovadores_padrao: [acme*plataforma]

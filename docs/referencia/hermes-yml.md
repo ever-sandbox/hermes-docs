@@ -50,7 +50,7 @@ alvos:
       caminho: /health
 
 engine:
-  ref: hermes/v0.26.2
+  ref: hermes/v0.26.3
 ```
 
 ## Raiz
