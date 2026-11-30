@@ -1,7 +1,8 @@
 # Portal
 
 Resumo: **o [hermes-portal](https://github.com/ever-sandbox/hermes-portal) é uma tela para
-ver o estado da entrega. Ele mostra tudo, mas não aprova, não promove e não reverte nada.**
+ver o estado da entrega. Ele mostra tudo, mas não aprova, não faz merge e não reverte nada. A
+única ação, o botão Promover, só pede ao Hermes para abrir um PR.**
 
 Pense no painel de voos de um aeroporto. Ele mostra qual voo saiu, qual atrasou e qual está
 embarcando. Mas ninguém decola apertando o painel. Quem decide é a torre. No Hermes, a "torre"
@@ -9,40 +10,45 @@ são os PRs no GitHub e o engine.
 
 ## O que você encontra no portal
 
-O portal segue a hierarquia **Time → Monorepos → Targets**. O menu lateral tem estas seções:
+**Tudo é característica de um monorepo.** Por isso o portal começa pela lista de monorepos e
+todo o resto fica dentro de cada um.
 
-| Seção | O que mostra |
+| Onde | O que mostra |
 |---|---|
-| **Visão geral** | Quantos times, monorepos e targets existem, a saúde deles e as promoções pendentes |
-| **Times** | Os times e os monorepos de cada um |
-| **Monorepos** | A lista de monorepos, com a saúde da última execução |
-| **Targets** | Todos os targets de todos os monorepos, com filtros por time, monorepo, stack e saúde |
-| **Candidatas** | As candidatas a produção e em que pé está cada uma (aguardando aceite, aceita, em prod...) |
-| **Execuções** | As execuções do Hermes CI, com o relatório de cada uma |
-| **Releases** | As versões liberadas (tags e Releases) |
+| **Início** (`/monorepos`) | A lista de monorepos (filtros de time, saúde e sincronia) e dois painéis: **Promoções pendentes** e **Candidatas em andamento** |
+| Monorepo › **Visão geral** | Resumo do monorepo e a árvore do plano (ondas → targets → gates) |
+| Monorepo › **Targets** | Os targets do monorepo, com filtros de stack e saúde. Cada target mostra versão e digest por ambiente |
+| Monorepo › **Ambientes** | A matriz de versões por ambiente, o painel **Pode receber** com o botão **Promover**, os PRs pendentes e o "por quê" de cada ambiente |
+| Monorepo › **Candidatas** | As candidatas a produção e em que pé está cada uma (aguardando aceite, aceita, em prod...) |
+| Monorepo › **Pull requests** | Os PRs do monorepo. Cada PR abre em abas: resumo, árvore, gates e achados |
+| Monorepo › **Execuções** | As execuções do Hermes CI. Cada uma abre em abas: **Resumo**, **Árvore**, **Gates**, **Achados** e **Imagens** |
+| Monorepo › **Releases** | As versões candidatas e liberadas (Releases do GitHub) |
 
-Dentro de um monorepo, as abas são **Árvore**, **Targets**, **Ambientes**, **Candidatas**,
-**Pull requests** e **Execuções**. Dentro de uma execução, as abas são **Resumo**, **Árvore**,
-**Gates**, **Achados** e **Imagens**.
+Dentro de um monorepo, a barra lateral mostra o nome dele e essas seções. As migalhas no topo
+(Monorepos › loja › Ambientes) levam de volta.
 
 ## Quando usar
 
 | Sua pergunta | Onde olhar |
 |---|---|
-| "Qual versão está em dev, homolog e prod?" | Monorepo → aba **Ambientes** |
-| "Por que meu PR testou esses targets?" | Página do PR: **targets selecionados e por quê** |
-| "Meu Hermes CI ficou vermelho. O que conserto?" | Execução → aba **Achados**: cada achado traz o "como corrigir" |
-| "O que falta para esse PR de promoção entrar?" | **Visão geral** ou Monorepo → **Ambientes**: as promoções pendentes, com a lista do que falta |
-| "Essa imagem foi assinada?" | O selo de assinatura na célula do ambiente ou na aba **Imagens** |
-| "Quem aprovou o que está em produção?" | Monorepo → **Ambientes**: "chegou por", com o PR, quem aprovou e quem fez o merge |
-| "A candidata já foi aceita?" | **Candidatas** |
+| "Qual versão está em dev, homolog e prod?" | Entre no monorepo › **Ambientes** |
+| "O que dá para promover agora?" | Entre no monorepo › **Ambientes** › **Pode receber** |
+| "Por que meu PR testou esses targets?" | Monorepo › **Pull requests** › o PR: **targets selecionados e por quê** |
+| "Meu Hermes CI ficou vermelho. O que conserto?" | Monorepo › **Execuções** › a execução › aba **Achados**: cada achado traz o "como corrigir" |
+| "O que falta para esse PR de promoção entrar?" | Início › **Promoções pendentes**, ou monorepo › **Ambientes**: a lista do que falta |
+| "Essa imagem foi assinada?" | O selo de assinatura na célula do ambiente ou na aba **Imagens** da execução |
+| "Quem aprovou o que está em produção?" | Monorepo › **Ambientes**: "chegou por", com o PR, quem aprovou e quem fez o merge |
+| "A candidata já foi aceita?" | Início › **Candidatas em andamento**, ou monorepo › **Candidatas** |
 
 O passo a passo de leitura está no guia [ler o portal](../guias/ler-portal.md).
 
-## Por que o portal só lê?
+## Por que o portal (quase) só lê?
 
-Aprovar, promover e reverter são **PRs no GitHub**. Se o portal também tivesse botões para isso,
-haveria dois caminhos para a mesma decisão, e só um deles deixaria rastro no Git.
+Aprovar, promover e reverter são **PRs no GitHub**. Se o portal também tivesse botões que
+mudassem os ambientes, haveria dois caminhos para a mesma decisão, e só um deles deixaria rastro
+no Git. Por isso o botão **Promover** não promove: ele dispara o workflow `hermes-promover.yml`,
+que abre o PR. Aprovação, CI e merge continuam no PR (veja
+[Promover pelo portal](../guias/promover-sob-demanda.md)).
 
 ```mermaid
 flowchart LR
@@ -73,8 +79,9 @@ As setas só vão **para** o portal. Quando você quer agir, vai ao GitHub.
 
 ## Decisões de projeto
 
-- **Token só no servidor.** O navegador nunca fala com a API do GitHub. O token é somente
-  leitura.
+- **Token só no servidor.** O navegador nunca fala com a API do GitHub. O token que lê os
+  dados é somente leitura. O disparo do **Promover** usa outro token (o de quem clicou, com o
+  login do GitHub ligado).
 - **Mesmas regras do engine.** O portal usa a mesma matriz de níveis, a mesma regra do modo dev
   e a mesma ordem de pendências do engine. Assim, "o que falta" no portal é o que o CI vai
   exigir.

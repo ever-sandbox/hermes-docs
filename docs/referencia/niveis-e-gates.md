@@ -6,10 +6,11 @@ Os gates têm nomes agnósticos de ferramenta: o gate é o contrato, a ferrament
 
 | Gate | Ferramenta atual | O que verifica | Regra |
 |---|---|---|---|
-| `compliance` | engine | Contratos, governança, waivers, overlays, aprovações, título do PR | `CFG`, `POL`, `CMT`, `GOV`, `WAI`, `PRD`, `ACE`, `REL` |
+| `compliance` | engine | Contratos, governança, waivers, overlays, aprovações, título do PR | `CFG`, `POL`, `CMT`, `GOV`, `WAI`, `PRD`, `ACE`, `REL`, `ENV`, `HOT` |
 | `secrets` | gitleaks | Segredos no código | `SEC001` |
 | `sast` | Semgrep | Análise estática | `SAS001` |
 | `test` | runner da stack em contêiner | Build e testes por target | `TST001` |
+| `build` | Docker (via Dagger) | Build da imagem de cada target afetado com `Dockerfile`, sem publicar, em PR, fila de merge e dispatch (desde a v0.26.0) | `BLD001` |
 | `vulnerability` | Trivy (dependências) | CVEs HIGH/CRITICAL corrigíveis | `VUL001` |
 | `sca` | Trivy (licenças) | Licenças proibidas/restritas | `SCA001` |
 | `sbom` | Syft (CycloneDX) | SBOM gerado | `SBM001` |
@@ -27,6 +28,7 @@ Cada nível é um superconjunto do anterior. `–` = o gate não roda; `observe`
 | `secrets` | block | block | block | block |
 | `sast` | – | block | block | block |
 | `test` | – | block | block | block |
+| `build` | block | block | block | block |
 | `vulnerability` | – | – | block | block |
 | `signature` | – | – | block | block |
 | `sca` | – | observe | block | block |

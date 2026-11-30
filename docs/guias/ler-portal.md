@@ -4,10 +4,11 @@ O [hermes-portal](https://github.com/ever-sandbox/hermes-portal) é um site que 
 só, o que está acontecendo nos repositórios do Hermes: o que está em cada ambiente, o que está
 esperando alguém e por que um PR ficou vermelho.
 
-!!! note "O portal só mostra. Ele não faz nada."
-    O portal é **somente leitura**. Ele lê os relatórios `hermes-report.json` e o Git
-    (`hermes.yml`, overlays, PRs do Hermes, candidatas e releases). Ele não aprova, não promove e
-    não dispara nada. Toda ação continua sendo um PR no GitHub.
+!!! note "O portal mostra. Quem decide é o PR."
+    O portal lê os relatórios `hermes-report.json` e o Git (`hermes.yml`, overlays, PRs do
+    Hermes, candidatas e releases). A única ação é o botão **Promover**, que só pede ao Hermes
+    para abrir um PR (veja [Promover pelo portal](promover-sob-demanda.md)). O portal não
+    aprova, não faz merge e não escreve no Git.
 
 ## Quando usar este guia
 
@@ -23,39 +24,55 @@ esperando alguém e por que um PR ficou vermelho.
 
 ## Como o portal se organiza
 
-A hierarquia é **Time → Monorepos → Targets**.
+**Tudo fica dentro de um monorepo.** A página inicial lista os monorepos. Você entra em um e,
+na barra lateral, aparecem as seções dele: Visão geral, Targets, Ambientes, Candidatas, Pull
+requests, Execuções e Releases. As mesmas seções aparecem como abas no topo da página.
 
 ```mermaid
 flowchart LR
-    HOME["/ (início): o que está pendente"] --> MONOS["/monorepos"]
-    MONOS --> REPO["/monorepos/repo"]
-    REPO --> AMB["aba ambientes"]
-    REPO --> CAND["aba candidatas"]
-    REPO --> TGT["/targets/target"]
-    REPO --> PRP["/pr/n"]
-    REPO --> RUN["/runs/id"]
-    REPO --> REL["/releases"]
+    HOME["/monorepos (início)<br/>lista + Promoções pendentes<br/>+ Candidatas em andamento"] --> REPO["/monorepos/repo<br/>Visão geral"]
+    REPO --> TGT["Targets"]
+    REPO --> AMB["Ambientes"]
+    REPO --> CAND["Candidatas"]
+    REPO --> PRS["Pull requests"]
+    REPO --> RUN["Execuções"]
+    REPO --> REL["Releases"]
+    TGT --> TGT1["um target"]
+    PRS --> PR1["um PR"]
+    RUN --> RUN1["uma execução"]
 ```
+
+As migalhas no topo mostram onde você está, por exemplo
+**Monorepos › loja › Execuções › Execução 9**. Clique em qualquer parte para voltar.
 
 ## Passo a passo: responder uma pergunta
 
-1. Ache sua pergunta na tabela.
-2. Abra a página indicada (troque `<repo>`, `<target>`, `<n>` e `<id>` pelos seus valores).
-3. Leia os estados com a ajuda da seção [Como ler os estados](#como-ler-os-estados).
+1. Abra o portal. A página inicial é `/monorepos`.
+2. Ache sua pergunta na tabela.
+3. Entre no monorepo e vá na seção indicada (ou abra o endereço, trocando `<repo>`,
+   `<target>`, `<n>` e `<id>` pelos seus valores).
+4. Leia os estados com a ajuda da seção [Como ler os estados](#como-ler-os-estados).
 
-| Pergunta | Página |
-|---|---|
-| O que está esperando alguém? | `/`: promoções pendentes e execuções recentes |
-| Quais monorepos estão saudáveis? | `/monorepos`, com filtros de time, saúde e sincronia |
-| O que está em cada ambiente e por quê? | `/monorepos/<repo>?aba=ambientes`, e `&amb=<ambiente>` para o detalhe |
-| Qual digest, build e aprovação de um target em cada ambiente? | `/monorepos/<repo>/targets/<target>` |
-| Por que este PR está vermelho? | `/monorepos/<repo>/pr/<n>`: resumo, árvore, gates e achados com "como corrigir" |
-| O que uma execução fez? | `/monorepos/<repo>/runs/<id>`: gates, nível, SBOM e imagens com assinatura |
-| Qual candidata está em UAT e quem aceitou? | `/monorepos/<repo>?aba=candidatas` ou `/candidatas` |
-| O que foi liberado? | `/monorepos/<repo>/releases` ou `/releases` |
+| Pergunta | Onde clicar | Endereço |
+|---|---|---|
+| O que está esperando alguém? | Início: painéis **Promoções pendentes** e **Candidatas em andamento** | `/monorepos` |
+| Quais monorepos estão saudáveis? | Início: lista com filtros de time, saúde e sincronia | `/monorepos` |
+| Como está este monorepo? | Monorepo › **Visão geral**: resumo e árvore do plano | `/monorepos/<repo>` |
+| O que está em cada ambiente e por quê? | Monorepo › **Ambientes** | `/monorepos/<repo>/ambientes`, e `?amb=<ambiente>` para o detalhe |
+| O que pode ser promovido agora? | Monorepo › **Ambientes** › **Pode receber** | `/monorepos/<repo>/ambientes` |
+| Qual digest, build e aprovação de um target em cada ambiente? | Monorepo › **Targets** › o target | `/monorepos/<repo>/targets/<target>` |
+| Por que este PR está vermelho? | Monorepo › **Pull requests** › o PR: resumo, árvore, gates e achados com "como corrigir" | `/monorepos/<repo>/pr/<n>` |
+| O que uma execução fez? | Monorepo › **Execuções** › a execução: gates, nível, SBOM e imagens com assinatura | `/monorepos/<repo>/runs/<id>` |
+| Qual candidata está em UAT e quem aceitou? | Monorepo › **Candidatas** | `/monorepos/<repo>/candidatas` |
+| O que foi liberado? | Monorepo › **Releases** | `/monorepos/<repo>/releases` |
 
 Exemplo: para ver o que está em `prod` no repositório `loja`, abra
-`/monorepos/loja?aba=ambientes&amb=prod`.
+`/monorepos/loja/ambientes?amb=prod`.
+
+!!! tip "Links antigos continuam funcionando"
+    Endereços da navegação anterior redirecionam para o lugar novo: `/monorepos/<repo>?aba=ambientes`
+    vai para `/monorepos/<repo>/ambientes`; `/`, `/times`, `/execucoes` e `/releases` vão para
+    `/monorepos`; `/candidatas` vai para o painel **Candidatas em andamento** do início.
 
 ## Como ler os estados
 
@@ -104,8 +121,10 @@ Todas as variáveis estão no `README.md` do portal.
 
 ## Como saber que deu certo
 
-- A página inicial (`/`) abre e lista promoções pendentes e execuções recentes.
-- Em `/monorepos`, o seu repositório aparece com a saúde e a sincronia de cada ambiente.
+- A página inicial (`/monorepos`) abre com os painéis **Promoções pendentes** e **Candidatas em
+  andamento** e a lista de monorepos.
+- O seu repositório aparece na lista com a saúde e a sincronia de cada ambiente. Clicando nele,
+  a barra lateral mostra as seções do monorepo.
 
 ## Problemas comuns
 
@@ -117,4 +136,4 @@ Todas as variáveis estão no `README.md` do portal.
 | Ambiente "sem dados" | O overlay do ambiente ainda não tem digest | Normal antes da primeira promoção para esse ambiente |
 | Meu repositório não aparece (rodando local) | Ele não está em `HERMES_PORTAL_REPOS`, ou `HERMES_PORTAL_SOURCE` não é `github` | Ajuste as variáveis e suba de novo |
 
-Para entender por que o portal é só leitura, leia [Portal](../explicacao/portal.md).
+Para entender por que o portal quase só lê, leia [Portal](../explicacao/portal.md).

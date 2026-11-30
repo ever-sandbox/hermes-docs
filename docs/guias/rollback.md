@@ -112,6 +112,8 @@ próxima promoção.
 - **PRs de promoção abertos** para aquele ambiente são refeitos sobre a `main`, com o mesmo
   conteúdo, para não ficarem em conflito.
 - **A correção segue o caminho normal:** PR, merge, build, `dev`, `homolog`, candidata e `prod`.
+  Se ela não pode esperar e o time ligou o hotfix, use
+  [Corrigir produção com hotfix](hotfix.md) (desde a v0.26.0).
 - **Rollback antigo é fechado sozinho.** Se uma promoção mais nova entra no ambiente, os PRs de
   rollback ainda abertos para ele são fechados como obsoletos. Se ainda precisar, abra outro.
 

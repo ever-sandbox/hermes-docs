@@ -74,6 +74,14 @@ Uma linha de trabalho paralela no Git. No Hermes, só a `main` vive muito tempo;
 branches curtas (`feat/cupom-desconto`) que viram PR e somem depois do merge. Veja
 [trunk-based](#trunk-based).
 
+## Build sem publicar
+
+O build da [imagem](#imagem) que o Hermes faz **no PR** (e na fila de merge), só para conferir
+que o `Dockerfile` funciona. A imagem não vai para o [registry](#registry), não ganha tag nem
+assinatura (desde a v0.26.0). Se o build falha, o PR reprova com `BLD001`, antes do merge. Para
+reproduzir: `docker build -f <target>/Dockerfile .` na raiz do repositório. Não confunda com o
+[build único](#build-unico), que publica a imagem depois do merge.
+
 ## Build único
 
 A regra de construir cada [imagem](#imagem) **uma vez só**, no merge na `main`, e usar essa
@@ -223,10 +231,12 @@ segurança, smoke e versão do engine. Os targets não são listados ali. Veja
 
 ## Hotfix
 
-Uma correção urgente de produção. O `hermes.yml` já aceita a política de hotfix (quem declara,
-quem aprova, prazo do pós-mortem), mas nesta versão não existe um fluxo separado de hotfix: a
-correção segue o ciclo normal (e, se preciso, um [rollback](#rollback) antes). A linha de
-manutenção `release/X.Y` está no roadmap.
+Uma correção urgente que vai **direto para produção**, sem candidata e sem aceite (desde a
+v0.26.0). Você abre um PR da branch `hotfix/<nome>` com título `fix(...): ... [INC-123]`; depois
+do merge, o Hermes abre o PR urgente `hermes: hotfix <N> para prod`, que precisa da aprovação de
+alguém em `ciclo.hotfix.aprovadores`. Fica um registro em `.hermes/hotfix/<N>.yml` e um prazo
+para o [pós-mortem](#pos-mortem). Antes de um hotfix, considere o [rollback](#rollback). Veja
+[Corrigir produção com hotfix](../guias/hotfix.md).
 
 ## Identidade visual
 
@@ -304,6 +314,13 @@ o piso vale mesmo assim.
 
 A lista do que uma execução vai rodar: quais targets, em que ordem ([waves](#wave)) e por quê
 (o que mudou). O mesmo commit sempre gera o mesmo plano. Rode `hermes plan` para ver.
+
+## Pós-mortem
+
+O documento que o time escreve depois de um [hotfix](#hotfix): o que aconteceu, por quê e como
+evitar. O Hermes não escreve o pós-mortem, só cobra o link: um PR que preenche `posmortem_url`
+no registro `.hermes/hotfix/<N>.yml` até o prazo (`posmortem_horas`). Vencido, nenhum hotfix novo
+entra (`HOT005`).
 
 ## Promoção
 

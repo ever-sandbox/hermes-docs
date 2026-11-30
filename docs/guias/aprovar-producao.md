@@ -165,7 +165,8 @@ Configure no ambiente de produção do `hermes.yml`:
     `promoção para prod aguardando aprovação (<aprovadores>); o autor não conta.`
 
 Mudar `aprovadores` ou `aceite` é mudar a governança. Vale só **depois do merge**, porque o Hermes
-lê o `hermes.yml` da branch base.
+lê o `hermes.yml` da branch base. Desde a v0.26.0, o `PRD001` e o `ACE001` também leem as listas
+da base: um PR que coloca alguém na lista não consegue ser aprovado por essa pessoa.
 
 ## Problemas comuns
 

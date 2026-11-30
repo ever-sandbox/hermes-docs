@@ -35,10 +35,10 @@ corrigir**. Este catálogo espelha o
 
 | Regra | Severidade | Dispensável | Quando |
 |---|---|---|---|
-| `ACE001` | block | não | PR da candidata sem aceite (UAT) de quem pode aceitar (o autor não conta) |
+| `ACE001` | block | não | PR da candidata sem aceite (UAT) de quem pode aceitar (o autor não conta). Desde a v0.26.0, a lista `aceite` vem do `hermes.yml` da base |
 | `REL001` | block | não | O PR altera ou remove arquivo já liberado em `infra/releases/` |
 | `REL002` | block | não | Digest novo em overlay de produção fora de uma candidata aceita |
-| `PRD001` | block | não | PR de promoção para produção sem APPROVED de aprovador permitido (o autor não conta) |
+| `PRD001` | block | não | PR de promoção para produção sem APPROVED de aprovador permitido (o autor não conta). Desde a v0.26.0, a lista de aprovadores vem do `hermes.yml` da base |
 | `ENV001` | block | não | O PR altera o overlay (`infra/kubernetes/kustomize/<alvo>/overlays/<env>/`), a candidata ou o aceite de um ambiente que está em `ciclo.entrega.pausar` no `hermes.yml` da branch base (desde a v0.23.0). Descongele num PR próprio antes. O PR de rollback do Hermes (título `hermes: rollback` e branch `hermes/rollback-`) passa |
 
 ## Gates
@@ -46,6 +46,7 @@ corrigir**. Este catálogo espelha o
 | Regra | Gate | Severidade | Dispensável | Quando |
 |---|---|---|---|---|
 | `TST001` | `test` | block/warn | sim | Build ou testes de um target falharam |
+| `BLD001` | `build` | block/warn | não | Em PR, fila de merge ou dispatch, o build da imagem de um target afetado (sem publicar) falhou. A mensagem traz o fim do erro e o comando para reproduzir na raiz do repo: `docker build -f <target>/Dockerfile .` (desde a v0.26.0). Nenhum waiver dispensa: imagem quebrada não pode ser implantada |
 | `SEC001` | `secrets` | block | não | gitleaks encontrou segredo |
 | `SAS001` | `sast` | block/warn | sim | Semgrep encontrou achado |
 | `VUL001` | `vulnerability` | block/warn | sim | Trivy: dependência com CVE HIGH/CRITICAL corrigível |
@@ -53,6 +54,25 @@ corrigir**. Este catálogo espelha o
 | `SBM001` | `sbom` | block/warn | sim | Syft não gerou o SBOM |
 | `SIG001` | `signature` | block/warn | não | cosign não assinou a imagem publicada (sem `id-token: write`, por exemplo); bloqueante: a imagem não é promovida. Nenhum waiver dispensa |
 | `SIG002` | `signature` | block/warn | não | PR de overlay com digest sem assinatura do workflow do engine para este repo. Nenhum waiver dispensa |
+
+## Hotfix
+
+Desde a v0.26.0. Valem para o PR da branch `hotfix/<nome>`, para o PR urgente que o Hermes abre
+(`hermes: hotfix <N> para <prod>`) e para o registro `.hermes/hotfix/<N>.yml`. A política vem
+sempre do `hermes.yml` da branch base. Passo a passo em
+[Corrigir produção com hotfix](../guias/hotfix.md).
+
+| Regra | Severidade | Dispensável | Quando |
+|---|---|---|---|
+| `HOT001` | block | não | PR de branch `hotfix/` com o hotfix desligado na base: falta `ciclo.hotfix` ou `hotfix_pr` em `ciclo.canais`, ou o `hermes.yml` da base é inválido |
+| `HOT002` | block | não | O autor do PR `hotfix/` não está em `ciclo.hotfix.declarantes` (login ou time `<org>*<time>`) |
+| `HOT003` | block | não | Com `exigir_incidente`, o título do PR `hotfix/` não traz a chave do incidente (`[INC-123]`) |
+| `HOT004` | block | não | O título do PR `hotfix/` não é `fix` ou tem `!`. Hotfix só corrige (versão PATCH) |
+| `HOT005` | block/warn | não | Pós-mortem vencido: `posmortem_url` vazio depois de `posmortem_ate` num registro da base. Bloqueia PR `hotfix/` novo; nos outros PRs e no push é só aviso |
+| `HOT006` | block | não | PR urgente sem APPROVED de alguém em `ciclo.hotfix.aprovadores`. Não contam o autor do PR nem o declarante. No modo dev vale a etiqueta `hermes:aprovado`. Substitui o `PRD001` nesse PR |
+| `HOT007` | block | não | PR comum que cria, apaga ou altera `.hermes/hotfix/<N>.yml` além de preencher o `posmortem_url` vazio com `https://...` |
+| `HOT008` | block | não | PR urgente diferente do que o Hermes abriria: registro inválido, arquivo fora do hotfix, digest diferente do registro, ou PR de origem que não é um `hotfix/` mergeado pelo declarante. Só sem `HOT008` os digests do registro dispensam a candidata no `REL002` |
+| `HOT009` | warn | — | `ciclo.hotfix` escrito, mas sem efeito: falta `hotfix_pr` em `ciclo.canais` ou um ambiente de produção. Aparece também no `hermes validate` e no `hermes doctor` |
 
 ## Engine e modo desenvolvimento
 

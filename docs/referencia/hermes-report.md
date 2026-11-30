@@ -76,7 +76,7 @@ resumo fica na página da execução (botão **Details** do check).
 | `Event` | `pull_request`, `merge_group`, `push`, `schedule`, `dispatch`, `local` |
 | `CheckStatus` | `passed`, `failed`, `error`, `skipped:not-applicable`, `skipped:not-selected`, `skipped:inert`, `blocked`, `waived` |
 | `Enforcement` | `off` (não roda), `observe` (roda e informa), `warn` (roda e avisa, desde a v0.20.3), `block` (bloqueia o merge) |
-| `Gate` | `compliance`, `secrets`, `sast`, `test`, `vulnerability`, `signature`, `sca`, `sbom`, `dast` |
+| `Gate` | `compliance`, `secrets`, `sast`, `test`, `build` (desde a v0.26.0), `vulnerability`, `signature`, `sca`, `sbom`, `dast` |
 | `CacheStatus` | `reused`, `executed`, `unknown` |
 | `TargetPlan` | `id`, `path` (`.` na raiz), `stack`, `selected`, `reasons` (o `--why`), `content_hash`, `cache` |
 | `GateResult` | `gate`, `enforcement`, `status`, `target`, `findings` |

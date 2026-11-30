@@ -17,7 +17,7 @@ aprovações que o ambiente exige e entrar (pela fila de merge, se a org usa).
 ## O que você precisa antes
 
 - [ ] Permissão de escrita no repositório (quem só lê recebe "sem permissão").
-- [ ] O repositório na `hermes/v0.25.0` ou mais nova, com o arquivo
+- [ ] O repositório na `hermes/v0.25.0` ou mais nova (atual: `hermes/v0.26.0`), com o arquivo
       `.github/workflows/hermes-promover.yml` (o `hermes init` cria; o portal avisa se faltar).
 - [ ] Um motivo curto. Ele vai para o PR.
 
@@ -27,7 +27,7 @@ aprovações que o ambiente exige e entrar (pela fila de merge, se a org usa).
 sequenceDiagram
     autonumber
     actor Dev as Você
-    participant P as Portal (ou aba Actions)
+    participant P as Portal (ou Actions)
     participant H as Hermes
     participant GH as GitHub (PR)
     participant A as Argo CD
@@ -44,20 +44,23 @@ sequenceDiagram
 
 ## Passo a passo pelo portal
 
-1. Abra o monorepo no portal e clique na aba **Ambientes**.
-2. Veja o quadro **Versões por ambiente**: cada linha é um target e cada coluna um ambiente,
+1. Abra o portal. Na página inicial (`/monorepos`), clique no seu monorepo.
+2. Entre no monorepo › **Ambientes** (na barra lateral ou nas abas do topo). O endereço é
+   `/monorepos/<repo>/ambientes`.
+3. Veja o quadro **Versões por ambiente**: cada linha é um target e cada coluna um ambiente,
    com a versão (`v1.4.0`, `rc.3`...) e o digest.
-3. Desça até **Pode receber**. Para cada ambiente, ele lista o que está na origem
+4. Desça até **Pode receber**. Para cada ambiente, ele lista o que está na origem
    (`promove_de`) e ainda não chegou ali, com a versão de hoje e a que vai entrar.
-4. Clique em **Promover todos** ou em **Só este**, ao lado de um target.
-5. Confira o diálogo: destino, targets e versões de → para. Escreva o motivo e clique em
+5. Clique em **Promover todos** ou em **Só este**, ao lado de um target.
+6. Confira o diálogo: destino, targets e versões de → para. Escreva o motivo e clique em
    **Pedir a promoção**.
-6. O portal mostra o link da execução. Em instantes o PR aparece no lugar do botão.
+7. O portal mostra o link da execução. Em instantes o PR aparece no lugar do botão.
 
 !!! note "Para produção, o pedido gera uma candidata"
     O ambiente de produção nunca recebe uma promoção direta. O pedido abre a **candidata**
     (`hermes: candidata <N> para prod`), que precisa do aceite (UAT) e, depois, da aprovação do
-    PR de produção. Veja [Aprovar uma produção](aprovar-producao.md).
+    PR de produção. Veja [Aprovar uma produção](aprovar-producao.md). Para uma correção
+    urgente, que não pode esperar a candidata, veja [Corrigir produção com hotfix](hotfix.md).
 
 ## Em nome de quem o portal pede
 
@@ -93,7 +96,8 @@ opção explícita `HERMES_PORTAL_DISPATCH_USES_READ_TOKEN=true`.
 - Existe um PR `hermes: promover <ambiente> (<sha7>)` (ou a candidata). A descrição tem o bloco
   **Pedida sob demanda por @você**, com o motivo. Sem o login com GitHub, aparece o dono do
   token do portal (veja [Em nome de quem o portal pede](#em-nome-de-quem-o-portal-pede)).
-- Depois do merge, o portal mostra a versão nova na coluna do ambiente. Com Argo CD, o pod
+- O pedido aparece no painel **Promoções pendentes** da página inicial.
+- Depois do merge, o portal mostra a versão nova na coluna do ambiente (monorepo › **Ambientes**). Com Argo CD, o pod
   novo sobe em cerca de um minuto.
 
 ## Problemas comuns
@@ -105,6 +109,6 @@ opção explícita `HERMES_PORTAL_DISPATCH_USES_READ_TOKEN=true`.
 | `ambiente 'dev' não tem promove_de` | O primeiro ambiente só recebe build novo da `main`. Faça um PR com a mudança |
 | `target(s) sem imagem em dev: ...` | Esse target ainda não chegou na origem. Confira o ID do target |
 | Portal: "sem permissão" | Você precisa de escrita no repositório. Peça ao dono do time |
-| Portal: "atualize o engine" | O repositório não tem o `hermes-promover.yml`. Atualize para a `hermes/v0.25.0` |
+| Portal: "atualize o engine" | O repositório não tem o `hermes-promover.yml`. Atualize o engine (`hermes/v0.25.0` ou mais nova) |
 
 Pedir duas vezes a mesma promoção não abre dois PRs: o Hermes atualiza o PR que já existe.
