@@ -165,9 +165,9 @@ O código de saída diz o **tipo** de problema:
 
 | Código | Significado | Onde olhar |
 |---|---|---|
-| 1 | Um check falhou (teste, scan) | Gate com ❌ e o log do contêiner |
+| 1 | Um check falhou (teste, build da imagem, scan) | Gate com ❌ e o log do contêiner |
 | 2 | Configuração inválida | `hermes.yml`, `waivers.yml`, `hermes-org.yml` |
-| 3 | Bloqueado por política | Achados `POL`, `CMT`, `GOV`, `PRD`, `ACE`, `REL`, `ENV`, `SIG` |
+| 3 | Bloqueado por política | Achados `POL`, `CMT`, `GOV`, `PRD`, `ACE`, `REL`, `ENV`, `HOT`, `SIG` |
 | 4 | Erro de infraestrutura | Clone raso, token ausente, registry, API do GitHub |
 
 Com vários achados, vale o mais grave nesta ordem: 4 > 2 > 3 > 1. Resolva primeiro o de código
@@ -207,6 +207,45 @@ Faça a correção, `git push`, e o CI roda de novo sozinho. Dois casos não pre
 - `hermes ci --base origin/main` termina com código 0 no seu computador.
 - No PR, o comentário do Hermes mostra **✅ CI aprovado** e o check fica verde.
 
+## BLD001: o build da imagem falhou
+
+Desde a v0.26.0, o `Hermes CI` do PR **constrói a imagem** de cada target afetado que tem
+`Dockerfile`, mas **não publica**: nada vai para o registry. Se o build quebra, o PR reprova com
+`BLD001`. Antes, esse erro só aparecia depois do merge, com a `main` já quebrada.
+
+No comentário do Hermes, o gate aparece como **Build da imagem (sem publicar)** com ❌. A
+mensagem diz o target, o `Dockerfile` e as últimas linhas do erro:
+
+```text
+BLD001  build da imagem (sem publicar) falhou no alvo loja-api (apps/loja/loja-api/Dockerfile):
+        COPY failed: file not found in build context: "config/app.json"
+```
+
+Para consertar:
+
+1. Reproduza no seu computador, **na raiz do repositório** (o Hermes usa a raiz como contexto
+   do build, não a pasta do target):
+
+    ```bash
+    docker build -f apps/loja/loja-api/Dockerfile .
+    ```
+
+2. Corrija o que o erro diz. Os casos mais comuns:
+
+    | Erro | Causa provável | Correção |
+    |---|---|---|
+    | `COPY failed: file not found` | O caminho do `COPY` não existe a partir da raiz do repo | Use caminhos relativos à raiz, como `COPY apps/loja/loja-api/ ./` |
+    | `pull access denied` ou `manifest unknown` | A imagem base (`FROM`) não existe ou foi digitada errado | Confira o nome e a tag da imagem base |
+    | Erro num `RUN` (compilação, `npm ci`, `dotnet publish`) | O build da aplicação falha dentro do contêiner | Rode o mesmo comando localmente e corrija o código ou a dependência |
+    | Arquivo some no build, mas existe no disco | O `.dockerignore` da raiz exclui o arquivo | Ajuste o `.dockerignore` |
+
+3. Rode o `docker build` de novo até passar e faça `git push`. O CI roda de novo sozinho.
+
+!!! warning "Não dá para pedir waiver"
+    O `BLD001` não é dispensável: uma imagem que não constrói não pode ir para nenhum ambiente.
+    Como os outros gates, ele segue o `seguranca.modo`: em `warn` vira aviso e em `observe` só
+    informa.
+
 ## Casos comuns
 
 | O que aparece | Causa provável | Correção |
@@ -221,11 +260,13 @@ Faça a correção, `git push`, e o CI roda de novo sozinho. Dois casos não pre
 | `GOV008` | Waiver junto com outras mudanças | Separe o waiver num PR próprio |
 | `GOV009` | O PR afrouxa `seguranca` em relação à base | Não dá para baixar o nível ou o modo num PR |
 | `TST001` | Build ou testes de um target falharam | Veja o log do gate `test` do target |
+| `BLD001` | O build da imagem (sem publicar) de um target falhou | Reproduza na raiz com `docker build -f <target>/Dockerfile .`. Veja [acima](#bld001-o-build-da-imagem-falhou). Não é dispensável |
 | `SEC001` | gitleaks achou um segredo | Remova o segredo e **revogue a credencial**. Não é dispensável |
 | `SAS001`, `VUL001`, `SCA001`, `SBM001` | Achado de Semgrep, Trivy ou Syft | Corrija, ou peça um [waiver](waivers.md). No modo `warn` eles avisam e no `observe` só informam |
 | `SIG001` | A imagem não foi assinada no build | O caller precisa de `permissions: id-token: write` (`hermes doctor` acusa). Não é dispensável |
 | `SIG002` | Digest no overlay sem assinatura do workflow do engine para este repo | Promova a partir de um build do Hermes. Não é dispensável |
-| `PRD001`, `ACE001` | Falta aprovação ou aceite válido | Veja [Aprovar uma produção](aprovar-producao.md) |
+| `PRD001`, `ACE001` | Falta aprovação ou aceite válido | Veja [Aprovar uma produção](aprovar-producao.md). A lista de quem aprova vem da `main`: mudar no próprio PR não adianta |
+| `HOT001` a `HOT009` | Regras do hotfix: hotfix desligado, quem declara, título, pós-mortem vencido, aprovação do PR urgente, registro alterado | Veja [Corrigir produção com hotfix](hotfix.md#problemas-comuns) |
 | `ENV001` | O PR muda o overlay, a candidata ou o aceite de um ambiente que está em `ciclo.entrega.pausar` no `hermes.yml` da `main` (ambiente congelado). Vale até para PR aberto antes do congelamento | Espere o time descongelar. Para descongelar, tire o ambiente de `pausar` num PR **só com essa mudança** (no próprio PR não adianta: a regra lê a `main`). Depois do merge, atualize a branch do PR. Rollback pelo Hermes passa. Não é dispensável. Veja a [regra](../referencia/regras.md#env001-ambiente-congelado) |
 | `REL001`, `REL002` | Arquivo de `infra/releases/` alterado, ou digest de prod fora de candidata aceita | Veja [Aprovar uma produção](aprovar-producao.md#problemas-comuns) |
 | `WAI001`, `WAI002`, `WAI003` | Waiver vencido, longo demais ou para regra que nunca se dispensa | Veja [Pedir um waiver](waivers.md#problemas-comuns) |

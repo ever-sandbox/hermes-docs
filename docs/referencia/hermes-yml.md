@@ -6,6 +6,8 @@ a versão do engine. Os targets **não** são listados: o Hermes os descobre pel
 - Schema: [`schemas/hermes.schema.json`](https://github.com/ever-sandbox/hermes-engine/blob/main/schemas/hermes.schema.json)
 - Gerado por `hermes init`; validado por `hermes validate`.
 - Em PRs, é lido da **branch base** (veja [governança lida da base](../explicacao/governanca-da-base.md)).
+  Isso vale também para os aprovadores de produção, o aceite e a política de hotfix: um PR não
+  consegue mudar a lista de quem o aprova (desde a v0.26.0).
 
 ## Exemplo completo
 
@@ -27,9 +29,10 @@ ciclo:
       aprovadores: [acme*leads]
       aceite: [acme*qa]
   hotfix:
-    declarantes: [acme*leads]
-    aprovadores: [acme*plataforma]
+    declarantes: [acme*plantao]
+    aprovadores: [acme*lideres]
     posmortem_horas: 48
+    exigir_incidente: true
   entrega:
     pausar: []
 
@@ -47,7 +50,7 @@ alvos:
       caminho: /health
 
 engine:
-  ref: hermes/v0.25.0
+  ref: hermes/v0.26.0
 ```
 
 ## Raiz
@@ -65,10 +68,10 @@ engine:
 
 | Campo | Tipo | Padrão | Descrição |
 |---|---|---|---|
-| `canais` | lista | `[pull_request, merge_main]` | Eventos aceitos: `pull_request`, `merge_main`, `hotfix_pr`, `rollback_pr` |
+| `canais` | lista | `[pull_request, merge_main]` | Eventos aceitos: `pull_request`, `merge_main`, `hotfix_pr`, `rollback_pr`. `hotfix_pr` liga o [hotfix](#ciclohotfix) |
 | `ambientes` | lista (mín. 1) | — | Cadeia linear de ambientes, na ordem de promoção |
 | `entrega.pausar` | lista de nomes | `[]` | Ambientes congelados. Veja [abaixo](#cicloentregapausar) |
-| `hotfix` | objeto ou nulo | `null` | Quem declara e aprova hotfix, e o prazo do pós-mortem |
+| `hotfix` | objeto ou nulo | `null` | Quem declara e aprova hotfix, e o prazo do pós-mortem. Veja [abaixo](#ciclohotfix) |
 
 ### `ciclo.ambientes[]`
 
@@ -84,6 +87,12 @@ engine:
 
 !!! note "`aprovadores` vazio"
     Em ambiente de produção, a lista vazia herda os `aprovadores_padrao` da org (desde a v0.20.2).
+
+!!! warning "Aprovadores e aceite vêm da base"
+    Desde a v0.26.0, o `PRD001` e o `ACE001` leem `aprovadores` e `aceite` do `hermes.yml` da
+    **branch base**, nunca do PR. Um PR que se coloca na lista não consegue se aprovar: a lista
+    nova só vale depois do merge. Exceção: na adoção (a base ainda não tem `hermes.yml`), vale o
+    do PR.
 
 ### `ciclo.entrega.pausar`
 
@@ -119,17 +128,37 @@ build ou de uma promoção). A próxima promoção acontece no próximo merge qu
 
 ### `ciclo.hotfix`
 
+Política do **hotfix**: a correção urgente que vai direto para produção, sem candidata (desde a
+v0.26.0). Passo a passo em [Corrigir produção com hotfix](../guias/hotfix.md).
+
 | Campo | Tipo | Padrão | Descrição |
 |---|---|---|---|
-| `declarantes` | lista (mín. 1) | — | Quem pode declarar um hotfix |
-| `aprovadores` | lista (mín. 1) | — | Quem aprova o hotfix |
-| `exigir_incidente` | bool | `true` | Exige referência a um incidente |
-| `posmortem_horas` | inteiro 1–240 | `48` | Prazo do pós-mortem |
+| `declarantes` | lista (mín. 1) | — | Quem pode abrir o PR da branch `hotfix/<nome>` (`HOT002`). Usuário ou `<org>*<time>` |
+| `aprovadores` | lista (mín. 1) | — | Quem aprova o PR urgente `hermes: hotfix <N> para <prod>` (`HOT006`). O autor desse PR e o declarante não contam |
+| `exigir_incidente` | bool | `true` | Exige a chave do incidente no título, como `[INC-123]` (`HOT003`) |
+| `posmortem_horas` | inteiro 1–240 | `48` | Prazo do pós-mortem, contado do merge do PR do hotfix. Vencido, bloqueia hotfix novo (`HOT005`) |
 
-!!! note "Hotfix ainda não tem fluxo próprio"
-    O contrato já aceita a política de hotfix e o canal `hotfix_pr`, mas a `hermes/v0.25.0` não
-    tem um fluxo separado de hotfix: uma correção urgente segue o ciclo normal. A linha de
-    manutenção `release/X.Y` está no [roadmap](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/roadmap.md).
+O hotfix só liga com as **duas** coisas: este bloco e `hotfix_pr` em `ciclo.canais`. Também é
+preciso um ambiente com `producao: true`. Faltando algo, o `hermes validate`, o `hermes doctor`
+e o CI avisam com `HOT009`.
+
+```yaml
+ciclo:
+  canais: [pull_request, merge_main, hotfix_pr]
+  hotfix:
+    declarantes: [acme*plantao]
+    aprovadores: [acme*lideres]
+    posmortem_horas: 48
+    exigir_incidente: true
+```
+
+!!! warning "Ligue antes do incidente"
+    A política é lida do `hermes.yml` da branch base. Ligar o hotfix (ou entrar em
+    `declarantes`) no próprio PR do hotfix não adianta: faça o merge dessa mudança antes, num PR
+    separado.
+
+O hotfix sai da `main`. A linha de manutenção `release/X.Y` (corrigir só a versão em produção)
+está no [roadmap](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/roadmap.md).
 
 ## `seguranca`
 

@@ -50,6 +50,8 @@ flowchart LR
 | Baixar `seguranca.nivel` ou `seguranca.modo` no `hermes.yml` | `GOV009`, bloqueado; vale a configuração da base |
 | Adicionar um waiver junto com outras mudanças | `GOV008`, bloqueado; o waiver precisa de um PR só dele |
 | Ficar abaixo do piso da org | `POL001`; o piso continua valendo |
+| Colocar alguém em `aprovadores` ou `aceite` e ser aprovado por essa pessoa | Não conta: o `PRD001` e o `ACE001` usam a lista da base (desde a v0.26.0) |
+| Ligar o hotfix ou entrar em `declarantes` no próprio PR `hotfix/` | `HOT001` ou `HOT002`; vale a política de hotfix da base (desde a v0.26.0) |
 
 Nenhum desses achados pode ser dispensado com waiver.
 

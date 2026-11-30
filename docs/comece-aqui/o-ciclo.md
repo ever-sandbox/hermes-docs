@@ -13,7 +13,7 @@ Os exemplos usam o serviço `loja-api` e os ambientes padrão `dev`, `homolog` e
 
 ```mermaid
 flowchart TD
-    S1["1. Você abre o PR"] --> S2["2. Hermes CI verifica"]
+    S1["1. Você abre o PR"] --> S2["2. Hermes CI verifica<br/>(testes e build sem publicar)"]
     S2 --> S3["3. Merge na main"]
     S3 --> S4["4. Build único da imagem"]
     S4 --> S5["5. PR promover dev<br/>(entra sozinho)"]
@@ -131,7 +131,9 @@ Como fazer: [Seu primeiro dia](primeiro-dia.md).
 
 - **Quem age:** o Hermes, sozinho.
 - **O que acontece:** o Hermes descobre quais serviços a sua mudança afeta, roda os testes
-  deles e as verificações de segurança do nível do repositório. Também confere se o **título
+  deles e as verificações de segurança do nível do repositório. Depois **constrói a imagem**
+  de cada serviço afetado que tem `Dockerfile`, **sem publicar**: nada vai para o registry. É só
+  para ter certeza de que o `Dockerfile` funciona antes do merge. Também confere se o **título
   do PR** segue Conventional Commits (regra `CMT001`) e calcula a versão prevista de cada
   serviço.
 - **O que você vê:** o check **`Hermes CI`** verde ou vermelho e um **comentário do Hermes**
@@ -140,7 +142,14 @@ Como fazer: [Seu primeiro dia](primeiro-dia.md).
   [como ler o comentário](../guias/diagnosticar-hermes-ci.md#como-ler-o-comentario-do-hermes-no-seu-pr).
 - **O que me bloqueia:** check vermelho. Veja
   [Diagnosticar o Hermes CI vermelho](../guias/diagnosticar-hermes-ci.md). Se for o `CMT001`,
-  basta editar o título do PR: o check roda de novo sozinho.
+  basta editar o título do PR: o check roda de novo sozinho. Se for o `BLD001`, o build da
+  imagem quebrou: veja [como reproduzir](../guias/diagnosticar-hermes-ci.md#bld001-o-build-da-imagem-falhou).
+
+!!! note "Build sem publicar (desde a v0.26.0)"
+    No comentário do Hermes, o gate aparece como **Build da imagem (sem publicar)**. Ele usa o
+    mesmo `Dockerfile` e os mesmos parâmetros do build da `main`. A diferença: no PR a imagem é
+    descartada; na `main` ela é publicada, etiquetada e assinada. O PR fica um pouco mais lento
+    (de 1 a 5 minutos por onda com imagem), mas um `Dockerfile` quebrado não chega mais à `main`.
 
 !!! tip "O PR não consegue afrouxar a própria regra"
     As regras (o `hermes.yml`, as exceções, a política da org) são lidas da `main`, não do
@@ -422,17 +431,25 @@ gh workflow run hermes-rollback -f ambiente=prod -f motivo="erro 500 no checkout
 
 Passo a passo completo: [Fazer rollback](../guias/rollback.md).
 
-!!! info "Correção urgente"
-    Na versão `hermes/v0.23.1` não existe um fluxo separado de hotfix. Uma correção urgente
-    segue o mesmo ciclo: PR, merge, build, `dev`, `homolog`, candidata e `prod`. Se precisar
-    tirar o problema do ar antes, faça o rollback manual primeiro. A linha de manutenção
-    `release/X.Y` (correções numa versão antiga) está no roadmap do engine.
+## Correção urgente: hotfix
+
+Desde a `hermes/v0.26.0`, uma correção urgente pode pular `homolog`, a candidata e o aceite.
+Primeiro, tire o problema do ar com o rollback. Depois, se a correção não pode esperar:
+
+1. Um declarante abre um PR da branch `hotfix/<nome>`, com título
+   `fix(loja-api): ... [INC-123]`.
+2. Depois do merge, o Hermes abre o PR urgente `hermes: hotfix <N> para prod (<sha7>)`.
+3. Um aprovador de hotfix (que não seja o declarante) aprova e faz o merge.
+4. O time registra o pós-mortem no prazo.
+
+O time precisa ter ligado o hotfix no `hermes.yml` antes. Passo a passo completo:
+[Corrigir produção com hotfix](../guias/hotfix.md).
 
 ## O que é automático e o que exige uma pessoa
 
 | Etapa | Automático | Exige uma pessoa |
 |---|---|---|
-| Testes e verificações do PR | Sim | Corrigir, se falhar |
+| Testes, verificações e build sem publicar do PR | Sim | Corrigir, se falhar |
 | Revisão de código do seu PR | — | Revisor (se o time exige) |
 | Merge do seu PR | — | Você |
 | Build da imagem | Sim | — |
@@ -444,6 +461,7 @@ Passo a passo completo: [Fazer rollback](../guias/rollback.md).
 | Liberação (tag, Release) | Sim | — |
 | Rollback depois de smoke falho | Abertura (e merge em ambiente automático) | Merge nos outros ambientes |
 | Rollback manual | Abertura do PR | Disparar o workflow e fazer o merge |
+| Hotfix | Abertura do PR urgente, registro e liberação | Declarar (PR `hotfix/`), aprovar e fazer o merge, pós-mortem |
 
 ## Quanto tempo, quem e o que eu vejo no GitHub
 
@@ -462,6 +480,7 @@ uma ideia da ordem de grandeza.
 | Promover prod | Até o aprovador aprovar | Aprovador | PR `hermes: promover prod com a candidata N (<sha7>)` com `PRD001` |
 | Liberação | Minutos depois do merge de prod | Hermes | Tag `loja-api/vX.Y.Z` e página **Releases** |
 | Rollback | Minutos depois do merge do PR | Hermes + quem faz o merge | PR `hermes: rollback <ambiente> (<sha7>)` |
+| Hotfix | Minutos depois do merge do PR `hotfix/` | Hermes + aprovador de hotfix | PR `hermes: hotfix <N> para prod (<sha7>)` com `HOT006` |
 
 !!! tip "Filtre os PRs do Hermes"
     Na aba **Pull requests**, busque por `hermes:` no título para ver só os PRs de entrega. O
@@ -508,6 +527,8 @@ produção e até o rollback. Lendo o histórico, você vê a história completa
 | O QA encontrou um problema na candidata | Feche o PR da candidata (é a reprovação) | Corrija num PR novo |
 | Ambiente congelado (`entrega.pausar` no `hermes.yml`) | O Hermes não abre promoção, candidata nem PR de prod para esse ambiente, nem para uma candidata aberta antes do congelamento. A cadeia para ali: não pula para o ambiente seguinte. Desde a v0.23.0, um PR já aberto que muda o ambiente reprova com `ENV001`; só o rollback do Hermes passa | Espere o time descongelar |
 | `CMT001` no seu PR | O título do PR não segue Conventional Commits | Edite o título; o check roda de novo |
+| `BLD001` no seu PR | O build da imagem (sem publicar) quebrou: `Dockerfile` errado, arquivo que não existe, imagem base errada | Rode `docker build -f <target>/Dockerfile .` na raiz do repo, corrija e faça push |
+| Produção quebrada e a correção não pode esperar | O ciclo normal leva horas ou dias até `prod` | Rollback primeiro; depois, se preciso, [hotfix](../guias/hotfix.md) |
 | Smoke falhou | PR de rollback aberto, cadeia parada | Corrija num PR novo |
 
 ## Próximos passos

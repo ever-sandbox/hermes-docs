@@ -58,7 +58,7 @@ flowchart LR
     npm run build && npx next start -p 3150
     ```
 
-    Abra `http://localhost:3150`, entre no monorepo e vá na aba **Ambientes**. Depois do merge
+    Abra `http://localhost:3150`, entre no monorepo › **Ambientes**. Depois do merge
     do PR que o portal pediu, o `./status.sh` mostra o digest novo.
 
 6. Quando terminar: `./down.sh`.

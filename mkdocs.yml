@@ -59,6 +59,7 @@ nav:
       - Modo desenvolvimento: guias/modo-dev.md
       - Promover pelo portal: guias/promover-sob-demanda.md
       - Fazer rollback: guias/rollback.md
+      - Corrigir produção com hotfix: guias/hotfix.md
       - Ver o deploy num cluster local: guias/cluster-local.md
       - Pedir um waiver: guias/waivers.md
       - Diagnosticar o Hermes CI vermelho: guias/diagnosticar-hermes-ci.md

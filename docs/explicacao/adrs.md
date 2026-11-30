@@ -52,6 +52,10 @@ As ADRs do Hermes ficam no engine, em
 | [0015](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0015-imagem-com-id-do-target.md) | Imagem com o ID do target | A imagem se chama `<registry>/<alvo>` (por exemplo `ghcr.io/acme/loja-api`), sem o nome do produto na frente. |
 | [0016](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0016-squash-congelamento-e-docs.md) | Squash pelo PR, ambiente congelado e docs fora do hash | O título do PR vira o assunto do commit e a descrição vira o corpo (com o `Versao:`). Ambiente congelado barra até PR já aberto (`ENV001`), menos o rollback do Hermes. A documentação de qualquer target não reconstrói a imagem. |
 | [0017](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0017-identidade-visual-nos-prs.md) | Identidade visual do Hermes nos PRs | Tudo o que o Hermes escreve no GitHub tem o mesmo visual e diz de qual organização é. O relatório do CI vira um comentário no PR, atualizado a cada execução. |
+| [0018](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0018-fila-de-merge.md) | Fila de merge reavalia o PR contra a main atual | Antes de entrar, o PR roda o `Hermes CI` de novo contra a `main` de agora. Um PR verde de ontem não entra quebrando a regra de hoje. |
+| [0019](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0019-promocao-sob-demanda.md) | Promoção sob demanda pelo workflow_dispatch | Dá para pedir uma promoção (pelo portal ou pelo Actions). O pedido só abre o PR, com os mesmos gates. |
+| [0020](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0020-hotfix.md) | Hotfix: correção urgente direto para produção | Um PR `hotfix/` e, depois do merge, um PR urgente para prod sem candidata, com aprovação de outra pessoa e pós-mortem obrigatório (`HOT001` a `HOT009`). |
+| [0021](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0021-build-no-pr.md) | Build da imagem sem publicar no PR | O PR já constrói a imagem, sem publicar. `Dockerfile` quebrado reprova antes do merge (`BLD001`). |
 
 ## Onde cada ADR é explicada aqui
 
@@ -67,8 +71,12 @@ As ADRs do Hermes ficam no engine, em
 | 0013 | [SemVer por target](semver-por-target.md) |
 | 0014, 0016 | [Cache por conteúdo](cache-por-conteudo.md) |
 | 0017 | [Diagnosticar o Hermes CI](../guias/diagnosticar-hermes-ci.md#como-ler-o-comentario-do-hermes-no-seu-pr) e [hermes-org.yml](../referencia/hermes-org-yml.md#identidade-como-o-hermes-se-apresenta) |
+| 0018 | [O ciclo do Hermes](../comece-aqui/o-ciclo.md#3-merge-na-main) |
+| 0019 | [Promover pelo portal](../guias/promover-sob-demanda.md) |
+| 0020 | [Corrigir produção com hotfix](../guias/hotfix.md) |
+| 0021 | [Diagnosticar o Hermes CI](../guias/diagnosticar-hermes-ci.md#bld001-o-build-da-imagem-falhou) |
 
 ## Quero propor uma decisão
 
-Abra um PR no engine com a ADR seguinte da numeração (hoje, a 0018), no formato
+Abra um PR no engine com a ADR seguinte da numeração (hoje, a 0022), no formato
 **Contexto, Decisão, Consequências**.

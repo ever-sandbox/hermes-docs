@@ -27,6 +27,7 @@ Todos os guias têm as mesmas partes, na mesma ordem:
 | ...testar a plataforma sozinho, sem uma segunda pessoa para aprovar | [Modo desenvolvimento](modo-dev.md) |
 | ...andar com a cadeia de promoção quando ela parou (pelo portal ou pelo Actions) | [Promover pelo portal](promover-sob-demanda.md) |
 | ...voltar um ambiente para a versão anterior | [Fazer rollback](rollback.md) |
+| ...levar uma correção urgente direto para produção, sem candidata | [Corrigir produção com hotfix](hotfix.md) |
 | ...ver a promoção virar pod num cluster local com Argo CD | [Ver o deploy num cluster local](cluster-local.md) |
 | ...liberar um gate por um tempo, com justificativa | [Pedir um waiver](waivers.md) |
 | ...entender por que o `Hermes CI` do meu PR está vermelho | [Diagnosticar o Hermes CI vermelho](diagnosticar-hermes-ci.md) |
@@ -50,6 +51,8 @@ flowchart LR
     PRD -.-> G2
     PRD -. "deu problema" .-> G3["Fazer rollback"]
     HML -. "deu problema" .-> G3
+    PRD -. "correção urgente" .-> G4["Corrigir com hotfix"]
+    G4 -. "PR hotfix/ e PR urgente" .-> PRD
 ```
 
 Os outros guias são de preparação (adotar um repositório, adicionar um target, modo
