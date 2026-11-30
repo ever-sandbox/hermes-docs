@@ -85,6 +85,13 @@ Com o modo ativo, a etiqueta **`hermes:aprovado`** conta como aprovação de:
     gh pr edit <número> --add-label hermes:aprovado
     ```
 
+    Se o seu `gh` for antigo, esse comando pode falhar com um erro sobre *Projects (classic)*.
+    Atualize o `gh` ou use a API direto (no GitHub, etiqueta de PR é etiqueta de *issue*):
+
+    ```bash
+    gh api repos/<org>/<repo>/issues/<número>/labels -f 'labels[]=hermes:aprovado'
+    ```
+
 3. Espere o `Hermes CI` ser reavaliado. O caller escuta `pull_request: labeled`, então isso
    acontece logo depois.
 4. Faça o merge.
@@ -126,6 +133,7 @@ Ou simplesmente deixe expirar: depois de `expira`, o modo é ignorado.
 | `DEV002` | `expira` já passou | Renove a data (até 90 dias) ou desligue de vez |
 | `DEV003` | `expira` está mais de 90 dias à frente | Encurte a data |
 | A etiqueta não existe no repositório | Ela não é criada sozinha | `gh label create hermes:aprovado ...` (passo 3 de "ligar") |
+| `gh pr edit` falha com erro sobre *Projects (classic)* | `gh` antigo | Atualize o `gh` ou use `gh api repos/<org>/<repo>/issues/<número>/labels -f 'labels[]=hermes:aprovado'` |
 | O CI não reavaliou depois da etiqueta | O caller não escuta `labeled` | Confira se o `.github/workflows/hermes.yml` tem `types: [opened, synchronize, reopened, edited, labeled]` em `pull_request` |
 
 Por que o modo foi desenhado assim: veja as [decisões (ADRs)](../explicacao/adrs.md).

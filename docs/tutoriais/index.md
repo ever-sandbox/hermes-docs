@@ -6,7 +6,7 @@ que digitar e o que você deve ver (os checkpoints ✅).
 
 | Tutorial | O que você vai fazer | Tempo |
 |---|---|---|
-| [Do zero à produção](do-zero-ao-prod.md) | Preparar a org, adotar um repositório e levar uma mudança do PR até a liberação em produção, terminando com um rollback | 1 a 2 horas |
+| [Do zero à produção](do-zero-ao-prod.md) | Preparar a org, adotar um repositório e levar uma mudança do PR até a liberação em produção, terminando com um rollback | 45 min a 1 hora com a org pronta; some uns 30 min para preparar a org |
 
 ```mermaid
 flowchart LR

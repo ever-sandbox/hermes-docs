@@ -56,6 +56,15 @@ Um selo digital que o Hermes coloca em cada [imagem](#imagem) que constrói (com
 chave para guardar). Na promoção, o Hermes confere o selo: imagem construída fora dele não
 entra. É como o lacre de um remédio. Gate `signature`, regras `SIG001` e `SIG002`.
 
+## Autor dos PRs do Hermes
+
+A pessoa que o GitHub mostra como autora dos PRs que o Hermes abre (promoção, candidata,
+produção, rollback, hotfix). Como o Hermes abre esses PRs com o token [HERMES_PAT](#hermes_pat),
+o autor é **a pessoa dona do token**. Isso importa porque o GitHub não deixa o autor aprovar o
+próprio PR, e o Hermes também não conta a aprovação do autor (`ACE001`, `PRD001`, `HOT006`). Se
+o token é seu, outra pessoa precisa aprovar, ou, num sandbox, use o
+[modo desenvolvimento](#modo-desenvolvimento).
+
 ## Base (branch base)
 
 A branch para onde o PR vai, normalmente a `main`. O Hermes lê as regras (`hermes.yml`,
@@ -90,7 +99,8 @@ reaproveita a imagem pelo [hash de conteúdo](#hash-de-conteudo).
 
 ## Caller
 
-O arquivo pequeno `.github/workflows/hermes.yml` que fica no seu repositório. Ele só "chama" o
+O arquivo pequeno `.github/workflows/hermes.yml` que fica no seu repositório. O nome vem do
+inglês *call* (chamar): ele só "chama" o
 [workflow reutilizável](#workflow-reutilizavel) do engine. É como um interruptor: a fiação toda
 está no engine.
 
@@ -138,6 +148,13 @@ O padrão de mensagem de commit `<tipo>(<escopo>): <descrição>`, por exemplo
 [SemVer](#semver) de cada target: `feat` sobe MINOR, `fix` sobe PATCH, `!` ou
 `BREAKING CHANGE` sobe MAJOR. Desde a v0.21.0, o **título do PR** precisa seguir esse padrão
 (regra `CMT001`), porque ele vira a primeira linha do commit do [squash](#squash).
+
+## DEV001
+
+O aviso que aparece em **toda** execução do Hermes enquanto o
+[modo desenvolvimento](#modo-desenvolvimento) está ligado na org. Não trava nada: só lembra que
+a etiqueta `hermes:aprovado` está valendo como aprovação. Some quando o modo é desligado ou
+expira.
 
 ## Dagger
 
@@ -210,6 +227,13 @@ muda. Veja
 O único [check](#check) obrigatório para fazer merge. Fica verde só se tudo o que o plano exigia
 rodou e passou. Se não aparecer, o merge continua travado. Ninguém tem bypass.
 
+## HERMES_PAT
+
+O secret da org com o token de automação que o Hermes usa para abrir PRs, criar tags e
+Releases. Tem que ser um token de pessoa (ou de conta de serviço), e não o `GITHUB_TOKEN` do
+Actions, porque PR aberto com o `GITHUB_TOKEN` não dispara o CI. Consequência: o dono do token
+vira o [autor dos PRs do Hermes](#autor-dos-prs-do-hermes). O valor nunca passa pelo Hermes.
+
 ## hermes-org.yml
 
 A configuração da org inteira, num repositório central: [registry](#registry), versão padrão do
@@ -279,6 +303,10 @@ Como o repositório reage quando um gate que travaria falha. `observe`: só regi
 câmera. `warn`: avisa no PR, como uma placa. `block`: trava o merge, como uma cancela. Serve para
 adotar os gates aos poucos. `compliance` e `secrets` travam em qualquer modo.
 
+Por isso, em `observe`, um gate como `sast` pode aparecer com ❌ no comentário do Hermes e o
+`Hermes CI` ficar verde: o gate **só observa**. O resultado fica registrado para o time corrigir
+antes de subir para `warn` ou `block`.
+
 ## Modo desenvolvimento
 
 Uma exceção da org, com prazo de no máximo 90 dias, para quem está testando a plataforma
@@ -298,11 +326,22 @@ O grau de rigor da segurança: `wood`, `bronze`, `silver` ou `gold`. Como faixas
 marcial, cada nível exige tudo do anterior e mais alguns [gates](#gate). Veja
 [níveis e gates](niveis-e-gates.md).
 
+## Onda
+
+O mesmo que [wave](#wave).
+
 ## Overlay
 
 A pasta de um ambiente dentro do [Kustomize](#kustomize):
 `infra/kubernetes/kustomize/<ID>/overlays/<ambiente>/`. O arquivo `kustomization.yaml` dali diz
 qual [digest](#digest) roda naquele ambiente. Promover é mudar esse arquivo por PR.
+
+## Owner (da org)
+
+O papel mais alto numa org do GitHub, o de administrador: pode mudar configurações da org,
+criar secrets e variables da org e rulesets nos repositórios. O `hermes setup org` precisa de um
+owner. Quem não é owner pede ao time da plataforma para incluir o repositório em
+`governanca.repositorios` e rodar o setup (veja [repositório governado](#repositorio-governado)).
 
 ## Piso
 
@@ -334,6 +373,13 @@ recebe merge automático; produção exige aprovação. Veja
 O pedido para juntar sua branch na `main`. É onde o Hermes CI roda e onde outra pessoa revisa.
 No Hermes, toda mudança entra por PR, inclusive as de ambiente.
 
+## Pull secret
+
+A credencial que o Kubernetes usa para baixar uma [imagem](#imagem) de um
+[registry](#registry) privado. No [GHCR](#ghcr), toda imagem nova nasce privada, então o
+cluster precisa de um pull secret com um token de leitura de pacotes. Veja
+[o cluster local](../guias/cluster-local.md).
+
 ## rc
 
 *Release candidate*, ou candidata a versão. O rótulo `rc.N` (e `vX.Y.Z-rc.N`) é colocado nas
@@ -353,6 +399,15 @@ resumo do job, o portal e a CLI leem dele. Fica no artefato `hermes-report` da e
 
 A página no GitHub com as notas de uma versão (`loja-api v1.5.0`), agrupadas em quebras,
 novidades e correções. É o CHANGELOG do target: não existe arquivo `CHANGELOG.md` para editar.
+
+## Repositório governado
+
+Um repositório que está em `governanca.repositorios` do [hermes-org.yml](#hermes-orgyml) e em
+que o `hermes setup org --apply` já rodou. Só nele o Hermes funciona completo: o
+[ruleset](#ruleset) torna o `Hermes CI` obrigatório, o merge é só [squash](#squash) com o
+título do PR, o auto-merge está ligado (o PR de dev entra sozinho) e os
+[environments](#environment-github-environment) existem. Confira em **Settings** do
+repositório; o `hermes doctor` não enxerga essas configurações.
 
 ## Rollback
 
