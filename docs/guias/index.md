@@ -32,6 +32,7 @@ Todos os guias têm as mesmas partes, na mesma ordem:
 | ...liberar um gate por um tempo, com justificativa | [Pedir um waiver](waivers.md) |
 | ...entender por que o `Hermes CI` do meu PR está vermelho | [Diagnosticar o Hermes CI vermelho](diagnosticar-hermes-ci.md) |
 | ...saber qual versão está em cada ambiente e quem aprovou | [Ler o portal](ler-portal.md) |
+| ...conferir se a org segue a política de uso do GitHub (administradores) | [Auditar as políticas da organização](politicas-da-org.md) |
 
 ## Onde cada guia entra no ciclo
 
@@ -56,4 +57,4 @@ flowchart LR
 ```
 
 Os outros guias são de preparação (adotar um repositório, adicionar um target, modo
-desenvolvimento, waiver) ou de consulta (ler o portal).
+desenvolvimento, waiver) ou de consulta (ler o portal, auditar as políticas da org).

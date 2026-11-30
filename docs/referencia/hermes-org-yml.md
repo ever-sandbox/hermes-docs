@@ -18,6 +18,7 @@ engine:
 registry: ghcr.io/acme
 runner: ubuntu-latest
 aprovadores_padrao: [acme*plataforma]
+administradores: [acme*plataforma]   # opcional (desde a v0.28.0): quem vê as políticas no portal
 seguranca:
   nivel_minimo: wood
   modo_minimo: observe
@@ -49,6 +50,7 @@ identidade:                     # opcional (desde a v0.22.0)
 | `registry` | texto | sim | — | Prefixo das imagens, ex.: `ghcr.io/<org>` |
 | `runner` | texto | não | `ubuntu-latest` | Runner dos jobs do Hermes |
 | `aprovadores_padrao` | lista (mín. 1) | sim | — | Usuários ou `<org>*<time>` |
+| `administradores` | lista | não | `[]` (ninguém) | Administradores do Hermes: usuários ou `<org>*<time>`. Só eles veem o menu **Políticas** no portal; para os outros, as páginas respondem 404 (desde a `hermes/v0.28.0`). Veja [Auditar as políticas da organização](../guias/politicas-da-org.md#ver-no-portal) |
 | `seguranca.nivel_minimo` | nível | não | `wood` | Piso do nível: repos podem subir, nunca descer |
 | `seguranca.modo_minimo` | modo | não | `observe` | Piso do modo |
 | `waivers.max_dias` | 1–365 | não | `90` | Validade máxima de um waiver |
