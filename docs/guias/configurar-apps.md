@@ -38,7 +38,7 @@ Permissões que o comando pede (você não precisa marcar nada à mão):
 | App | Permissões |
 |---|---|
 | Entrega | Contents e Pull requests: escrita. Members da org: leitura |
-| Governanca | Administration, Contents, Pull requests, Workflows e Variables da org: escrita. Actions, Secrets e Secrets da org: leitura |
+| Governanca | Administration, Contents, Pull requests, Workflows, Variables e Variables da org: escrita. Actions, Environments, Secrets e Secrets da org: leitura |
 | Leitura | Contents e Members da org: leitura |
 
 !!! danger "O App de Governanca é o mais poderoso"
@@ -95,7 +95,47 @@ hermes apps conferir acme --config hermes-org.yml
 
 Se usou `--repos-entrega` na criação, use de novo aqui.
 
-### 4. Cuide das chaves
+### 4. Ligue os Apps no Hermes
+
+Até aqui o Hermes ainda usa o token pessoal (PAT), com um aviso `⚠` em cada entrega.
+
+1. Rode `hermes setup org acme --config hermes-org.yml --apply`. Ele cria o environment
+   `hermes-entrega` em cada repositório de produto e o `hermes-governanca` no `.github`, os dois
+   restritos à branch padrão. O plano lista, como `pendente`, os comandos que faltam.
+2. Guarde cada chave **só** no environment, nunca como secret da org ou do repositório:
+
+    ```bash
+    gh secret set HERMES_ENTREGA_CHAVE --repo acme/loja --env hermes-entrega < ~/.hermes-apps/acme/entrega.pem
+    gh secret set HERMES_GOVERNANCA_CHAVE --repo acme/.github --env hermes-governanca < ~/.hermes-apps/acme/governanca.pem
+    ```
+
+3. Crie as variables com o Client ID de cada App (está no `.json` ao lado da chave):
+
+    ```bash
+    gh variable set HERMES_ENTREGA_CLIENT_ID --org acme --visibility all
+    gh variable set HERMES_GOVERNANCA_CLIENT_ID --org acme --visibility all
+    ```
+
+4. Rode o `setup org --apply` de novo. Faça uma entrega: o aviso `⚠` some e o autor do PR é o App.
+
+### 5. Desligue o PAT (opcional, recomendado)
+
+O PAT continua como reserva, caso o App não esteja configurado ou falhe. Para proibi-lo:
+
+```yaml title="hermes-org.yml"
+governanca:
+  permitir_pat: false   # padrão: true
+```
+
+- Só a org decide; o `hermes.yml` de um repositório não muda isso.
+- Só publique quando **todos** os repositórios estiverem na `hermes/v0.32.0` ou mais nova.
+- O `setup org --apply` recusa a mudança se algum repositório ainda não tiver o App pronto.
+
+!!! warning "Desligar não basta"
+    A opção impede o Hermes de **usar** o PAT. Enquanto o secret existir, quem escreve num
+    repositório ainda pode alcançá-lo. Termine apagando o secret `HERMES_PAT` e revogando o token.
+
+### 6. Cuide das chaves
 
 As chaves ficam em `~/.hermes-apps/<org>/`, legíveis só por você, e nunca aparecem na tela. Elas
 são credenciais: não mande por chat ou e-mail e não coloque em repositório. Depois de guardá-las
