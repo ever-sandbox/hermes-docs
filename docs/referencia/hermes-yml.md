@@ -50,7 +50,7 @@ alvos:
       caminho: /health
 
 engine:
-  ref: hermes/v0.30.2
+  ref: hermes/v0.31.0
 
 modo_dev:                     # opcional; só vale se a org permitir
   expira: 2027-02-28
