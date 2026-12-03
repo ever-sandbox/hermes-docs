@@ -231,6 +231,10 @@ repositório, crie-o antes:
 gh repo create acme/.github --private --add-readme
 ```
 
+!!! tip "Org de verdade?"
+    Neste tutorial, o token de uma pessoa (PAT) basta. Numa org real, crie também os
+    [GitHub Apps do Hermes](../guias/configurar-apps.md).
+
 Primeiro, **veja o plano**. Sem `--apply`, nada muda:
 
 ```bash
