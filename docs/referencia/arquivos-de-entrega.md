@@ -145,6 +145,11 @@ Veja [Liberar um digest em quarentena](../guias/liberar-quarentena.md). Schema:
 Como as branches começam com `hermes/`, esses PRs ficam fora do `CMT001` (título em
 Conventional Commits).
 
+A branch de PR mergeado o GitHub apaga; a de PR fechado sem merge, o Hermes. Desde a v0.36.0, a cada
+entrega de promoção, candidata ou PR de produção, o Hermes também apaga as branches da mesma
+família (mesmo tipo e ambiente) que sobraram de PRs já fechados ou mergeados. Branch de PR aberto
+nunca é apagada. Veja [Branches que sobram](../explicacao/promocao-por-pr.md#branches-que-sobram).
+
 Etiquetas: `hermes:substituido` (PR do Hermes fechado porque um mais novo, para o mesmo
 ambiente, o substituiu) e `hermes:aprovado` (aprovação em
 [modo desenvolvimento](../guias/modo-dev.md)).

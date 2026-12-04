@@ -243,12 +243,16 @@ de `homolog`.
   aceitar aprovar o PR. **O autor do PR não conta**, nem quem
   [participou da mudança](../guias/aprovar-producao.md#quatro-olhos-quem-conta).
 - **Como avançar:** o QA valida em `homolog`, clica em **Approve** na revisão e faz o merge.
+- **Um aviso que pode aparecer:** a caixa **"Versão já liberada (REL003)"**, desde a v0.36.0. Quer
+  dizer que a imagem mudou, mas a versão não subiu, porque só houve `chore:`. Esse serviço vai para
+  produção sem tag nem Release. Não bloqueia. Para ter versão nova, o próximo PR dele usa `fix:` ou
+  `feat:` ([o que fazer](../guias/diagnosticar-hermes-ci.md#rel003-a-versao-ja-foi-liberada)).
 
 A descrição do PR da candidata diz tudo o que o QA precisa: o caminho, as etiquetas, como dar o
 aceite e as imagens. No Markdown, ela fica assim (no GitHub, aparece formatada):
 
 ```markdown
-<h3><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.35.0/assets/hermes-icon.png" width="26" height="26" align="top" alt="Hermes"> Hermes · Candidata 3 para prod</h3>
+<h3><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.36.0/assets/hermes-icon.png" width="26" height="26" align="top" alt="Hermes"> Hermes · Candidata 3 para prod</h3>
 <sub><b>ACME</b> · foto congelada do que vai para produção</sub>
 
 > [!IMPORTANT]
@@ -279,7 +283,7 @@ ghcr.io/acme/loja-api@sha256:e6209169297c7e74f184bab25c881fa46f381f244199499b304
 </details>
 
 ---
-<sub><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.35.0/assets/hermes-icon.png" width="14" height="14" align="top" alt="Hermes"> Hermes v0.35.0 · ACME · <a href="https://github.com/acme/loja/actions/runs/123456789">execução</a> · <a href="https://docs.acme.example.com/hermes/">documentação</a> · aberto automaticamente: não edite os arquivos deste PR à mão</sub>
+<sub><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.36.0/assets/hermes-icon.png" width="14" height="14" align="top" alt="Hermes"> Hermes v0.36.0 · ACME · <a href="https://github.com/acme/loja/actions/runs/123456789">execução</a> · <a href="https://docs.acme.example.com/hermes/">documentação</a> · aberto automaticamente: não edite os arquivos deste PR à mão</sub>
 ```
 
 O cabeçalho mostra que é o Hermes e de qual organização. A caixa **IMPORTANT** diz o que se
@@ -333,7 +337,8 @@ Como aprovar: [Aprovar uma produção](../guias/aprovar-producao.md).
   - a etiqueta `v1.4.0` na imagem, no mesmo digest;
   - um **GitHub Release** `loja-api v1.4.0`, com as notas desde a versão anterior, separadas em
     quebras, novidades e correções.
-- **O que você vê:** a versão nova na página **Releases** do repositório.
+- **O que você vê:** a versão nova na página **Releases** do repositório. Serviço que chegou com o
+  aviso `REL003` (a versão já existia) vai para produção, mas não ganha tag nem Release nova.
 
 !!! note "De onde vem o número da versão"
     O Hermes calcula a versão a partir das mensagens dos commits da `main`, que são os títulos

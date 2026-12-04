@@ -52,7 +52,7 @@ Um comentário de CI aprovado, com um aviso, fica assim no Markdown (no GitHub, 
 formatado, com cores e ícones):
 
 ```markdown
-<h3><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.35.0/assets/hermes-icon.png" width="26" height="26" align="top" alt="Hermes"> Hermes · ✅ CI aprovado</h3>
+<h3><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.36.0/assets/hermes-icon.png" width="26" height="26" align="top" alt="Hermes"> Hermes · ✅ CI aprovado</h3>
 <sub><b>ACME</b> · commit <code>a1b2c3d</code> · nível <b>wood</b> · modo <b>block</b></sub>
 
 <!-- hermes:relatorio -->
@@ -96,7 +96,7 @@ formatado, com cores e ícones):
 </details>
 
 ---
-<sub><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.35.0/assets/hermes-icon.png" width="14" height="14" align="top" alt="Hermes"> Hermes v0.35.0 · ACME · <a href="https://github.com/acme/loja/actions/runs/123456789">execução</a> · <a href="https://docs.acme.example.com/hermes/">documentação</a></sub>
+<sub><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.36.0/assets/hermes-icon.png" width="14" height="14" align="top" alt="Hermes"> Hermes v0.36.0 · ACME · <a href="https://github.com/acme/loja/actions/runs/123456789">execução</a> · <a href="https://docs.acme.example.com/hermes/">documentação</a></sub>
 ```
 
 Leia de cima para baixo:
@@ -264,6 +264,37 @@ Depois de consertar, **não precisa abrir PR nenhum**: o próximo push na `main`
 entrega no run que falhou: **Re-run failed jobs**) reavalia. O prazo conta do merge, então a retomada consulta uma vez, sem
 esperar de novo.
 
+## REL003: a versão já foi liberada
+
+Desde a v0.36.0. É um **aviso**: não deixa o check vermelho e não precisa de waiver. Aparece no PR da
+candidata e no PR de produção, numa caixa **"Versão já liberada (REL003)"** na descrição e na lista
+de avisos do `Hermes CI`.
+
+**Em uma frase:** a imagem mudou, mas a versão não subiu, porque só entraram commits `chore:`
+(ou `docs:`, `ci:`, ou a imagem foi reconstruída sem mudança de código). A versão `1.4.0` já tem
+tag e Release, apontando para o commit antigo. Então esta entrega vai para produção **sem tag nem
+Release**: em produção roda uma imagem nova com o mesmo número de versão.
+
+```mermaid
+flowchart LR
+    A["loja-api 1.4.0<br/>liberada (tag e Release)"] --> B["PR chore:<br/>imagem nova"]
+    B --> C["versão continua 1.4.0<br/>(chore não sobe)"]
+    C --> D["candidata e PR de prod<br/>avisam REL003"]
+    D --> E["prod com a imagem nova,<br/>sem tag nem Release"]
+```
+
+O que fazer:
+
+| Situação | O que fazer |
+|---|---|
+| A mudança era só manutenção (imagem base, dependência de build, ajuste sem efeito para quem usa) | Nada. Aceite e aprove normalmente. A próxima mudança `fix:` ou `feat:` gera a versão nova |
+| Você quer uma versão nova, com Release e notas | Faça o próximo PR que toca o target com título `fix:` (sobe o patch: `1.4.1`) ou `feat:` (sobe o minor: `1.5.0`). Ele gera uma candidata nova, que substitui esta |
+| O PR anterior deveria ter sido `fix:` ou `feat:` | O título já virou o commit na `main` e não muda mais. Abra um PR novo com o título certo (veja [O título do PR importa](../comece-aqui/padroes.md#o-titulo-do-pr-importa)) |
+
+!!! note "Se o GitHub não responder"
+    O Hermes lê as tags na API do GitHub. Se essa leitura falhar, o PR abre sem o aviso: a
+    liberação depois de produção continua pulando o target do mesmo jeito, com o aviso `⚠` no log.
+
 ## Casos comuns
 
 | O que aparece | Causa provável | Correção |
@@ -299,6 +330,7 @@ esperar de novo.
 | `HOT001` a `HOT009` | Regras do hotfix: hotfix desligado, quem declara, título, pós-mortem vencido, aprovação do PR urgente, registro alterado | Veja [Corrigir produção com hotfix](hotfix.md#problemas-comuns) |
 | `ENV001` | O PR muda o overlay, a candidata ou o aceite de um ambiente que está em `ciclo.entrega.pausar` no `hermes.yml` da `main` (ambiente congelado). Vale até para PR aberto antes do congelamento | Espere o time descongelar. Para descongelar, tire o ambiente de `pausar` num PR **só com essa mudança** (no próprio PR não adianta: a regra lê a `main`). Depois do merge, atualize a branch do PR. Rollback pelo Hermes passa. Não é dispensável. Veja a [regra](../referencia/regras.md#env001-ambiente-congelado) |
 | `REL001`, `REL002` | Arquivo de `infra/releases/` alterado, ou digest de prod fora de candidata aceita | Veja [Aprovar uma produção](aprovar-producao.md#problemas-comuns) |
+| `REL003` (aviso) na candidata ou no PR de prod | A versão do target já foi liberada com outro conteúdo: a imagem mudou só com `chore:` (desde a v0.36.0) | Não bloqueia. Para versão nova, próximo PR com título `fix:` ou `feat:`. Veja [acima](#rel003-a-versao-ja-foi-liberada) |
 | `WAI001` a `WAI004` | Waiver vencido, longo demais, para regra que nunca se dispensa ou com `criado` no futuro | Veja [Pedir um waiver](waivers.md#problemas-comuns) |
 | `DEV001` (aviso) | O [modo desenvolvimento](modo-dev.md) está ativo. Na org: "MODO DESENVOLVIMENTO ATIVO até <data>". Só no repositório (desde a `hermes/v0.27.0`): "MODO DESENVOLVIMENTO DESTE REPOSITÓRIO ATIVO até <data>: o autor pode aprovar a própria promoção." | Não trava nada. Para sair do modo do repositório, apague o bloco `modo_dev` do `hermes.yml` num PR. O da org, a plataforma desliga no `hermes-org.yml` |
 | `DEV002`, `DEV003` (aviso) | O modo desenvolvimento expirou, ou `expira` está mais de 90 dias à frente: ele é ignorado | Renove a data (até 90 dias) ou apague o bloco `modo_dev`. Veja [Modo desenvolvimento](modo-dev.md#problemas-comuns) |

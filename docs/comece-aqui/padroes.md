@@ -243,8 +243,10 @@ Use `<tipo>/<descricao-curta>`, com o mesmo tipo do commit, em minúsculas e com
 
 !!! warning "Não use o prefixo `hermes/`"
     As branches `hermes/promover-...`, `hermes/candidata-...` e `hermes/rollback-...` são criadas
-    pelo próprio Hermes. Ele fecha PRs antigos com esses prefixos quando abre um novo. Uma branch
-    sua com esse nome pode ser fechada sem aviso.
+    pelo próprio Hermes. Ele fecha PRs antigos com esses prefixos quando abre um novo, junto com a
+    branch deles. Desde a v0.36.0, também apaga as branches `hermes/promover-...` e
+    `hermes/candidata-...` que sobraram de PRs já fechados. Uma branch sua com esse nome pode ser
+    fechada ou apagada sem aviso.
 
 ### O título do PR importa
 
@@ -449,7 +451,7 @@ alvos:
     loja-api: {porta: 8080, caminho: /health, contem: ok}
 
 engine:
-  ref: hermes/v0.35.0         # sempre uma versão fixa
+  ref: hermes/v0.36.0         # sempre uma versão fixa
 ```
 
 ### O que você pode e o que não pode mudar

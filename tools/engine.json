@@ -1,5 +1,5 @@
 {
- "ref": "hermes/v0.35.0",
+ "ref": "hermes/v0.36.0",
  "regras": [
   "ACE001",
   "APR001",
@@ -54,6 +54,7 @@
   "QUA003",
   "REL001",
   "REL002",
+  "REL003",
   "SAS001",
   "SBM001",
   "SCA001",

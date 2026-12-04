@@ -598,6 +598,14 @@ trabalha em branches curtas e PRs pequenos que voltam rápido para ela. Não exi
 *User Acceptance Testing*, ou teste de aceitação do usuário. No Hermes, é o
 [aceite](#aceite-uat) da candidata antes da produção.
 
+## Versão já liberada
+
+Quando a imagem de um target muda, mas a versão não sobe (só entraram commits `chore:`, `docs:` ou
+`ci:`), o número de versão já tem tag Git e Release apontando para outro commit. Essa imagem vai para
+produção sem tag nem Release nova. Desde a v0.36.0, a candidata e o PR de produção avisam antes, com o
+`REL003`. Para gerar versão nova, o próximo PR do target usa `fix:` ou `feat:`. Veja
+[SemVer por target](../explicacao/semver-por-target.md#a-versao-nao-subiu-o-aviso-rel003).
+
 ## Waiver
 
 Uma exceção escrita e temporária a um gate, com dono, justificativa e data de validade, em

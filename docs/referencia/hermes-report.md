@@ -14,7 +14,7 @@ workflow do engine o publica como artefato `hermes-report`. O mesmo conteúdo, r
 ```json
 {
   "schema": "hermes-report/v1",
-  "engine": {"version": "0.35.0", "ref": "hermes/v0.35.0"},
+  "engine": {"version": "0.36.0", "ref": "hermes/v0.36.0"},
   "run": {
     "repo": "acme/loja",
     "sha": "96783b6f3e17facc97a78d7a35bf0c23500a339b",

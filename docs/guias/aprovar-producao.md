@@ -103,7 +103,7 @@ Imagens
 
 ▶ Referências completas (imagem@digest)
 ─────────────────────────────────────────────
-Hermes v0.35.0 · ACME · execução · documentação · aberto automaticamente:
+Hermes v0.36.0 · ACME · execução · documentação · aberto automaticamente:
 não edite os arquivos deste PR à mão
 ```
 
@@ -131,6 +131,13 @@ candidata aparece depois que uma promoção entra no ambiente anterior à produ�
    também ganham as etiquetas `rc.<N>` e `vX.Y.Z-rc.<N>` no registry. É só um rótulo: o deploy
    continua por digest.
 
+    !!! info "Viu a caixa Versão já liberada (REL003)?"
+        Desde a v0.36.0. Quer dizer que a versão não subiu porque só houve `chore:` (ou a imagem
+        foi reconstruída): a imagem é nova, mas o número de versão já tem tag e Release. Esse
+        target vai para produção **sem tag nem Release**. Não bloqueia: se era só manutenção, pode
+        aceitar. Se precisa de versão nova, peça um PR `fix:` ou `feat:`. Veja
+        [REL003](diagnosticar-hermes-ci.md#rel003-a-versao-ja-foi-liberada).
+
 3. **Está bom? Aprove.** No GitHub: **Files changed → Review changes → Approve**. O
    `Hermes CI` é reavaliado sozinho quando a revisão é enviada e fica verde. Faça o merge.
 
@@ -157,9 +164,12 @@ Passos:
 1. **Confira os digests.** Eles devem ser os da candidata aceita. O CI também confere
    (`REL002`): um digest que não está numa candidata aceita reprova o PR.
 
-2. **Aprove o PR.** O `PRD001` passa e o `Hermes CI` fica verde.
+2. **Leia os avisos.** Se a descrição traz **"Versão já liberada (REL003)"**, aquele target entra
+   em produção sem tag nem Release (a versão não subiu porque só houve `chore:`). Não bloqueia.
 
-3. **Faça o merge.** O Argo CD (ou o mecanismo de deploy do seu time) aplica o overlay. Depois, o
+3. **Aprove o PR.** O `PRD001` passa e o `Hermes CI` fica verde.
+
+4. **Faça o merge.** O Argo CD (ou o mecanismo de deploy do seu time) aplica o overlay. Depois, o
    Hermes faz a **liberação**: tag Git, tag `vX.Y.Z` na imagem e GitHub Release. Detalhes no
    [tutorial](../tutoriais/do-zero-ao-prod.md).
 
@@ -169,7 +179,7 @@ Passos:
   resumo do job.
 - No PR de produção, o achado `PRD001` some e o `Hermes CI` fica verde.
 - Depois do merge de produção, aparecem a tag Git `<alvo>/vX.Y.Z` e a GitHub Release de cada
-  target liberado.
+  target liberado (menos os que vieram com o aviso `REL003`).
 - No [portal](ler-portal.md), a candidata aparece como "aceita", depois "em prod" e "liberada".
 
 ## Quem pode aprovar
@@ -277,6 +287,7 @@ Veja [Afrouxar o ciclo](../explicacao/governanca-da-base.md#afrouxar-o-ciclo-ped
 | `APR001` junto do `PRD001` ou `ACE001` | O aprovador é um time e o CI não lê os membros | Configure o [App Hermes Leitura](configurar-apps.md) ou liste os usuários |
 | Aprovei, e o check voltou a ficar vermelho | A revisão foi descartada, alguém pediu mudanças ou chegou commit novo (a aprovação vale só para o último). Só comentar não anula | Aprove de novo |
 | `REL002` no PR de prod | Há um digest em prod que não está numa candidata aceita (PR editado à mão, por exemplo) | Não edite overlays de prod à mão. Deixe o Hermes abrir o PR a partir da candidata |
+| `REL003` (aviso) "vai para produção sem tag nem Release" | A versão do target já foi liberada com outro conteúdo: a imagem mudou só com `chore:`, `docs:` ou `ci:` (desde a v0.36.0) | Não bloqueia. Se era só manutenção, siga. Para versão nova, o próximo PR do target com título `fix:` ou `feat:`. Veja [REL003](diagnosticar-hermes-ci.md#rel003-a-versao-ja-foi-liberada) |
 | `REL001` | O PR altera ou apaga algo em `infra/releases/` | Esses arquivos são imutáveis. Desfaça a mudança |
 | A candidata sumiu (PR fechado com a etiqueta `hermes:substituido`) | Uma candidata mais nova a substituiu | Valide a candidata nova |
 | O PR da candidata não aparece | Prod está congelado em `ciclo.entrega.pausar`, o smoke de `homolog` falhou, ou `homolog` e prod já têm os mesmos digests | Veja o log do job de promoção no Actions |

@@ -40,6 +40,7 @@ candidata nem a liberação.
 
 - A versão parte da última tag **estável** do target. Pré-releases não contam.
 - Se a tag já existe em outro commit, o target é pulado sem gravar nada. Reexecutar é seguro.
+  Desde a v0.36.0, a candidata e o PR de produção avisam isso antes do merge (`REL003`).
 - O CHANGELOG são as notas dos Releases, não um arquivo no repositório.
 
 ## Tags do engine
