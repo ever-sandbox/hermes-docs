@@ -99,6 +99,7 @@ alguém de `aprovadores_padrao` da org (`GOV010`). Não contam o autor nem quem 
 | **Ampliar** `aprovadores`, `aceite`, `declarantes` ou aprovadores de hotfix. Lista vazia conta como a padrão da org | Tirar pessoas |
 | Ligar o hotfix ou as linhas de manutenção, aumentar o prazo do pós-mortem, dispensar o incidente | Desligar ou encurtar |
 | Desligar o `smoke`, tirar o check de um target que existe ou o `contem` dele | Acrescentar checks |
+| Desligar a [confirmação da implantação](../referencia/hermes-yml.md#cicloimplantacao) num ambiente que a tinha (desde a v0.35.0) | Ligar |
 | Ligar ou renovar o `modo_dev` | Encurtar ou apagar |
 
 Só o modo dev **da org** permite a etiqueta `hermes:aprovado` aqui. A adoção (base sem `hermes.yml`)

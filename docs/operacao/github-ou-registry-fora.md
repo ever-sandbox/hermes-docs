@@ -22,6 +22,8 @@ O `Hermes CI` mostra `INF001` ou código 4, jobs não iniciam, ou imagens não b
 | Registry | Build não publica (`INF001`); um pod novo pode não conseguir baixar a imagem. Pods no ar seguem | Evite reiniciar pods. Espere e reexecute |
 | Sigstore (assinatura) | `SIG001` ao assinar ou `SIG002` ao conferir | Espere e reexecute |
 | Só um scanner ou download | `INF001` naquele gate | Reexecute o job |
+| Limite de taxa da API do GitHub | Desde a v0.35.0, o Hermes espera o que o GitHub pede (até 2 minutos por vez) e repete, inclusive escritas: o job só demora mais. Se o GitHub pede mais que isso, falha na hora | Reexecute depois do horário que o erro indica |
+| O CD (Argo CD) parado | Com a [confirmação da implantação](../explicacao/promocao-por-pr.md#como-o-hermes-sabe-que-o-cluster-aplicou) ligada, as promoções param com `DPL001` no prazo. Nada volta sozinho | Conserte o CD; o próximo push na `main` reavalia |
 
 ## Passo a passo
 

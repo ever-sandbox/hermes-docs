@@ -52,7 +52,7 @@ Um comentário de CI aprovado, com um aviso, fica assim no Markdown (no GitHub, 
 formatado, com cores e ícones):
 
 ```markdown
-<h3><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.34.0/assets/hermes-icon.png" width="26" height="26" align="top" alt="Hermes"> Hermes · ✅ CI aprovado</h3>
+<h3><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.35.0/assets/hermes-icon.png" width="26" height="26" align="top" alt="Hermes"> Hermes · ✅ CI aprovado</h3>
 <sub><b>ACME</b> · commit <code>a1b2c3d</code> · nível <b>wood</b> · modo <b>block</b></sub>
 
 <!-- hermes:relatorio -->
@@ -96,7 +96,7 @@ formatado, com cores e ícones):
 </details>
 
 ---
-<sub><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.34.0/assets/hermes-icon.png" width="14" height="14" align="top" alt="Hermes"> Hermes v0.34.0 · ACME · <a href="https://github.com/acme/loja/actions/runs/123456789">execução</a> · <a href="https://docs.acme.example.com/hermes/">documentação</a></sub>
+<sub><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.35.0/assets/hermes-icon.png" width="14" height="14" align="top" alt="Hermes"> Hermes v0.35.0 · ACME · <a href="https://github.com/acme/loja/actions/runs/123456789">execução</a> · <a href="https://docs.acme.example.com/hermes/">documentação</a></sub>
 ```
 
 Leia de cima para baixo:
@@ -244,6 +244,26 @@ Para consertar:
     Como os outros gates, ele segue o `seguranca.modo`: em `warn` vira aviso e em `observe` só
     informa.
 
+## DPL001: a implantação não foi confirmada
+
+Desde a v0.35.0, só com `implantacao.confirmar` ligado
+([o que é](../explicacao/promocao-por-pr.md#como-o-hermes-sabe-que-o-cluster-aplicou)). Aparece no
+job **entrega** de um push na `main`, depois do merge de uma promoção ou de um rollback, e não no seu
+PR. O `Hermes CI` do commit fica vermelho, o Hermes comenta no PR que foi mergeado e avisa no Teams.
+Nada segue (smoke, próximo PR, Release) e nada volta sozinho.
+
+A mensagem diz qual dos três casos foi:
+
+| Mensagem | O que houve | O que fazer |
+|---|---|---|
+| `o CD informou 'failure' na implantação de a1b2c3d` | O CD tentou aplicar e falhou: sincronização com erro, pod em CrashLoop, imagem que não baixa | Abra o link da mensagem (o log do CD) e corrija o ambiente. Se a versão nova é o problema, [faça rollback](rollback.md) |
+| `não foi confirmada em 15 min` | Nenhum aviso chegou no prazo: CD parado, notificação mal configurada, App do CD sem permissão | Veja a aba **Deployments** do repositório. Confira o CD e a notificação ([Argo CD](cluster-local.md#avisar-o-hermes-que-a-promocao-foi-implantada)) |
+| `sem acesso aos Deployments` | O caller não concede `deployments: read` ao job de entrega | Acrescente `deployments: read` em `permissions` do caller (veja o [caller de referência](../referencia/workflows.md)) |
+
+Depois de consertar, **não precisa abrir PR nenhum**: o próximo push na `main` (ou rodar de novo a
+entrega no run que falhou: **Re-run failed jobs**) reavalia. O prazo conta do merge, então a retomada consulta uma vez, sem
+esperar de novo.
+
 ## Casos comuns
 
 | O que aparece | Causa provável | Correção |
@@ -291,6 +311,9 @@ Para consertar:
 | `⚠ usando o PAT de reserva` | O App não está configurado, ou a emissão do token falhou (o texto diz qual) | Não trava. Avise a plataforma |
 | `✗ rode a partir da branch padrão` | Rollback ou promoção disparados em outra branch (desde a v0.32.0) | Em **Run workflow**, escolha a `main` |
 | O workflow nem inicia (**Startup failure**) depois de subir para a v0.32.0 | Falta `pull-requests: write` nas permissões do caller | Copie o bloco do [caller de referência](../referencia/workflows.md) |
+| O workflow nem inicia (**Startup failure**) depois de subir para a v0.35.0 | Falta `deployments: read` nas permissões do caller. Vale mesmo com a confirmação da implantação desligada | Acrescente `deployments: read` em `permissions` (o `hermes doctor` acusa) |
+| `DPL001` na entrega | O cluster não confirmou a promoção (desde a v0.35.0) | Veja [acima](#dpl001-a-implantacao-nao-foi-confirmada) |
+| Um job fica parado alguns minutos e depois segue | O GitHub pediu para esperar (limite de taxa da API). Desde a v0.35.0, o Hermes espera o que o GitHub pede (até 2 minutos por vez) e repete a chamada, até duas vezes | Nada. Se o GitHub pedir mais de 2 minutos, o Hermes falha na hora: reexecute mais tarde |
 | Código 2 ao reexecutar (**Re-run**) um run antigo do PR | Desde a v0.34.0, o Hermes relê o PR. O evento é de outro commit, o PR mudou de base, ou o `hermes.yml` ou o `.hermes/waivers.yml` da base mudou desde então | Não reexecute o antigo: atualize a branch do PR (**Update branch**), ou feche e reabra |
 | `✗ nada promovido` na entrega | O relatório do job anterior não bate com a impressão digital, o commit ou a execução | Reexecute **todos** os jobs (**Re-run all jobs**) |
 | O `Hermes CI` não aparece num PR para outra branch que não a `main` | Desde a v0.32.0, só é publicado contra a branch padrão ou linha ligada | Mude a base do PR para a `main` |

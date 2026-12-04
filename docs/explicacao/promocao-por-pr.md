@@ -185,7 +185,9 @@ fechado **sem** `hermes:substituido` foi fechado por uma pessoa.
 Validar que o target sobe e poder voltar em minutos faz parte do padrão. Quando uma promoção entra
 num ambiente com `smoke: true`, o Hermes chama o health do target (`alvos.smoke` no `hermes.yml`):
 
-- **com `urls` para o ambiente:** chama o ambiente real;
+- **com `urls` para o ambiente:** chama o ambiente real. Ligue a
+  [confirmação da implantação](#como-o-hermes-sabe-que-o-cluster-aplicou) (desde a v0.35.0): sem
+  ela, o smoke pode chamar o ambiente antes de o cluster aplicar e testar a versão anterior;
 - **sem `urls`:** sobe a imagem promovida (pelo digest) num contêiner e chama o health dela. Isso
   valida a imagem, não o ambiente.
 
@@ -223,6 +225,67 @@ Cada target responde pelo que mudou:
 !!! note "Primeira promoção depois de subir para a v0.34.0"
     O que ainda espera o próximo ambiente é testado uma vez a mais: os commits de engines anteriores
     não têm a marca de "entrega concluída".
+
+## Como o Hermes sabe que o cluster aplicou
+
+Desde a v0.35.0. O merge do PR de promoção só muda o Git. Quem aplica no cluster é o CD (Argo CD,
+Flux ou um script), que lê o Git no ritmo dele: o Argo CD, por exemplo, olha a cada minuto ou mais.
+O Hermes roda segundos depois do merge. Sem um aviso, ele não sabe se a versão nova já está no ar,
+e duas coisas podem dar errado:
+
+- com `urls` no smoke, o Hermes chama o ambiente real **antes** da troca: a versão **anterior**
+  responde 200, e a cadeia segue sem a nova ter sido testada;
+- em produção, a tag e a Release saem no merge, mesmo se o pod nunca subiu.
+
+A solução é o CD **avisar no próprio repositório**, com um
+[GitHub Deployment](../referencia/glossario.md#github-deployment): "apliquei o commit `a1b2c3d` em
+`dev`". Com `implantacao.confirmar: true` no [`hermes.yml`](../referencia/hermes-yml.md#cicloimplantacao)
+(ou na org), o Hermes espera esse aviso antes de seguir.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant GH as GitHub
+    participant H as Hermes (job entrega)
+    participant CD as CD (Argo CD)
+    GH->>H: merge do PR "promover dev"
+    H->>GH: há um Deployment "success" de dev? (a cada 15 s, até o prazo)
+    CD->>GH: lê a main e aplica no cluster
+    CD->>GH: Deployment dev/loja-api, commit a1b2c3d, "success"
+    H->>GH: smoke, depois o PR "promover homolog"
+```
+
+O que conta como confirmação:
+
+- um Deployment com estado `success` do commit promovido **ou de um commit mais novo da `main`**
+  (o CD aplica a ponta, e ela ainda leva o que este commit trouxe);
+- com `environment` igual ao nome do ambiente (`dev`) ou ao ambiente e o target (`dev/loja-api`),
+  para **cada** target cujo arquivo do ambiente o merge mudou. Se só o `hermes-origem.yaml` mudou,
+  nada vai ao cluster e não há espera;
+- Deployment de um commit mais antigo, ou de fora da `main`, não conta.
+
+O que acontece em cada caso:
+
+| O CD disse | O que o Hermes faz |
+|---|---|
+| `success` | Segue: smoke, próximo passo e, em produção, tag e Release |
+| `failure` ou `error` (e nenhum `success`) | Para com [`DPL001`](../referencia/regras.md#entrega-e-producao) |
+| Nada, até o fim de `prazo_minutos` (padrão 15, máximo 30, contado do merge) | Para com `DPL001` |
+
+Com `DPL001`, **nada segue** (sem smoke, sem próximo PR, sem Release), o Hermes avisa no Teams
+(evento `falha`) e comenta no PR do merge, e o `Hermes CI` do commit fica vermelho. **Não há rollback
+automático**: um aviso que não chegou não prova que o app está ruim (pode ser o CD parado ou a
+notificação mal configurada). Conserte a causa; o próximo push na `main` reavalia e, como o prazo
+conta do merge, consulta uma vez sem esperar de novo. Vale também depois do merge de um rollback.
+
+!!! note "Um sinal para ver, não uma tranca"
+    Quem tem escrita no repositório consegue postar um Deployment. Por isso o aviso serve para o
+    Hermes saber o que está no ar, não para controlar quem entrega: os controles de produção
+    continuam sendo a candidata, o aceite e a aprovação. De bônus, a aba **Deployments** do
+    repositório mostra o que foi aplicado em cada ambiente e quando.
+
+Para ligar com o Argo CD, veja
+[Avisar o Hermes que a promoção foi implantada](../guias/cluster-local.md#avisar-o-hermes-que-a-promocao-foi-implantada).
 
 ## Rollback: voltar também é um PR
 

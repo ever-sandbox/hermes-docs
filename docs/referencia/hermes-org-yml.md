@@ -14,7 +14,7 @@ mora aqui.
 version: 1
 engine:
   repo: acme/hermes-engine
-  ref: hermes/v0.34.0
+  ref: hermes/v0.35.0
 registry: ghcr.io/acme
 runner: ubuntu-latest
 aprovadores_padrao: [acme*plataforma]
@@ -46,6 +46,9 @@ identidade:                     # opcional (desde a v0.22.0)
 #   teams:
 #     canal: plataforma
 #     eventos: [aprovacao_pendente, falha, hotfix, rollback]
+# implantacao:                 # opcional (desde a v0.35.0): esperar o CD confirmar a promoção
+#   confirmar: true
+#   prazo_minutos: 15
 ```
 
 ## Campos
@@ -82,10 +85,12 @@ identidade:                     # opcional (desde a v0.22.0)
 | `identidade.nome` | texto 1–60 | não | nome da org no GitHub | Nome da organização no cabeçalho e no rodapé dos textos do Hermes |
 | `identidade.icone` | URL `https://` | não | ícone do engine | Ícone (PNG ou SVG, quadrado) do cabeçalho e do rodapé |
 | `identidade.documentacao` | URL `https://` | não | sem link | Documentação do Hermes para os devs, linkada no rodapé |
+| `implantacao.confirmar` | bool | não | `false` | Padrão da org para a [confirmação da implantação](hermes-yml.md#cicloimplantacao): antes do smoke, do próximo passo e da Release, esperar o GitHub Deployment `success` que o CD posta. O `hermes.yml` sobrescreve (`ciclo.implantacao` e cada ambiente) (desde a v0.35.0) |
+| `implantacao.prazo_minutos` | 1–30 | não | `15` | Minutos, contados do merge, para a confirmação chegar. Esgotado: `DPL001` (desde a v0.35.0) |
 
 !!! warning "Campo novo? Primeiro os repositórios, depois a org"
     O arquivo é lido em modo estrito: um engine antigo **recusa** um campo que não conhece, e o CI
-    daquele repositório para. Só publique `quatro_olhos`, `modo_dev_total_dias`, `permitir_pat`, `linhas_de_manutencao` ou `notificacoes`
+    daquele repositório para. Só publique `implantacao`, `quatro_olhos`, `modo_dev_total_dias`, `permitir_pat`, `linhas_de_manutencao` ou `notificacoes`
     quando **todos** os repositórios usarem um engine que os conheça. Veja
     [Atualizar e voltar a versão do engine](../operacao/versao-do-engine.md).
 

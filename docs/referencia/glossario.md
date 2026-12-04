@@ -252,6 +252,14 @@ repositórios escolhidos e emite tokens que duram no máximo uma hora. O Hermes 
 Governanca e Leitura. É como um crachá de serviço, em vez do crachá de uma pessoa. Veja
 [Criar os GitHub Apps](../guias/configurar-apps.md).
 
+## GitHub Deployment
+
+Um registro no repositório que diz "o commit tal foi aplicado no ambiente tal", com um estado
+(`success`, `failure`, `error`). Quem cria é o CD (por exemplo, o Argo CD). Desde a v0.35.0, com
+`implantacao.confirmar` ligado, o Hermes espera o `success` antes de seguir a cadeia (`DPL001`, se
+não chega). Aparece na aba **Deployments** do repositório. Veja
+[Como o Hermes sabe que o cluster aplicou](../explicacao/promocao-por-pr.md#como-o-hermes-sabe-que-o-cluster-aplicou).
+
 ## Hash de conteúdo
 
 Uma impressão digital dos **arquivos** de um target e das bibliotecas que ele usa. Mesmos

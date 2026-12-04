@@ -198,6 +198,11 @@ Saiba mais: [Cache por conteúdo](../explicacao/cache-por-conteudo.md).
 Depois do merge, a ferramenta de deploy do cluster (por exemplo, Argo CD) aplica a mudança. O
 Hermes só muda o arquivo no Git.
 
+!!! tip "Esperar o cluster aplicar (desde a v0.35.0)"
+    Com `implantacao.confirmar: true` no `hermes.yml`, o Hermes espera o Argo CD avisar que aplicou
+    (um GitHub Deployment `success`) antes do smoke e do próximo PR. Sem o aviso no prazo, ele para
+    com `DPL001`. Veja [Como o Hermes sabe que o cluster aplicou](../explicacao/promocao-por-pr.md#como-o-hermes-sabe-que-o-cluster-aplicou).
+
 ### 6. Smoke em dev
 
 - **Quem age:** o Hermes, sozinho (se o ambiente tem `smoke: true`).
@@ -243,7 +248,7 @@ A descrição do PR da candidata diz tudo o que o QA precisa: o caminho, as etiq
 aceite e as imagens. No Markdown, ela fica assim (no GitHub, aparece formatada):
 
 ```markdown
-<h3><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.34.0/assets/hermes-icon.png" width="26" height="26" align="top" alt="Hermes"> Hermes · Candidata 3 para prod</h3>
+<h3><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.35.0/assets/hermes-icon.png" width="26" height="26" align="top" alt="Hermes"> Hermes · Candidata 3 para prod</h3>
 <sub><b>ACME</b> · foto congelada do que vai para produção</sub>
 
 > [!IMPORTANT]
@@ -274,7 +279,7 @@ ghcr.io/acme/loja-api@sha256:e6209169297c7e74f184bab25c881fa46f381f244199499b304
 </details>
 
 ---
-<sub><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.34.0/assets/hermes-icon.png" width="14" height="14" align="top" alt="Hermes"> Hermes v0.34.0 · ACME · <a href="https://github.com/acme/loja/actions/runs/123456789">execução</a> · <a href="https://docs.acme.example.com/hermes/">documentação</a> · aberto automaticamente: não edite os arquivos deste PR à mão</sub>
+<sub><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.35.0/assets/hermes-icon.png" width="14" height="14" align="top" alt="Hermes"> Hermes v0.35.0 · ACME · <a href="https://github.com/acme/loja/actions/runs/123456789">execução</a> · <a href="https://docs.acme.example.com/hermes/">documentação</a> · aberto automaticamente: não edite os arquivos deste PR à mão</sub>
 ```
 
 O cabeçalho mostra que é o Hermes e de qual organização. A caixa **IMPORTANT** diz o que se
@@ -539,6 +544,7 @@ produção e até o rollback. Lendo o histórico, você vê a história completa
 | `BLD001` no seu PR | O build da imagem (sem publicar) quebrou: `Dockerfile` errado, arquivo que não existe, imagem base errada | Rode `docker build -f <target>/Dockerfile .` na raiz do repo, corrija e faça push |
 | Produção quebrada e a correção não pode esperar | O ciclo normal leva horas ou dias até `prod` | Rollback primeiro; depois, se preciso, [hotfix](../guias/hotfix.md) |
 | Smoke falhou | PR de rollback aberto, cadeia parada | Corrija num PR novo |
+| `DPL001` depois de um merge de promoção | Com a confirmação da implantação ligada, o cluster não avisou que aplicou (ou avisou que falhou). Nada segue e nada volta sozinho (desde a v0.35.0) | Veja [Diagnosticar o Hermes CI](../guias/diagnosticar-hermes-ci.md#dpl001-a-implantacao-nao-foi-confirmada) |
 
 ## Próximos passos
 

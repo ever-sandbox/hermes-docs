@@ -63,6 +63,57 @@ flowchart LR
 
 6. Quando terminar: `./down.sh`.
 
+## Avisar o Hermes que a promoção foi implantada
+
+Desde a v0.35.0. Opcional. Sem aviso, o Hermes não sabe quando o Argo CD aplicou a promoção (veja
+[Como o Hermes sabe que o cluster aplicou](../explicacao/promocao-por-pr.md#como-o-hermes-sabe-que-o-cluster-aplicou)).
+O **Argo CD Notifications**, que já vem com o Argo CD, posta um **GitHub Deployment** no repositório
+para cada Application:
+
+| Campo | Valor |
+|---|---|
+| `ref` | o commit da `main` que o Argo CD sincronizou |
+| `environment` | `<ambiente>/<target>`, das etiquetas `hermes/env` e `hermes/target` da Application |
+| estado | `success` quando sincronizou e ficou `Healthy`; `failure` quando a sincronização falhou ou a saúde ficou `Degraded` |
+
+1. Crie uma **GitHub App do CD**, separada das Apps do Hermes, com a permissão de repositório
+   **Deployments: Read and write**, e instale nos repositórios. Guarde o App ID, o Installation ID
+   e a chave privada (`.pem`) **fora** do repositório.
+2. Suba o cluster com as três variáveis. A chave só vai para um Secret dentro do cluster:
+
+    ```bash
+    cd hermes-engine/examples/cluster-local
+    CD_APP_ID=<app-id> CD_APP_INSTALLATION_ID=<installation-id> CD_APP_KEY_FILE=~/cd-app.pem \
+      GHCR_TOKEN="$(gh auth token)" ./up.sh
+    ```
+
+    O `up.sh` configura o serviço `github` do Argo CD Notifications, os modelos e gatilhos
+    `hermes-implantado` e `hermes-falhou`, e assina cada Application.
+
+3. Ligue a espera no `hermes.yml` do repositório, num PR (o padrão é desligado):
+
+    ```yaml
+    ciclo:
+      implantacao: {confirmar: true, prazo_minutos: 15}
+    ```
+
+4. Faça o merge de uma promoção. Na aba **Deployments** do repositório aparece, por exemplo,
+   `dev/loja-api` com o commit do merge. Pelo terminal:
+
+    ```bash
+    gh api repos/acme/loja/deployments --jq '.[] | [.environment, .sha[:7]] | @tsv'
+    ```
+
+    O log do job **entrega** mostra `implantação de a1b2c3d confirmada em dev (loja-api)`.
+
+!!! warning "Dois detalhes no seu próprio Argo CD"
+    Se você configurar o Notifications à mão (fora do `up.sh`), o modelo precisa de
+    `requiredContexts: []`, senão o GitHub recusa o Deployment enquanto o `Hermes CI` do commit não
+    termina, e de `autoMerge: false`, senão o GitHub tenta fazer merge da branch padrão no commit.
+    Não use `hermes-entrega` como nome de ambiente: é o environment do job de entrega.
+
+Flux e scripts também servem: o Hermes não conhece o CD, só lê o GitHub Deployment.
+
 ## Como saber que deu certo
 
 - `./status.sh` mostra `Synced` e `Healthy`, e o digest do pod é igual ao do overlay na `main`.
@@ -77,3 +128,4 @@ flowchart LR
 | `ImagePullBackOff` com `unauthorized` | As imagens são privadas: rode o `up.sh` com `GHCR_TOKEN` |
 | Um ambiente segue `Degraded` depois de corrigir o Dockerfile | A correção só chega com a imagem nova. Promova até esse ambiente (o deploy antigo continua com a imagem velha) |
 | App `Progressing` para sempre | O pod não fica pronto. Veja `kubectl describe pod` no namespace `<repo>-<ambiente>` |
+| `DPL001` no Hermes: implantação não confirmada | O `up.sh` rodou sem as variáveis `CD_APP_*`, a App do CD não tem Deployments: write ou não está instalada no repositório, ou a Application não sincronizou (veja `./status.sh`) |

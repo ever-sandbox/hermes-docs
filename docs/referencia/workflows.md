@@ -26,12 +26,13 @@ permissions:
   packages: write
   pull-requests: write   # comentário do relatório no PR
   id-token: write        # assinatura das imagens
+  deployments: read      # confirmação da implantação pelo CD (desde a v0.35.0)
 
 jobs:
   hermes:
-    uses: acme/hermes-engine/.github/workflows/ci.yml@hermes/v0.34.0
+    uses: acme/hermes-engine/.github/workflows/ci.yml@hermes/v0.35.0
     with:
-      engine-ref: hermes/v0.34.0
+      engine-ref: hermes/v0.35.0
     secrets:
       HERMES_ENTREGA_CHAVE: ${{ secrets.HERMES_ENTREGA_CHAVE }}   # App Hermes Entrega
       hermes-token: ${{ secrets.HERMES_PAT }}                     # PAT de reserva
@@ -65,6 +66,7 @@ também repassam o `HERMES_LEITURA_CHAVE`, usado só com o `.github` privado.
     | v0.32.0: comentário e Apps | `pull-requests: write` (sem ela o GitHub **recusa iniciar** o workflow), `HERMES_ENTREGA_CHAVE`, `HERMES_LEITURA_CHAVE` e o bloco `on:` novo |
     | v0.33.0: rollback por target e digest | `target` e `digest` no `hermes-rollback.yml` (opcional). No caller do CI, nada |
     | v0.34.0: `.github` privado | `HERMES_LEITURA_CHAVE` no `hermes-promover.yml` e no `hermes-rollback.yml`, só se o `.github` é privado. A descrição nova do `target` do rollback (vazio = os da última promoção; `*` = todos) é opcional |
+    | v0.35.0: implantação confirmada | `deployments: read` em `permissions` do caller de CI (`hermes.yml`). **Obrigatória**: sem ela o GitHub **recusa iniciar** o workflow, mesmo com a confirmação desligada. Nos outros dois callers, nada |
 
     O `hermes doctor` confere a versão, as permissões e os secrets repassados. A ordem completa está
     em [Atualizar e voltar a versão do engine](../operacao/versao-do-engine.md).
@@ -80,7 +82,7 @@ recusado.
 | `plan` | `plano e gates` | `hermes ci --execute`: plano, build e gates. É o único que roda código do PR | Nenhuma: sem token de automação e sem assinatura |
 | `comentario` | `comentário no PR` | `hermes comment`, só em PR. Nunca reprova | `pull-requests: write` |
 | `assinar` | `assinatura` | `hermes assinar`: assina os digests do relatório. Só em push que entrega | `id-token: write` |
-| `entrega` | `entrega` | `hermes promote`: abre os PRs, tags e Releases. Só em push que entrega. Desde a v0.33.0, lê também os status dos commits (`statuses: read`, que o caller já concede) | Environment `hermes-entrega` (App) ou PAT de reserva |
+| `entrega` | `entrega` | `hermes promote`: abre os PRs, tags e Releases. Só em push que entrega. Desde a v0.33.0, lê também os status dos commits (`statuses: read`, que o caller já concede). Desde a v0.35.0, lê os GitHub Deployments do CD (`deployments: read`, com o `GITHUB_TOKEN`) | Environment `hermes-entrega` (App) ou PAT de reserva |
 | `hermes-ci` | `Hermes CI` | Roda sempre e publica o commit status `Hermes CI` com `hermes status` | `statuses: write` |
 
 ```mermaid

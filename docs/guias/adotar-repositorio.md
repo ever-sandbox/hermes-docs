@@ -144,6 +144,7 @@ flowchart TD
 | `doctor`: `caller usa X e hermes.yml diz Y; alinhe` | A versão do engine no caller é diferente da de `engine.ref` no `hermes.yml` | Deixe as duas iguais |
 | `doctor`: `caller sem 'id-token: write'` | Sem essa permissão, o gate `signature` não assina as imagens | Adicione `id-token: write` em `permissions` do caller |
 | `doctor`: `caller sem 'pull-requests: write'` | Sem essa permissão o GitHub recusa iniciar o workflow (desde a v0.32.0) | Copie o bloco `permissions` do [caller de referência](../referencia/workflows.md) |
+| `doctor`: `caller sem 'deployments: read'` | Sem essa permissão o GitHub recusa iniciar o workflow (desde a v0.35.0) | Copie o bloco `permissions` do [caller de referência](../referencia/workflows.md) |
 | Código 4: `O Hermes não avalia sem a configuração da org` | O `.github` da org não existe ou não é legível | Veja [Preparar uma org nova](preparar-org.md) |
 | `doctor`: `nenhum alvo encontrado` | Nenhum marcador de stack (`.csproj`, `pom.xml`, `build.gradle`, `angular.json`) | Confira se o target está no repositório e tem o marcador |
 | `doctor`: aviso em `padrão` | Target fora de `apps/<categoria>/` ou `shared/libraries/` | Não bloqueia. Mova para o padrão quando puder |

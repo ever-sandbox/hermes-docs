@@ -103,7 +103,7 @@ Imagens
 
 ▶ Referências completas (imagem@digest)
 ─────────────────────────────────────────────
-Hermes v0.34.0 · ACME · execução · documentação · aberto automaticamente:
+Hermes v0.35.0 · ACME · execução · documentação · aberto automaticamente:
 não edite os arquivos deste PR à mão
 ```
 

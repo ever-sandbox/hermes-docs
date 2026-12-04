@@ -50,7 +50,7 @@ alvos:
       caminho: /health
 
 engine:
-  ref: hermes/v0.34.0
+  ref: hermes/v0.35.0
 
 modo_dev:                     # opcional; só vale se a org permitir
   expira: 2027-02-28
@@ -79,6 +79,7 @@ modo_dev:                     # opcional; só vale se a org permitir
 | `entrega.pausar` | lista de nomes | `[]` | Ambientes congelados. Veja [abaixo](#cicloentregapausar) |
 | `linhas_de_manutencao` | bool ou nulo | `null` | Liga as [linhas de manutenção](../guias/linha-de-manutencao.md) `release/<alvo>/X.Y`. Vazio herda a org; exige o hotfix ligado (desde a v0.31.0) |
 | `hotfix` | objeto ou nulo | `null` | Quem declara e aprova hotfix, e o prazo do pós-mortem. Veja [abaixo](#ciclohotfix) |
+| `implantacao` | objeto ou nulo | `null` (herda a org) | Esperar o cluster confirmar a promoção antes de seguir, em todos os ambientes. Veja [abaixo](#cicloimplantacao) (desde a v0.35.0) |
 
 ### `ciclo.ambientes[]`
 
@@ -91,6 +92,7 @@ modo_dev:                     # opcional; só vale se a org permitir
 | `producao` | bool | `false` | Exige candidata aceita (`ACE001`, `REL002`) e aprovação (`PRD001`) |
 | `aprovadores` | lista (máx. 50) | `[]` | Quem aprova produção. Usuário do GitHub ou `<org>*<time>` |
 | `aceite` | lista (máx. 50) | `[]` | Produção: quem aceita a candidata (UAT). Vazio usa `aprovadores` |
+| `implantacao` | objeto ou nulo | `null` (herda o ciclo) | A [confirmação da implantação](#cicloimplantacao) só deste ambiente (desde a v0.35.0) |
 
 !!! note "`aprovadores` vazio"
     Em ambiente de produção, a lista vazia herda os `aprovadores_padrao` da org (desde a v0.20.2).
@@ -168,6 +170,40 @@ O hotfix sai da `main`. Para corrigir **só** a versão que está em produção,
 [linha de manutenção](../guias/linha-de-manutencao.md) (`linhas_de_manutencao`, desligada por
 padrão, desde a v0.31.0).
 
+### `ciclo.implantacao`
+
+Desde a v0.35.0. O merge de uma promoção só muda o Git; quem aplica no cluster é o CD (Argo CD,
+Flux, um script), no ritmo dele. Com `confirmar: true`, o Hermes **espera o CD avisar** que aplicou
+antes de rodar o smoke, abrir o próximo passo ou criar a Release. Como funciona em
+[Como o Hermes sabe que o cluster aplicou](../explicacao/promocao-por-pr.md#como-o-hermes-sabe-que-o-cluster-aplicou).
+
+| Campo | Tipo | Padrão | Descrição |
+|---|---|---|---|
+| `confirmar` | bool ou nulo | `false` | Espera um GitHub Deployment `success` do commit, com `environment` igual ao nome do ambiente (`dev`) ou ao ambiente e o target (`dev/loja-api`) |
+| `prazo_minutos` | inteiro 1–30 ou nulo | `15` | Minutos, contados do merge, para a confirmação chegar. Esgotado: [`DPL001`](regras.md#entrega-e-producao) |
+
+O valor vem do mais específico, **campo a campo**: o ambiente (`ciclo.ambientes[].implantacao`),
+depois o ciclo (`ciclo.implantacao`), depois a org (`implantacao` no
+[`hermes-org.yml`](hermes-org-yml.md)). Sem nenhum, fica desligado.
+
+```yaml
+ciclo:
+  implantacao: {confirmar: true, prazo_minutos: 15}   # todos os ambientes
+  ambientes:
+    - nome: dev
+      automatico: true
+      implantacao: {confirmar: false}                  # dev não espera
+    - nome: homolog
+      promove_de: dev
+      smoke: true
+```
+
+!!! warning "Só ligue com o CD avisando"
+    Sem ninguém postando o GitHub Deployment, toda promoção para no prazo com `DPL001`. Configure o
+    CD primeiro: veja [Avisar o Hermes com o Argo CD](../guias/cluster-local.md#avisar-o-hermes-que-a-promocao-foi-implantada).
+    Desligar a confirmação num ambiente que a tinha afrouxa o ciclo e pede um aprovador da org
+    (`GOV010`).
+
 ## `seguranca`
 
 | Campo | Tipo | Padrão | Descrição |
@@ -193,7 +229,7 @@ em relação à base (`GOV009`).
 | `porta` | inteiro 1–65535 | — | Porta do health |
 | `caminho` | caminho | `/health` | Caminho HTTP |
 | `contem` | texto | `null` | Texto esperado na resposta |
-| `urls` | mapa ambiente → URL | `{}` | URL base por ambiente. Sem URL, o Hermes sobe a imagem por digest num contêiner |
+| `urls` | mapa ambiente → URL | `{}` | URL base por ambiente. Sem URL, o Hermes sobe a imagem por digest num contêiner. Com URL, ligue a [confirmação da implantação](#cicloimplantacao): sem ela, o smoke pode testar a versão anterior |
 
 O smoke só roda em ambientes com `smoke: true` e para targets listados aqui. Ligar `smoke` num
 ambiente sem listar nenhum target não testa nada: o Hermes avisa com `CFG014` (desde a v0.32.0).

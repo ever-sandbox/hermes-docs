@@ -116,7 +116,7 @@ hermes doctor [--repo DIR] [--org hermes-org.yml]
 |---|---|
 | `git` | Repositório com histórico completo |
 | `contratos` | `hermes.yml` e waivers válidos |
-| `caller` | `.github/workflows/hermes.yml` existe, chama o workflow do engine na versão do `hermes.yml` e tem `id-token: write` e, desde a v0.32.0, `pull-requests: write` |
+| `caller` | `.github/workflows/hermes.yml` existe, chama o workflow do engine na versão do `hermes.yml` e tem `id-token: write`, desde a v0.32.0 `pull-requests: write` e, desde a v0.35.0, `deployments: read` |
 | `promover` | Existe o `hermes-promover.yml` (aviso) |
 | `teams` | Os callers repassam os secrets do Teams (aviso) |
 | `app` | Os callers repassam a chave do App Hermes Entrega (aviso, desde a v0.32.0) |
@@ -190,6 +190,7 @@ na `main`:
 | Merge do PR de produção | Libera: tag Git, tag `vX.Y.Z` na imagem e GitHub Release. Desde a v0.34.0, a marca de "liberado" é o **Release**: se a execução morre entre a tag e o Release, o push seguinte termina |
 | Smoke falhou | Abre o PR de rollback só dos targets que falharam e não abre a etapa seguinte deles. Desde a v0.34.0, o smoke testa só o que a promoção mudou (e o que ficou sem teste) |
 | Merge de um rollback | Suspende a cadeia até o próximo build e roda o smoke dos targets que voltaram (desde a v0.33.0; falha só avisa) |
+| Merge de promoção ou rollback com [`implantacao.confirmar`](hermes-yml.md#cicloimplantacao) | **Antes** do smoke, do próximo passo e da Release, espera o GitHub Deployment `success` que o CD posta (consulta a cada 15 s, até `prazo_minutos` contados do merge). Sem ele: `DPL001`, sai com 1 e nada segue, sem rollback automático (desde a v0.35.0) |
 
 Desde a v0.33.0 ([ADR 0028](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0028-entrega-reconciliada.md)), tudo é calculado da **ponta da
 `main` na hora da entrega**:
