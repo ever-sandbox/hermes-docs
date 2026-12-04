@@ -57,7 +57,7 @@ entender isso antes de começar, leia [o ciclo do Hermes](../comece-aqui/o-ciclo
 | [`uv`](https://docs.astral.sh/uv/) | Instala o CLI `hermes` |
 | O repositório do engine acessível pela org (`<org>/hermes-engine` ou uma cópia) | Os workflows reutilizáveis e o CLI vêm dele |
 | Um repositório com **um target** e um `Dockerfile` | O que vamos entregar (veja abaixo) |
-| Um token de automação (PAT) | O secret `HERMES_PAT`, que abre os PRs de promoção |
+| Um token de automação (PAT) | O secret `HERMES_PAT`, que abre os PRs de promoção. Numa org real, no lugar dele, os [GitHub Apps](../guias/configurar-apps.md) |
 
 Não é owner da org? Dá para fazer o tutorial a partir do passo 3, mas antes leia o quadro
 ["Não é owner da org?"](#2-prepare-a-org-com-hermes-setup-org) no fim do passo 2: alguém da
@@ -228,12 +228,17 @@ O `hermes setup org` grava esse arquivo no repositório `<org>/.github`. Se a or
 repositório, crie-o antes:
 
 ```bash
-gh repo create acme/.github --private --add-readme
+gh repo create acme/.github --public --add-readme
 ```
 
+Ele precisa ser legível pelos outros repositórios: desde a v0.32.0, o CI para se não conseguir ler o
+`hermes-org.yml`. O arquivo não tem nenhum segredo.
+
 !!! tip "Org de verdade?"
-    Neste tutorial, o token de uma pessoa (PAT) basta. Numa org real, crie também os
-    [GitHub Apps do Hermes](../guias/configurar-apps.md).
+    Neste tutorial, o token de uma pessoa (PAT) basta. Numa org real, siga
+    [Preparar uma org nova](../guias/preparar-org.md), que inclui os
+    [GitHub Apps](../guias/configurar-apps.md). Sem o App Hermes Leitura, um time em
+    `aprovadores_padrao` não é reconhecido: troque `acme*plataforma` pelo seu login.
 
 Primeiro, **veja o plano**. Sem `--apply`, nada muda:
 
@@ -250,12 +255,12 @@ hermes setup org acme --config hermes-org.yml
     ```
     [criar    ] acme/.github:hermes-org.yml
     [criar    ] variable HERMES_ENGINE_REPO  acme/hermes-engine
-    [criar    ] variable HERMES_ENGINE_REF  hermes/v0.26.3
+    [criar    ] variable HERMES_ENGINE_REF  hermes/v0.32.0
     [criar    ] variable HERMES_REGISTRY  ghcr.io/acme
     [criar    ] variable HERMES_RUNNER  ubuntu-latest
-    [pendente ] secret HERMES_PAT  rode: gh secret set HERMES_PAT --org acme --visibility all < ~/.pat
+    [ok       ] secret HERMES_PAT  sem reserva (opcional)
     [atualizar] acme/loja merge  ajustar allow_auto_merge, ... (squash com título e corpo do PR, auto-merge, apagar branch)
-    [criar    ] acme/loja ruleset  Hermes CI obrigatório, sem bypass
+    [criar    ] acme/loja ruleset  hermes-main, sem bypass
     [pular    ] acme/loja environments  sem hermes.yml (rode hermes init)
     Plano apenas (dry-run). Para aplicar: --apply
     ```
@@ -285,8 +290,8 @@ O comando é idempotente: pode rodar quantas vezes quiser. Rode de novo sempre q
 `hermes-org.yml` ou adotar um repositório novo.
 
 !!! success "✅ Checkpoint"
-    Rodando o plano de novo (sem `--apply`), o secret `HERMES_PAT` não aparece mais como
-    `pendente` e as variables não aparecem mais como `criar`.
+    Rodando o plano de novo (sem `--apply`), o secret `HERMES_PAT` aparece como
+    `reserva disponível` e as variables não aparecem mais como `criar`.
 
 !!! danger "Não é owner da org? Seu repositório precisa ser governado"
     Quase todo o resto do tutorial supõe que o repositório é **governado**: está na lista
@@ -333,7 +338,7 @@ arquivo existente. Use `--dry-run` para só ver o que seria criado.
 !!! warning "A versão do engine vem da org"
     Com `--org`, o `init` copia o `engine.ref` do `hermes-org.yml` para o `hermes.yml` e para os
     workflows. Se a org está numa versão antiga do Hermes, o repositório nasce nessa versão
-    antiga. Confira o `engine.ref` do `hermes-org.yml` antes (aqui, `hermes/v0.26.3`). Para usar
+    antiga. Confira o `engine.ref` do `hermes-org.yml` antes (aqui, `hermes/v0.32.0`). Para usar
     outra versão, passe `--engine-ref hermes/vX.Y.Z` ou peça ao time da plataforma para atualizar
     a org.
 
@@ -644,7 +649,7 @@ O PR fica bloqueado pelo achado **`ACE001`** até alguém que pode aceitar aprov
 - **o autor do PR não conta.**
 
 !!! warning "Quem é o autor deste PR?"
-    Os PRs do Hermes são abertos com o token `HERMES_PAT`, então o GitHub mostra como **autor a
+    Neste tutorial, os PRs do Hermes são abertos com o token `HERMES_PAT`, então o GitHub mostra como **autor a
     pessoa dona do token** (veja [autor dos PRs do Hermes](../referencia/glossario.md#autor-dos-prs-do-hermes)).
     O GitHub não deixa o autor aprovar o próprio PR: o botão **Approve** nem aparece para ele.
     Se o token é seu, quem aprova precisa ser **outra pessoa** da lista.

@@ -242,7 +242,7 @@ A descrição do PR da candidata diz tudo o que o QA precisa: o caminho, as etiq
 aceite e as imagens. No Markdown, ela fica assim (no GitHub, aparece formatada):
 
 ```markdown
-<h3><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.23.1/assets/hermes-icon.png" width="26" height="26" align="top" alt="Hermes"> Hermes · Candidata 3 para prod</h3>
+<h3><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.32.0/assets/hermes-icon.png" width="26" height="26" align="top" alt="Hermes"> Hermes · Candidata 3 para prod</h3>
 <sub><b>ACME</b> · foto congelada do que vai para produção</sub>
 
 > [!IMPORTANT]
@@ -273,7 +273,7 @@ ghcr.io/acme/loja-api@sha256:e6209169297c7e74f184bab25c881fa46f381f244199499b304
 </details>
 
 ---
-<sub><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.23.1/assets/hermes-icon.png" width="14" height="14" align="top" alt="Hermes"> Hermes v0.23.0 · ACME · <a href="https://github.com/acme/loja/actions/runs/123456789">execução</a> · <a href="https://docs.acme.example.com/hermes/">documentação</a> · aberto automaticamente: não edite os arquivos deste PR à mão</sub>
+<sub><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.32.0/assets/hermes-icon.png" width="14" height="14" align="top" alt="Hermes"> Hermes v0.32.0 · ACME · <a href="https://github.com/acme/loja/actions/runs/123456789">execução</a> · <a href="https://docs.acme.example.com/hermes/">documentação</a> · aberto automaticamente: não edite os arquivos deste PR à mão</sub>
 ```
 
 O cabeçalho mostra que é o Hermes e de qual organização. A caixa **IMPORTANT** diz o que se

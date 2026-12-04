@@ -134,7 +134,8 @@ O nome da organização, o ícone e o link da documentação vêm do bloco
 
 !!! note "Por que um token próprio"
     PRs abertos com o `GITHUB_TOKEN` do Actions não disparam outros workflows, e o PR de promoção
-    nunca ficaria verde. Por isso o Hermes abre os PRs com o secret `HERMES_PAT`.
+    nunca ficaria verde. Por isso o Hermes abre os PRs com o token do App Hermes Entrega ou, como
+    reserva, com o secret `HERMES_PAT`.
 
 ## PRs concorrentes: o mais novo vence
 
@@ -242,7 +243,7 @@ Depois do merge de um rollback:
 - O mesmo digest atravessa todos os ambientes. Nada é reconstruído no caminho.
 - O `hermes-origem.yaml` acompanha o digest na promoção e no rollback, então sempre se sabe de que
   build veio o que está rodando.
-- Os PRs precisam do `HERMES_PAT`.
+- Os PRs precisam do [App Hermes Entrega](../guias/configurar-apps.md) ou do `HERMES_PAT` (reserva).
 
 ## Leia também
 

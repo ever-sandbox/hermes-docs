@@ -52,7 +52,7 @@ Um comentário de CI aprovado, com um aviso, fica assim no Markdown (no GitHub, 
 formatado, com cores e ícones):
 
 ```markdown
-<h3><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.23.1/assets/hermes-icon.png" width="26" height="26" align="top" alt="Hermes"> Hermes · ✅ CI aprovado</h3>
+<h3><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.32.0/assets/hermes-icon.png" width="26" height="26" align="top" alt="Hermes"> Hermes · ✅ CI aprovado</h3>
 <sub><b>ACME</b> · commit <code>a1b2c3d</code> · nível <b>wood</b> · modo <b>block</b></sub>
 
 <!-- hermes:relatorio -->
@@ -96,7 +96,7 @@ formatado, com cores e ícones):
 </details>
 
 ---
-<sub><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.23.1/assets/hermes-icon.png" width="14" height="14" align="top" alt="Hermes"> Hermes v0.23.0 · ACME · <a href="https://github.com/acme/loja/actions/runs/123456789">execução</a> · <a href="https://docs.acme.example.com/hermes/">documentação</a></sub>
+<sub><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.32.0/assets/hermes-icon.png" width="14" height="14" align="top" alt="Hermes"> Hermes v0.32.0 · ACME · <a href="https://github.com/acme/loja/actions/runs/123456789">execução</a> · <a href="https://docs.acme.example.com/hermes/">documentação</a></sub>
 ```
 
 Leia de cima para baixo:
@@ -131,14 +131,12 @@ PR fora do padrão):
     - A linha `<!-- hermes:relatorio -->` é invisível no GitHub: é como o Hermes reconhece o
       próprio comentário para atualizá-lo. Não apague o comentário; se apagar, a próxima
       execução cria outro.
-    - O autor do comentário é a conta dona do token de automação (`HERMES_PAT`).
+    - O autor do comentário é o `github-actions` (desde a v0.32.0; antes, o dono do `HERMES_PAT`).
     - O comentário **nunca** muda o resultado do check. Se o Hermes não conseguir comentar, o
       check continua valendo e o resumo do job continua lá.
     - PR vindo de **fork** não recebe comentário (o GitHub não entrega o token a ele). Use o
       resumo do job.
-    - O comentário só é atualizado em execuções do evento `pull_request` (abrir, push, editar o
-      título, etiqueta). Depois de uma aprovação, o check é reavaliado, mas o comentário fica
-      como estava.
+    - Uma aprovação (dada, mudada ou retirada) também atualiza o comentário.
 
 ## Passo a passo
 
@@ -261,29 +259,42 @@ Para consertar:
 | `GOV009` | O PR afrouxa `seguranca` em relação à base | Não dá para baixar o nível ou o modo num PR |
 | `TST001` | Build ou testes de um target falharam | Veja o log do gate `test` do target |
 | `BLD001` | O build da imagem (sem publicar) de um target falhou | Reproduza na raiz com `docker build -f <target>/Dockerfile .`. Veja [acima](#bld001-o-build-da-imagem-falhou). Não é dispensável |
-| `SEC001` | gitleaks achou um segredo | Remova o segredo e **revogue a credencial**. Não é dispensável |
-| `SAS001`, `VUL001`, `SCA001`, `SBM001` | Achado de Semgrep, Trivy ou Syft | Corrija, ou peça um [waiver](waivers.md). No modo `warn` eles avisam e no `observe` só informam |
+| `SEC001` | gitleaks achou um segredo | Remova o segredo e **revogue a credencial**. Não é dispensável. Veja [Segredo vazado](../operacao/segredo-vazado.md) |
+| `SAS001`, `VUL001`, `SCA001`, `SBM001` | Achado de Semgrep, Trivy ou Syft | Corrija, ou peça um [waiver](waivers.md); arquivos de ignorar do repositório não contam (desde a v0.32.0). No modo `warn` eles avisam e no `observe` só informam |
 | `SIG001` | A imagem não foi assinada no build | O caller precisa de `permissions: id-token: write` (`hermes doctor` acusa). Não é dispensável |
 | `SIG002` | Digest no overlay sem assinatura do workflow do engine para este repo | Promova a partir de um build do Hermes. Não é dispensável |
 | `PRD001`, `ACE001` | Falta aprovação ou aceite válido | Veja [Aprovar uma produção](aprovar-producao.md). A lista de quem aprova vem da `main`: mudar no próprio PR não adianta |
+| `INF001`, código 4 | A infraestrutura falhou: Dagger, registry, API do GitHub ou download do scanner. **Não é o seu código** (desde a v0.32.0) | Reexecute o job (**Re-run failed jobs**). Se continuar, veja [GitHub ou registry fora](../operacao/github-ou-registry-fora.md) |
+| Código 4 e `O Hermes não avalia sem a configuração da org` | O `hermes-org.yml` não pôde ser lido: o `.github` não existe, é privado ou não tem o arquivo (desde a v0.32.0) | Peça à plataforma para deixar o `.github` legível. Usa o Hermes sem org de propósito? Crie a variable `HERMES_SEM_ORG=true` |
+| `APR001` (aviso) | O aprovador é um time e o CI não lê os membros dele | [App Hermes Leitura](configurar-apps.md) ou liste os usuários |
+| `GOV002` (aviso) | O repositório não está em `governanca.repositorios` | Peça à plataforma para incluí-lo e rodar `hermes setup org --apply` |
+| `CFG013` | `notificacoes.teams.targets` com um nome que não é target nem contexto | Corrija a chave. Veja [Avisos no Teams](teams.md) |
+| `CFG014` (aviso) | Ambiente com `smoke: true` e nenhum target em `alvos.smoke` | Configure o smoke de um target ou tire o `smoke: true` |
+| `LIN001` a `LIN010` | Regras da linha de manutenção | Veja [Corrigir só a versão em produção](linha-de-manutencao.md#problemas-comuns) |
 | `HOT001` a `HOT009` | Regras do hotfix: hotfix desligado, quem declara, título, pós-mortem vencido, aprovação do PR urgente, registro alterado | Veja [Corrigir produção com hotfix](hotfix.md#problemas-comuns) |
 | `ENV001` | O PR muda o overlay, a candidata ou o aceite de um ambiente que está em `ciclo.entrega.pausar` no `hermes.yml` da `main` (ambiente congelado). Vale até para PR aberto antes do congelamento | Espere o time descongelar. Para descongelar, tire o ambiente de `pausar` num PR **só com essa mudança** (no próprio PR não adianta: a regra lê a `main`). Depois do merge, atualize a branch do PR. Rollback pelo Hermes passa. Não é dispensável. Veja a [regra](../referencia/regras.md#env001-ambiente-congelado) |
 | `REL001`, `REL002` | Arquivo de `infra/releases/` alterado, ou digest de prod fora de candidata aceita | Veja [Aprovar uma produção](aprovar-producao.md#problemas-comuns) |
-| `WAI001`, `WAI002`, `WAI003` | Waiver vencido, longo demais ou para regra que nunca se dispensa | Veja [Pedir um waiver](waivers.md#problemas-comuns) |
+| `WAI001` a `WAI004` | Waiver vencido, longo demais, para regra que nunca se dispensa ou com `criado` no futuro | Veja [Pedir um waiver](waivers.md#problemas-comuns) |
 | `DEV001` (aviso) | O [modo desenvolvimento](modo-dev.md) está ativo. Na org: "MODO DESENVOLVIMENTO ATIVO até <data>". Só no repositório (desde a `hermes/v0.27.0`): "MODO DESENVOLVIMENTO DESTE REPOSITÓRIO ATIVO até <data>: o autor pode aprovar a própria promoção." | Não trava nada. Para sair do modo do repositório, apague o bloco `modo_dev` do `hermes.yml` num PR. O da org, a plataforma desliga no `hermes-org.yml` |
 | `DEV002`, `DEV003` (aviso) | O modo desenvolvimento expirou, ou `expira` está mais de 90 dias à frente: ele é ignorado | Renove a data (até 90 dias) ou apague o bloco `modo_dev`. Veja [Modo desenvolvimento](modo-dev.md#problemas-comuns) |
 | `DEV004` (aviso) | "modo_dev do hermes.yml ignorado: a org não permite modo desenvolvimento por repo." (desde a `hermes/v0.27.0`) | Peça à plataforma `governanca.modo_dev_no_repo: true` no `hermes-org.yml`, ou apague o bloco `modo_dev` do `hermes.yml` |
 | Código 4 e "clone raso" | Checkout com `fetch-depth: 1` | O workflow do engine usa `fetch-depth: 0`. No seu computador, `git fetch --unshallow` |
-| `HERMES_TOKEN ausente` no `promote` | O secret `HERMES_PAT` não existe ou não chega ao caller | `hermes setup org` mostra como criar. O caller passa `hermes-token: ${{ secrets.HERMES_PAT }}` |
-| Editei o título e o `Hermes CI` não rodou de novo | O caller não escuta `edited` (caller anterior à v0.21.0) | Atualize o caller: `pull_request` precisa de `types: [opened, synchronize, reopened, edited, labeled]`. Compare com o [caller de referência](../referencia/workflows.md) |
-| O comentário do Hermes não aparece no PR | PR de fork, `HERMES_PAT` ausente ou sem permissão de escrever no PR, ou engine anterior à v0.22.0 | O check e o resumo do job continuam valendo. Confira o log do passo `hermes comment`: ele diz por que não publicou |
+| `HERMES_TOKEN ausente` na entrega | Nem o App Hermes Entrega nem o PAT de reserva chegaram ao job | `hermes setup org` mostra o que falta. Compare o caller com o [de referência](../referencia/workflows.md) |
+| `token recusado` e código 3 | A org proíbe o PAT (`permitir_pat: false`) e o App não está pronto neste repositório | Veja [Criar os GitHub Apps](configurar-apps.md#4-ligue-os-apps-no-hermes) |
+| `⚠ usando o PAT de reserva` | O App não está configurado, ou a emissão do token falhou (o texto diz qual) | Não trava. Avise a plataforma |
+| `✗ rode a partir da branch padrão` | Rollback ou promoção disparados em outra branch (desde a v0.32.0) | Em **Run workflow**, escolha a `main` |
+| O workflow nem inicia (**Startup failure**) depois de subir para a v0.32.0 | Falta `pull-requests: write` nas permissões do caller | Copie o bloco do [caller de referência](../referencia/workflows.md) |
+| `✗ nada promovido` na entrega | O relatório do job anterior não bate com a impressão digital, o commit ou a execução | Reexecute **todos** os jobs (**Re-run all jobs**) |
+| O `Hermes CI` não aparece num PR para outra branch que não a `main` | Desde a v0.32.0, só é publicado contra a branch padrão ou linha ligada | Mude a base do PR para a `main` |
+| Editei o título, ou retirei a aprovação, e o `Hermes CI` não rodou de novo | O caller é antigo | Atualize o bloco `on:` do caller. Compare com o [caller de referência](../referencia/workflows.md) |
+| O comentário do Hermes não aparece no PR | PR de fork, caller sem `pull-requests: write`, ou engine anterior à v0.22.0 | O check e o resumo do job continuam valendo. Confira o log do passo `hermes comment`: ele diz por que não publicou |
 | `Hermes CI` nunca aparece | O workflow não rodou (caller ausente, evento não escutado) | `hermes doctor` confere o caller. Compare com o [caller de referência](../referencia/workflows.md) |
 | `ENG001` (info) | O nível pede gates que esta versão do engine ainda não executa (ex.: `dast`) | Só informativo |
 
 ## Ainda não resolveu?
 
 - Rode `hermes doctor` (ou `make doctor`). Ele confere, nesta ordem: `git` (histórico completo),
-  `contratos`, `caller` (alinhado ao engine e com `id-token: write`), `alvos`, `padrão` de pastas
+  `contratos`, `caller` (alinhado ao engine e com as permissões certas), `promover`, `teams`, `app`, `alvos`, `padrão` de pastas
   e `kustomize` (bases do Kustomize).
 - Confira se a versão do engine no caller (`engine-ref` e o `@hermes/vX.Y.Z` do `uses:`) é a
   mesma do `engine.ref` do `hermes.yml`.

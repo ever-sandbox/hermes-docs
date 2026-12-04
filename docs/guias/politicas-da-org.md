@@ -9,9 +9,10 @@ Desde a `hermes/v0.28.0`, o Hermes faz essa conferência por você: o comando
 `hermes politicas auditar` tira um **retrato** da org, compara com o **catálogo de políticas** e
 grava um **relatório de conformidade**, que os administradores do Hermes veem no portal.
 
-!!! info "Por enquanto, só auditoria"
-    O comando **só lê** a org. Ele não muda nenhuma configuração, não abre PR e não reprova
-    nada. A aplicação das regras virá depois (veja [Etapa 2: impor](#etapa-2-impor-com-terraform)).
+!!! info "Auditar não muda nada"
+    O comando **só lê** a org. Ele não muda nenhuma configuração, não abre PR e não reprova nada.
+    Quem **impõe** uma regra é o Terraform, à parte (veja
+    [Etapa 2: impor](#etapa-2-impor-com-terraform)).
 
 ## Quando usar este guia
 
@@ -114,13 +115,32 @@ Isso traz três vantagens:
 
 ### Etapa 2: impor com Terraform
 
-Hoje todas as regras estão em `modo: {atual: auditar}`. A ideia é **auditar por pelo menos 30
-dias**: ver o que está fora, corrigir com calma e combinar exceções. Depois disso, cada regra que
-estiver pronta passa para `impor`, e quem aplica a configuração na org é o **Terraform**
-(provider `integrations/github`), no próprio `hermes-politicas`. Essa etapa ainda não existe.
+Toda regra começa em `modo: {atual: auditar}`. A ideia é **auditar por pelo menos 30 dias**: ver o
+que está fora, corrigir com calma e combinar exceções. Depois, a regra que estiver pronta passa para
+`impor`, e quem aplica a configuração na org é o **Terraform** (provider `integrations/github`), na
+pasta [`terraform/`](https://github.com/ever-sandbox/hermes-politicas/tree/main/terraform) do
+`hermes-politicas`, com um módulo por regra.
 
-O `hermes setup org` continua cuidando do que é do Hermes em cada repositório: o ruleset
-`hermes-main` e os Environments.
+```mermaid
+flowchart LR
+    A["auditar<br/>30 dias"] --> B["catálogo:<br/>modo.atual: impor"]
+    B --> C["gerar o tfvars<br/>a partir do catálogo"]
+    C --> D["terraform plan<br/>revisado por outra pessoa"]
+    D --> E["terraform apply"]
+    E --> F["a próxima auditoria<br/>confirma"]
+```
+
+| Quem cuida | De quê |
+|---|---|
+| Terraform | Configurações da org, permissões do Actions e rulesets **da org** |
+| `hermes setup org` | O que é do Hermes em cada repositório: `hermes-main`, environments, variables, secret scanning. Também os rulesets `hermes-org` (no `.github`) e `hermes-tags` (no engine) |
+| Só auditoria | Regras que o GitHub não impõe ou que são por repositório (nomes, arquivos) |
+
+!!! warning "Antes do primeiro `apply`"
+    Leia o [README do Terraform](https://github.com/ever-sandbox/hermes-politicas/blob/main/terraform/README.md):
+    quais regras têm módulo, o que precisa do plano do GitHub, onde guardar o state e como voltar
+    atrás. O tfvars, o state e o catálogo reais ficam fora dos repositórios públicos. O Hermes e o
+    CI **nunca** rodam `apply`.
 
 ## O que você precisa antes
 
@@ -232,8 +252,9 @@ devolveu aquele dado (em geral, falta de permissão do token). Rode de novo com 
 
 ## Ver no portal
 
-O portal tem o item de menu **Políticas** (`/politicas`): contagem por status, regras por
-domínio e, em cada regra, os achados. O item só aparece para os **administradores do Hermes**.
+O portal tem o item de menu **Políticas** (`/politicas`): as orgs auditadas e, em cada uma, a
+contagem por status, as regras por domínio, os repositórios com violação e os achados. O item só
+aparece para os **administradores do Hermes**.
 
 1. Liste os administradores no `hermes-org.yml`, campo
    [`administradores`](../referencia/hermes-org-yml.md#campos): logins (`ana`) ou times no
@@ -243,16 +264,35 @@ domínio e, em cada regra, os achados. O item só aparece para os **administrado
     administradores: [acme*plataforma, ana]
     ```
 
-2. No servidor do portal, aponte a variável `HERMES_PORTAL_POLICIES_DIR` para a pasta que tem o
-   `catalogo.yml` e o `conformidade.json` (a mesma `--saida` do comando, com o catálogo dentro).
-   O portal **nunca** busca catálogo e relatório no GitHub: eles ficam numa pasta local do
-   servidor. Sem a variável, a página explica como configurar.
+2. No servidor do portal, ligue a área e aponte a pasta. Ela vem **desligada**:
+
+    ```bash
+    HERMES_PORTAL_POLICIES_ENABLED=true
+    HERMES_PORTAL_POLICIES_DIR=/dados/politicas
+    ```
+
+    O portal **nunca** busca catálogo e relatório no GitHub: lê desta pasta, com uma subpasta por
+    org:
+
+    ```text
+    /dados/politicas/
+    ├── catalogo.yml               # catálogo padrão (texto das regras)
+    ├── acme/conformidade.json     # relatório da org acme
+    └── acme/catalogo.yml          # opcional: catálogo só desta org
+    ```
+
+    Para gravar direto no lugar certo, use `--saida /dados/politicas/acme`. Um `conformidade.json`
+    na raiz (layout antigo) ainda funciona.
 3. Entre no portal com o GitHub. Se o seu login estiver na lista, ou se você for membro ativo do
    time listado, o menu **Políticas** aparece.
 
 Para quem não é administrador, o item some do menu e as páginas de políticas respondem **404**
 (como se não existissem). Sem login com GitHub configurado no portal, ninguém é administrador.
 O padrão de `administradores` é vazio: ninguém vê.
+
+!!! warning "Confira a data"
+    O portal mostra o último relatório que está na pasta, seja de hoje ou de meses atrás. A
+    auditoria não roda sozinha: combine com o time quem a roda e de quanto em quanto tempo.
 
 ## Segurança: dados reais ficam fora dos repositórios públicos
 
@@ -294,4 +334,4 @@ O Hermes não muda: ele encontra a checagem pelo nome.
 | `✗ config: ...: catálogo sem a lista 'regras'` | O catálogo precisa da lista `regras` (veja o exemplo da `acme`) |
 | Muitas regras com "não foi possível verificar" | O token não é de owner da org; rode com um token que seja |
 | Regra `a_verificar` com "checagem ... não existe nesta versão" | Atualize sua cópia do `hermes-politicas` (`git pull`) ou corrija o nome no catálogo |
-| O menu **Políticas** não aparece no portal | Confira se você está logado com o GitHub e se seu login ou time está em `administradores` do `hermes-org.yml` publicado |
+| O menu **Políticas** não aparece no portal | Confira se `HERMES_PORTAL_POLICIES_ENABLED=true` está no servidor do portal, se você está logado com o GitHub e se seu login ou time está em `administradores` do `hermes-org.yml` publicado |

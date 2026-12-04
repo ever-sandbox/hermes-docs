@@ -17,6 +17,8 @@ corrigir**. Este catálogo espelha o
 | `CFG010` | block | não | Overlay alterado não renderiza (`kustomize build`) ou falha no `kubeconform -strict` |
 | `CFG011` | block | não | Imagem de overlay sem `digest: sha256:...` ou com tag |
 | `CFG012` | block | não | Target do plano com `Dockerfile` sem `infra/kubernetes/kustomize/<alvo>/base/kustomization.yaml` |
+| `CFG013` | block | não | `notificacoes.teams.targets` no `hermes.yml` com uma chave que não é ID de target nem contexto (o começo do ID, antes de um `-`) do repositório. Veja [Avisos no Teams](../guias/teams.md) (desde a v0.30.0) |
+| `CFG014` | warn | — | Ambiente com `smoke: true` e nenhum target com check em `alvos.smoke`: o smoke passa sem testar nada (desde a v0.32.0) |
 
 ## Política e governança
 
@@ -25,11 +27,14 @@ corrigir**. Este catálogo espelha o
 | `POL001` | block | não | `seguranca` abaixo do piso da org |
 | `CMT001` | block | não | Título do PR fora de Conventional Commits (desde a v0.21.0). O título vira o assunto do commit do squash e a versão; o corpo do PR vira o corpo do commit (desde a v0.23.0). PRs do próprio Hermes (branch `hermes/`) ficam de fora |
 | `GOV001` | info | — | Adoção: a base não tem `hermes.yml`, então vale o do head |
+| `GOV002` | warn | — | O `hermes ci` rodou num repositório fora de `governanca.repositorios` do `hermes-org.yml`: sem ruleset, o `Hermes CI` não é obrigatório. Peça ao time da plataforma para incluir o repositório. Nunca bloqueia |
 | `GOV008` | block | não | O PR adiciona waiver junto com outras mudanças |
 | `GOV009` | block | não | O PR afrouxa `seguranca` em relação à base |
 | `WAI001` | warn | não | Waiver expirado |
 | `WAI002` | block | não | Validade do waiver acima de `waivers.max_dias` da org |
 | `WAI003` | block | não | Waiver para regra que nunca pode ser dispensada |
+| `WAI004` | block | não | Waiver com `criado` no futuro (data UTC; desde a v0.32.0) |
+| `APR001` | warn | — | Há uma aprovação pendente e o aprovador é um **time**, mas o CI não tem como ler os membros dele. Configure o [App Hermes Leitura](../guias/configurar-apps.md) ou liste os usuários (desde a v0.32.0) |
 
 ## Entrega e produção
 
@@ -37,23 +42,24 @@ corrigir**. Este catálogo espelha o
 |---|---|---|---|
 | `ACE001` | block | não | PR da candidata sem aceite (UAT) de quem pode aceitar (o autor não conta). Desde a v0.26.0, a lista `aceite` vem do `hermes.yml` da base |
 | `REL001` | block | não | O PR altera ou remove arquivo já liberado em `infra/releases/` |
-| `REL002` | block | não | Digest novo em overlay de produção fora de uma candidata aceita |
-| `PRD001` | block | não | PR de promoção para produção sem APPROVED de aprovador permitido (o autor não conta). Desde a v0.26.0, a lista de aprovadores vem do `hermes.yml` da base |
-| `ENV001` | block | não | O PR altera o overlay (`infra/kubernetes/kustomize/<alvo>/overlays/<env>/`), a candidata ou o aceite de um ambiente que está em `ciclo.entrega.pausar` no `hermes.yml` da branch base (desde a v0.23.0). Descongele num PR próprio antes. O PR de rollback do Hermes (título `hermes: rollback` e branch `hermes/rollback-`) passa |
+| `REL002` | block | não | Digest novo em overlay de produção fora de uma candidata aceita (ou do registro de um PR urgente de hotfix válido) |
+| `PRD001` | block | não | PR de promoção para produção sem APPROVED de aprovador permitido (o autor não conta). Comentar depois de aprovar não anula a aprovação; pedir mudança ou descartar a revisão anula. Desde a v0.26.0, a lista de aprovadores vem do `hermes.yml` da base |
+| `ENV001` | block | não | O PR altera o overlay (`infra/kubernetes/kustomize/<alvo>/overlays/<env>/`), a candidata ou o aceite de um ambiente que está em `ciclo.entrega.pausar` no `hermes.yml` da branch base (desde a v0.23.0). Descongele num PR próprio antes. O PR de rollback do Hermes (título `hermes: rollback` e branch `hermes/rollback-`) passa se só devolve overlays a digests que o ambiente já usou |
 
 ## Gates
 
 | Regra | Gate | Severidade | Dispensável | Quando |
 |---|---|---|---|---|
+| `INF001` | vários | block/warn | não | A **infraestrutura** falhou (Dagger, registry, API do GitHub, download do scanner) e algo não pôde ser avaliado. Código de saída 4, gate `error`. Não é erro do seu código: reexecute o job (desde a v0.32.0) |
 | `TST001` | `test` | block/warn | sim | Build ou testes de um target falharam |
-| `BLD001` | `build` | block/warn | não | Em PR, fila de merge ou dispatch, o build da imagem de um target afetado (sem publicar) falhou. A mensagem traz o fim do erro e o comando para reproduzir na raiz do repo: `docker build -f <target>/Dockerfile .` (desde a v0.26.0). Nenhum waiver dispensa: imagem quebrada não pode ser implantada |
-| `SEC001` | `secrets` | block | não | gitleaks encontrou segredo |
-| `SAS001` | `sast` | block/warn | sim | Semgrep encontrou achado |
-| `VUL001` | `vulnerability` | block/warn | sim | Trivy: dependência com CVE HIGH/CRITICAL corrigível |
+| `BLD001` | `build` | block/warn | não | Em PR, fila de merge ou dispatch, o build da imagem de um target afetado (sem publicar) falhou. A mensagem traz o fim do erro e o comando para reproduzir na raiz do repo: `docker build -f <target>/Dockerfile .` (desde a v0.26.0). Nenhum waiver dispensa: imagem quebrada não pode ser implantada. Ao publicar na `main`, bloqueia sempre. Registry ou rede fora do ar é `INF001`, não `BLD001` (desde a v0.32.0) |
+| `SEC001` | `secrets` | block | não | gitleaks encontrou segredo, inclusive em pasta de build versionada. `.gitleaks.toml`, `.gitleaksignore` e `gitleaks:allow` do repositório não dispensam (desde a v0.32.0) |
+| `SAS001` | `sast` | block/warn | sim | Semgrep encontrou achado. `.semgrepignore` e `nosemgrep` do repositório não dispensam: use waiver (desde a v0.32.0) |
+| `VUL001` | `vulnerability` | block/warn | sim | Trivy: dependência com CVE HIGH/CRITICAL corrigível. `.trivyignore` e `trivy.yaml` do repositório não dispensam (desde a v0.32.0). Com CRITICAL, não é dispensável |
 | `SCA001` | `sca` | block/warn | sim | Trivy: licença proibida/restrita em dependência |
 | `SBM001` | `sbom` | block/warn | sim | Syft não gerou o SBOM |
 | `SIG001` | `signature` | block/warn | não | cosign não assinou a imagem publicada (sem `id-token: write`, por exemplo); bloqueante: a imagem não é promovida. Nenhum waiver dispensa |
-| `SIG002` | `signature` | block/warn | não | PR de overlay com digest sem assinatura do workflow do engine para este repo. Nenhum waiver dispensa |
+| `SIG002` | `signature` | block/warn | não | PR de overlay com digest sem assinatura do workflow do engine para este repo. Desde a v0.32.0, a assinatura precisa ser de uma tag de versão do engine, num push da branch padrão (ou da linha de manutenção registrada para o digest). Nenhum waiver dispensa |
 
 ## Hotfix
 
@@ -73,6 +79,24 @@ sempre do `hermes.yml` da branch base. Passo a passo em
 | `HOT007` | block | não | PR comum que cria, apaga ou altera `.hermes/hotfix/<N>.yml` além de preencher o `posmortem_url` vazio com `https://...` |
 | `HOT008` | block | não | PR urgente diferente do que o Hermes abriria: registro inválido, arquivo fora do hotfix, digest diferente do registro, ou PR de origem que não é um `hotfix/` mergeado pelo declarante. Só sem `HOT008` os digests do registro dispensam a candidata no `REL002` |
 | `HOT009` | warn | — | `ciclo.hotfix` escrito, mas sem efeito: falta `hotfix_pr` em `ciclo.canais` ou um ambiente de produção. Aparece também no `hermes validate` e no `hermes doctor` |
+
+## Linha de manutenção
+
+Só com as [linhas de manutenção](../guias/linha-de-manutencao.md) ligadas (desligadas por padrão).
+Todas são conferidas contra a `main`, que governa a linha.
+
+| Regra | Severidade | Dispensável | Quando |
+|---|---|---|---|
+| `LIN001` | block | não | PR ou push em `release/` com nome fora de `release/<alvo>/X.Y` (ou `release/X.Y` para o target na raiz), target inexistente ou hotfix desligado na `main` |
+| `LIN002` | block | não | A linha não nasceu do commit de uma tag da série, a série avançou fora dela, tem commit de merge ou commit que não entrou por PR para a linha |
+| `LIN003` | block | não | A mudança (ou o commit da `main` que ela traz) não é PATCH |
+| `LIN004` | block | não | Falta `(cherry picked from commit <sha>)` no corpo do PR, ou o commit não está na `main`, já está na linha ou é um merge |
+| `LIN005` | block | não | Arquivo fora do target da linha (e das bibliotecas dele), ou que o commit da `main` não mudou |
+| `LIN006` | block | não | `hermes.yml`, `.github/`, `.hermes/waivers.yml` ou CODEOWNERS diferentes dos da `main`, ou outra versão do engine |
+| `LIN007` | block | não | A linha tem menos proteção que a `main`. A plataforma roda `hermes setup org --apply` |
+| `LIN008` | block/warn | não | A entrega rebaixaria ou trocaria a produção (bloqueia a entrega; no PR para a linha é aviso). Também: PR de produção da `main` sem a correção que a linha já levou |
+| `LIN009` | warn | — | `ciclo.linhas_de_manutencao: true` sem hotfix ligado ou sem `release/**` no caller |
+| `LIN010` | warn | — | O cherry-pick foi adaptado: o diff não é igual ao do commit da `main` |
 
 ## Engine e modo desenvolvimento
 
@@ -119,13 +143,15 @@ merge, atualize a branch do PR bloqueado para o CI rodar de novo.
 
 - **Exceção: rollback.** O PR de rollback aberto pelo Hermes passa, porque devolve o ambiente a
   uma versão que ele já usou. O Hermes exige as duas marcas juntas: título começando com
-  `hermes: rollback` e branch começando com `hermes/rollback-`. Em produção, o rollback continua
+  `hermes: rollback` e branch começando com `hermes/rollback-`. Desde a v0.32.0, exige também que cada digest já tenha estado no ambiente.
+  Em produção, o rollback continua
   precisando da aprovação (`PRD001`).
 - **Quando roda.** Só quando o CI do PR roda depois do congelamento: um push, uma edição do
   título, uma revisão ou uma atualização da branch. O PR de produção sempre passa por isso,
   porque a aprovação dispara o CI. Um PR de ambiente não produtivo com o check verde de antes do
   congelamento ainda pode ser mergeado sem nova execução.
-- **Fila de merge.** Na fila (`merge_group`) não há título nem branch do PR, e a regra não roda.
+- **Fila de merge.** Desde a v0.24.0, a fila (`merge_group`) descobre o PR e roda a regra de novo
+  contra a `main` atual.
 
 ## Como um waiver dispensa um achado
 

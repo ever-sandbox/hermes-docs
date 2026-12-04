@@ -71,6 +71,22 @@ mkdocs build --strict -f mkdocs.site.yml   # gera ./site
 python -m http.server -d site 8000         # confere o build estático
 ```
 
+## A documentação acompanha o engine
+
+`tools/engine.json` é o inventário do engine na versão documentada: regras, ADRs, comandos e campos.
+O CI (`python tools/conferir_engine.py verificar`) falha, sem usar a rede, se uma página perde algum
+item ou se um exemplo usa outra versão. Quando a rede ajuda, o CI também confere o inventário com a
+tag e **avisa** se a `main` do engine já tem algo novo.
+
+Ao sair uma versão do engine:
+
+```bash
+git clone --depth 1 --branch hermes/vX.Y.Z https://github.com/<org>/hermes-engine /tmp/engine
+python tools/conferir_engine.py inventario --engine /tmp/engine --ref hermes/vX.Y.Z
+python tools/conferir_engine.py verificar     # o que falta escrever
+python -m unittest discover -s tests
+```
+
 ## Contribuir
 
 - Escreva em português do Brasil; identificadores de código em inglês.

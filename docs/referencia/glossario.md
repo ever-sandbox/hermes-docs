@@ -65,9 +65,9 @@ entra. É como o lacre de um remédio. Gate `signature`, regras `SIG001` e `SIG0
 
 ## Autor dos PRs do Hermes
 
-A pessoa que o GitHub mostra como autora dos PRs que o Hermes abre (promoção, candidata,
-produção, rollback, hotfix). Como o Hermes abre esses PRs com o token [HERMES_PAT](#hermes_pat),
-o autor é **a pessoa dona do token**. Isso importa porque o GitHub não deixa o autor aprovar o
+Quem o GitHub mostra como autor dos PRs que o Hermes abre (promoção, candidata, produção,
+rollback, hotfix). Com o [GitHub App](#github-app) configurado (desde a v0.32.0), o autor é o App.
+Sem ele, o Hermes usa o token [HERMES_PAT](#hermes_pat) e o autor é **a pessoa dona do token**. Isso importa porque o GitHub não deixa o autor aprovar o
 próprio PR, e o Hermes também não conta a aprovação do autor (`ACE001`, `PRD001`, `HOT006`). Se
 o token é seu, outra pessoa precisa aprovar, ou, num sandbox, use o
 [modo desenvolvimento](#modo-desenvolvimento).
@@ -235,6 +235,13 @@ Uma verificação automática que o código precisa atravessar, como um portão:
 GitHub Container Registry (`ghcr.io`): o [registry](#registry) do próprio GitHub, onde as
 imagens ficam guardadas. Exemplo: `ghcr.io/acme/loja-api`.
 
+## GitHub App
+
+Uma identidade do GitHub que não é de ninguém: tem permissões próprias, é instalada só nos
+repositórios escolhidos e emite tokens que duram no máximo uma hora. O Hermes usa três: Entrega,
+Governanca e Leitura. É como um crachá de serviço, em vez do crachá de uma pessoa. Veja
+[Criar os GitHub Apps](../guias/configurar-apps.md).
+
 ## Hash de conteúdo
 
 Uma impressão digital dos **arquivos** de um target e das bibliotecas que ele usa. Mesmos
@@ -252,8 +259,9 @@ rodou e passou. Se não aparecer, o merge continua travado. Ninguém tem bypass.
 
 ## HERMES_PAT
 
-O secret da org com o token de automação que o Hermes usa para abrir PRs, criar tags e
-Releases. Tem que ser um token de pessoa (ou de conta de serviço), e não o `GITHUB_TOKEN` do
+O secret da org com o token pessoal que o Hermes usa como **reserva** para abrir PRs, criar tags e
+Releases, quando não há token de [GitHub App](#github-app). A org pode proibi-lo com
+`governanca.permitir_pat: false` (desde a v0.32.0). Tem que ser um token de pessoa (ou de conta de serviço), e não o `GITHUB_TOKEN` do
 Actions, porque PR aberto com o `GITHUB_TOKEN` não dispara o CI. Consequência: o dono do token
 vira o [autor dos PRs do Hermes](#autor-dos-prs-do-hermes). O valor nunca passa pelo Hermes.
 
@@ -319,6 +327,11 @@ em todo ambiente) com um [overlay](#overlay) (o que muda em cada um). No Hermes,
 
 O que acontece no merge do PR de produção: a tag Git `<alvo>/vX.Y.Z`, a tag `vX.Y.Z` na imagem
 e o [GitHub Release](#release) com as notas da versão.
+
+## Linha de manutenção
+
+Uma branch `release/<alvo>/X.Y` que só recebe correções da versão que está em produção. Nasce de uma
+tag, desligada por padrão. Veja [Corrigir só a versão em produção](../guias/linha-de-manutencao.md).
 
 ## Modo (observe, warn, block)
 
@@ -549,6 +562,11 @@ e vulnerabilidades CRITICAL nunca podem ser dispensados. Veja [pedir um waiver](
 
 Um grupo de targets que não dependem um do outro e podem rodar ao mesmo tempo. As waves seguem a
 ordem das dependências: primeiro as bibliotecas, depois quem as usa.
+
+## Webhook
+
+Um endereço secreto que recebe mensagens. O Hermes manda os avisos do Teams para o webhook de cada
+canal. Quem tem o endereço consegue postar no canal: por isso ele fica em secret, nunca em YAML.
 
 ## Workflow reutilizável
 

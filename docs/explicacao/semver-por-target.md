@@ -192,7 +192,9 @@ um arquivo no target: commitar um arquivo dentro do target mudaria o
 
 - O checkout precisa do histórico completo (`fetch-depth: 0`). O workflow do engine já faz isso.
 - Escreva bons títulos de PR: eles viram a versão e as notas.
-- Ainda não existe a linha de manutenção `release/X.Y` (só patch).
+- Com a [linha de manutenção](../guias/linha-de-manutencao.md) ligada (desligada por padrão, desde
+  a v0.31.0), a correção em `release/<alvo>/X.Y` sobe só o PATCH daquela série. Na `main`, uma série
+  que tem linha não recebe mais PATCH: o `fix` vira o MINOR seguinte.
 
 ## Leia também
 

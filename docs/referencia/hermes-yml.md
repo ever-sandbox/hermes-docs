@@ -67,6 +67,7 @@ modo_dev:                     # opcional; só vale se a org permitir
 | `seguranca` | objeto | sim | Nível e modo de adoção |
 | `alvos` | objeto | não | Ajustes de targets e smoke |
 | `engine` | objeto | sim | Versão fixa do engine |
+| `notificacoes` | objeto ou nulo | não | Avisos no Teams deste repositório. Veja [abaixo](#notificacoesteams) |
 | `modo_dev` | objeto ou nulo | não | [Modo desenvolvimento](../guias/modo-dev.md) só deste repositório. Veja [abaixo](#modo_dev) (desde a `hermes/v0.27.0`) |
 
 ## `ciclo`
@@ -76,6 +77,7 @@ modo_dev:                     # opcional; só vale se a org permitir
 | `canais` | lista | `[pull_request, merge_main]` | Eventos aceitos: `pull_request`, `merge_main`, `hotfix_pr`, `rollback_pr`. `hotfix_pr` liga o [hotfix](#ciclohotfix) |
 | `ambientes` | lista (mín. 1) | — | Cadeia linear de ambientes, na ordem de promoção |
 | `entrega.pausar` | lista de nomes | `[]` | Ambientes congelados. Veja [abaixo](#cicloentregapausar) |
+| `linhas_de_manutencao` | bool ou nulo | `null` | Liga as [linhas de manutenção](../guias/linha-de-manutencao.md) `release/<alvo>/X.Y`. Vazio herda a org; exige o hotfix ligado (desde a v0.31.0) |
 | `hotfix` | objeto ou nulo | `null` | Quem declara e aprova hotfix, e o prazo do pós-mortem. Veja [abaixo](#ciclohotfix) |
 
 ### `ciclo.ambientes[]`
@@ -162,8 +164,9 @@ ciclo:
     `declarantes`) no próprio PR do hotfix não adianta: faça o merge dessa mudança antes, num PR
     separado.
 
-O hotfix sai da `main`. A linha de manutenção `release/X.Y` (corrigir só a versão em produção)
-está no [roadmap](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/roadmap.md).
+O hotfix sai da `main`. Para corrigir **só** a versão que está em produção, existe a
+[linha de manutenção](../guias/linha-de-manutencao.md) (`linhas_de_manutencao`, desligada por
+padrão, desde a v0.31.0).
 
 ## `seguranca`
 
@@ -192,13 +195,25 @@ em relação à base (`GOV009`).
 | `contem` | texto | `null` | Texto esperado na resposta |
 | `urls` | mapa ambiente → URL | `{}` | URL base por ambiente. Sem URL, o Hermes sobe a imagem por digest num contêiner |
 
-O smoke só roda em ambientes com `smoke: true` e para targets listados aqui.
+O smoke só roda em ambientes com `smoke: true` e para targets listados aqui. Ligar `smoke` num
+ambiente sem listar nenhum target não testa nada: o Hermes avisa com `CFG014` (desde a v0.32.0).
 
 ## `engine`
 
 | Campo | Tipo | Descrição |
 |---|---|---|
 | `ref` | `hermes/vX.Y.Z` ou `hermes/vX.Y.Z-rc.N` | Versão fixa do engine. Refs móveis não são aceitas. Deve ser igual ao `engine-ref` do caller |
+
+## `notificacoes.teams`
+
+Quem recebe os avisos do Teams. Passo a passo em [Receber avisos no Teams](../guias/teams.md).
+
+| Campo | Tipo | Padrão | Descrição |
+|---|---|---|---|
+| `ligado` | bool | herda da org | `false` desliga os avisos deste repositório |
+| `canal` | identificador | herda da org | Nome do canal no secret `HERMES_TEAMS_CANAIS`. Nunca uma URL |
+| `eventos` | lista | herda da org | `aprovacao_pendente`, `promovido`, `falha`, `hotfix`, `rollback`, `release` |
+| `targets.<chave>` | `ligado`, `canal`, `eventos` | herda do repositório | A chave é o ID de um target ou um contexto (o começo do ID, antes de um `-`). Chave que não existe: `CFG013` |
 
 ## `modo_dev`
 

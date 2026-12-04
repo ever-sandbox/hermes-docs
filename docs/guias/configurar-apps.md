@@ -17,7 +17,7 @@ primeiro repositório em produção.
 
 - Ser **owner** da org no GitHub.
 - O CLI do Hermes instalado ([tutorial, passo 1](../tutoriais/do-zero-ao-prod.md#1-instale-o-cli)),
-  numa versão que tenha o comando `hermes apps`.
+  na `hermes/v0.32.0` ou mais nova.
 - O `openssl` instalado.
 - O `hermes-org.yml` com `governanca.repositorios` preenchido: é dele que sai a lista de
   repositórios de cada App.
@@ -30,7 +30,7 @@ outros fazem.
 | App | Para quê | Instale em |
 |---|---|---|
 | **Hermes Entrega** | Abrir PRs de promoção, rollback e hotfix; criar tags e Releases | Repositórios de produto |
-| **Hermes Governanca** | Aplicar o `hermes-org.yml` (`hermes setup org`) | `.github` e os repositórios governados |
+| **Hermes Governanca** | Aplicar o `hermes-org.yml` (`hermes setup org`) | `.github` e os repositórios governados (inclua o engine: é ele quem protege as tags) |
 | **Hermes Leitura** | Ler os times e o `hermes-org.yml` no CI | Só o `.github` |
 
 Permissões que o comando pede (você não precisa marcar nada à mão):
@@ -116,6 +116,14 @@ Até aqui o Hermes ainda usa o token pessoal (PAT), com um aviso `⚠` em cada e
     gh variable set HERMES_GOVERNANCA_CLIENT_ID --org acme --visibility all
     ```
 
+    O App **Leitura** é opcional, mas sem ele um **time** na lista de aprovadores não é reconhecido
+    (aviso `APR001`). A chave dele só lê, então pode ficar na org:
+
+    ```bash
+    gh secret set HERMES_LEITURA_CHAVE --org acme --visibility all < ~/.hermes-apps/acme/leitura.pem
+    gh variable set HERMES_LEITURA_CLIENT_ID --org acme --visibility all
+    ```
+
 4. Rode o `setup org --apply` de novo. Faça uma entrega: o aviso `⚠` some e o autor do PR é o App.
 
 ### 5. Desligue o PAT (opcional, recomendado)
@@ -170,4 +178,6 @@ App onde não devia.
 | O App existe no GitHub, mas o comando quer criar outro | A chave não está nesta máquina. Apague o App no GitHub e crie de novo |
 | `não está instalado na org` | Abra a página de instalação do App e instale |
 | `permissões (instalação) diferem` | Há uma mudança de permissão esperando a aprovação de um owner |
+| `hermes-entrega` aparece em **Deployments** do repositório | Normal: cada entrega que usa o environment aparece ali |
+| Repositório privado e o plano do GitHub não tem environment ou ruleset | O repositório segue com o PAT de reserva |
 | `instalado a mais em ...` | Tire o repositório na página de instalação |

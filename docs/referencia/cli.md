@@ -18,11 +18,15 @@ hermes --version
 | `hermes init` | Cria os arquivos do Hermes no repositório, sem sobrescrever nada |
 | `hermes doctor` | Checklist local: git, contratos, caller, targets, padrão, kustomize |
 | `hermes ci` | Ciclo completo de uma execução de CI; grava `hermes-report.json` e o resumo |
+| `hermes assinar` | Assina as imagens do relatório, num job próprio (desde a v0.32.0) |
 | `hermes promote` | Abre o PR de promoção/candidata/produção, roda o smoke e libera versões; com `--ambiente`, abre sob demanda |
 | `hermes rollback` | Abre o PR que devolve um ambiente ao digest anterior |
 | `hermes status` | Publica o commit status `Hermes CI` |
 | `hermes comment` | Cria ou atualiza o comentário do Hermes no PR com o relatório |
+| `hermes apps criar` | Cria os três GitHub Apps do Hermes pelo navegador (desde a v0.32.0) |
+| `hermes apps conferir` | Compara as permissões e os repositórios dos Apps com o esperado (desde a v0.32.0) |
 | `hermes setup org` | Aplica arquivo da org, variables, rulesets e environments |
+| `hermes notificar teste` | Manda um aviso de exemplo para um canal do Teams |
 | `hermes politicas auditar` | Coleta o estado da org (só leitura) e avalia as políticas no OPA; grava `estado.json` e `conformidade.json` |
 | `hermes-schemas` | `export`, `check` e `validate` dos contratos |
 
@@ -105,7 +109,10 @@ hermes doctor [--repo DIR] [--org hermes-org.yml]
 |---|---|
 | `git` | Repositório com histórico completo |
 | `contratos` | `hermes.yml` e waivers válidos |
-| `caller` | `.github/workflows/hermes.yml` existe, chama o workflow do engine na versão do `hermes.yml` e tem `id-token: write` |
+| `caller` | `.github/workflows/hermes.yml` existe, chama o workflow do engine na versão do `hermes.yml` e tem `id-token: write` e, desde a v0.32.0, `pull-requests: write` |
+| `promover` | Existe o `hermes-promover.yml` (aviso) |
+| `teams` | Os callers repassam os secrets do Teams (aviso) |
+| `app` | Os callers repassam a chave do App Hermes Entrega (aviso, desde a v0.32.0) |
 | `alvos` | Targets encontrados e as stacks |
 | `padrão` | Targets nas pastas do padrão de monorepo (aviso) |
 | `kustomize` | Todo target implantável tem base do Kustomize |
@@ -140,9 +147,12 @@ e roda essas mesmas regras contra a `main` atual.
 hermes promote [--report F] [--repo DIR] [--base REV] [--head REV]
 ```
 
-Roda depois do `hermes ci`, no mesmo job. Só age em push confiável no branch padrão. Requer
-`HERMES_TOKEN` (sem ele, sai com 4: PR aberto com `GITHUB_TOKEN` não dispara o CI). Conforme o
-que entrou na `main`:
+Desde a v0.32.0, roda num job próprio (`entrega`), depois do `assinar`. Só age em push confiável no
+branch padrão (e em push de [linha de manutenção](../guias/linha-de-manutencao.md) ligada, em que
+abre o PR urgente). Confere o relatório que veio do outro job (`HERMES_RELATORIO_SHA256`). Requer
+`HERMES_TOKEN`: o token do App Hermes Entrega ou o PAT de reserva (sem ele, sai com 4; o
+`GITHUB_TOKEN` é sempre recusado, porque PR aberto com ele não dispara o CI). Conforme o que entrou
+na `main`:
 
 | O que entrou | O que o `promote` faz |
 |---|---|
@@ -173,8 +183,8 @@ Veja o [guia](../guias/promover-sob-demanda.md).
 |---|---|
 | 0 | PR aberto ou atualizado, ou "nada a promover" |
 | 2 | Ambiente inexistente, sem `promove_de`, ou target sem imagem na origem |
-| 3 | Ambiente congelado em `ciclo.entrega.pausar` |
-| 4 | Sem `HERMES_TOKEN` ou falha da API do GitHub |
+| 3 | Ambiente congelado em `ciclo.entrega.pausar`, token recusado pela org (`permitir_pat: false`) ou disparo fora da branch padrão (desde a v0.32.0) |
+| 4 | Sem `HERMES_TOKEN`, `hermes-org.yml` ilegível ou falha da API do GitHub |
 
 ## `hermes rollback`
 
@@ -188,7 +198,18 @@ hermes rollback --ambiente X [--target T]... [--motivo M] [--repo DIR]
 | `--target` | todos com overlay no ambiente | Repita para vários |
 | `--motivo` | `rollback solicitado manualmente` | Vai para o corpo do PR |
 
-Requer `HERMES_TOKEN`. Ambiente inexistente sai com 2.
+Requer `HERMES_TOKEN`. Ambiente inexistente sai com 2. No Actions, só vale a partir da **branch
+padrão**: outra branch sai com 3 (desde a v0.32.0).
+
+## `hermes assinar`
+
+```
+hermes assinar [--report hermes-report.json] [--repo DIR]
+```
+
+Desde a v0.32.0. Roda no job `assinar`, o único com permissão de assinar (`id-token: write`). Não
+constrói nada: confere o relatório do job anterior e assina os digests que estão nele. Veja
+[Assinatura das imagens](../explicacao/assinatura.md).
 
 ## `hermes status`
 
@@ -197,7 +218,10 @@ hermes status [--repo DIR]
 ```
 
 Lê `NEEDS_JSON` (o `toJSON(needs)` do Actions) e publica o commit status de contexto `Hermes CI`:
-`success` só se todos os jobs terminaram com `success`. Job pulado conta como falha.
+`success` só se tudo o que era devido terminou com `success`. Job pulado conta como falha, menos
+`assinar` e `entrega` num evento que não entrega nada (um PR, por exemplo), que precisam estar
+pulados. Desde a v0.32.0, um PR para uma branch que não é a padrão roda os gates, mas não publica o
+`Hermes CI`. Em linha de manutenção ligada, publica também `Hermes Linha`.
 
 ## `hermes comment`
 
@@ -216,22 +240,48 @@ primeira execução cria, nas seguintes atualiza o mesmo (ele é reconhecido pel
 | `--report` | `hermes-report.json` | Relatório gravado pelo `hermes ci` |
 | `--org` | — | `hermes-org.yml` local (para o bloco `identidade`). No CI, lê `<org>/.github:hermes-org.yml` |
 
-Exige o `HERMES_TOKEN`. **Sempre sai com 0**: sem PR, sem token
+Desde a v0.32.0, usa o `GITHUB_TOKEN` do job (antes, o `HERMES_TOKEN`). **Sempre sai com 0**: sem PR, sem token
 ou sem relatório, só avisa que não publicou; se a API do GitHub recusar, também só avisa. O
-comentário nunca reprova o check. No workflow reutilizável, roda num passo separado do
+comentário nunca reprova o check. No workflow reutilizável, roda num job separado do
 `hermes ci`, nos eventos `pull_request` e `pull_request_review` (veja [Workflows](workflows.md)).
+
+## `hermes apps`
+
+```
+hermes apps criar    ORG --config hermes-org.yml [--prefixo P] [--nome APP=NOME] [--app APP]
+                         [--repos-entrega A,B] [--chaves DIR]
+hermes apps conferir ORG --config hermes-org.yml [--app APP] [--repos-entrega A,B] [--chaves DIR]
+```
+
+Desde a v0.32.0. `criar` abre o navegador para criar e instalar os três Apps; `conferir` sai com 1
+se alguma permissão ou repositório difere do esperado. Passo a passo em
+[Criar os GitHub Apps](../guias/configurar-apps.md).
+
+## `hermes notificar teste`
+
+```
+hermes notificar teste [--org hermes-org.yml] [--repositorio O/R]
+                       [--canal C | --target ID [--hermes-yml F]]
+```
+
+Manda um aviso de exemplo. Sem opção, vai para o canal `padrao` (`HERMES_TEAMS_WEBHOOK`); com
+`--canal`, para um canal do `HERMES_TEAMS_CANAIS`; com `--target`, para o canal que aquele target
+usa. Sai com 2 se o canal não tem webhook e com 4 se o envio falha. Veja
+[Receber avisos no Teams](../guias/teams.md).
 
 ## `hermes setup org`
 
 ```
-hermes setup org ORG --config hermes-org.yml [--apply]
+hermes setup org ORG --config hermes-org.yml [--apply] [--sem-pat-mesmo-assim]
 ```
 
 Requer `GH_TOKEN` (por exemplo, `export GH_TOKEN=$(gh auth token)`). Sem `--apply`, só mostra o
 plano. É idempotente. Desde a v0.21.0, deixa só o squash ligado nos repositórios (desliga merge
 commit e rebase). Desde a v0.23.0, o squash usa o título e o corpo do PR como mensagem do commit
 (`squash_merge_commit_title=PR_TITLE` e `squash_merge_commit_message=PR_BODY`); repositórios
-configurados antes precisam de um novo `--apply`. Veja o que ele aplica na [referência do hermes-org.yml](hermes-org-yml.md#o-que-hermes-setup-org-aplica).
+configurados antes precisam de um novo `--apply`. Desde a v0.32.0, protege as tags do engine e o
+`.github`, cria os environments dos Apps e, com `permitir_pat: false`, recusa (código 3) se algum
+repositório ficaria sem token, a menos que você passe `--sem-pat-mesmo-assim`. Veja o que ele aplica na [referência do hermes-org.yml](hermes-org-yml.md#o-que-hermes-setup-org-aplica).
 
 ## `hermes politicas auditar`
 
@@ -271,8 +321,12 @@ Gera os JSON Schemas a partir dos modelos, confere se estão em dia e valida arq
 
 | Variável | Usada por | Para quê |
 |---|---|---|
-| `GITHUB_TOKEN` | `ci`, `promote`, `status` | API do GitHub, registry (publicar e etiquetar imagens) |
-| `HERMES_TOKEN` | `promote`, `rollback`, `comment` | Abrir PRs que disparam o CI e escrever o comentário do relatório (vem do secret `HERMES_PAT`) |
+| `GITHUB_TOKEN` | `ci`, `assinar`, `promote`, `status`, `comment` | API do GitHub, registry (publicar e etiquetar imagens) e o comentário do PR |
+| `HERMES_TOKEN` | `promote`, `rollback` | Abrir PRs que disparam o CI: token do App Hermes Entrega ou, na falta dele, o secret `HERMES_PAT` |
+| `HERMES_TOKEN_LEITURA` | `ci` | Token do App Hermes Leitura: membros de time e `hermes-org.yml` |
+| `HERMES_SEM_ORG` | `ci`, `assinar`, `promote`, `rollback`, `status` | `true` = usar o Hermes sem org de propósito. Só vale se o `hermes-org.yml` não existir (404); erro de acesso continua parando |
+| `HERMES_RELATORIO_SHA256` | `assinar`, `promote` | Impressão digital do relatório passado entre os jobs |
+| `HERMES_TEAMS_WEBHOOK`, `HERMES_TEAMS_CANAIS` | `promote`, `rollback`, `status`, `notificar teste` | Endereços dos canais do Teams (secrets) |
 | `GH_TOKEN` | `setup org`, `politicas auditar` | Administração da org; leitura da org na auditoria de políticas |
 | `NEEDS_JSON` | `status` | Resultado dos jobs |
 | `HERMES_ENGINE_REPO` | `ci` | Repositório do engine quando não há `hermes-org.yml` |

@@ -26,7 +26,7 @@ No Hermes:
 
 | Remédio | Hermes |
 |---|---|
-| Fábrica | O workflow reutilizável do engine (`ci.yml`), rodando numa tag `hermes/v*` |
+| Fábrica | O workflow reutilizável do engine (`ci.yml`), rodando numa tag de versão `hermes/vX.Y.Z` |
 | Caixa | A imagem, identificada pelo digest |
 | Lacre | A assinatura feita pelo `cosign` |
 | Farmacêutico | O gate `signature`, que confere todo PR que muda um overlay |
@@ -55,8 +55,9 @@ sequenceDiagram
     participant PR as PR de promoção
 
     Note over GHA,REG: 1. Assinar (push confiável na main)
-    GHA->>ENG: hermes ci (com id-token write)
+    GHA->>ENG: hermes ci (job sem id-token)
     ENG->>REG: publica a imagem e recebe o digest
+    GHA->>ENG: hermes assinar (job próprio, com id-token write)
     ENG->>GHA: pede o token OIDC
     GHA-->>ENG: token "sou o ci.yml do engine para acme/loja"
     ENG->>SIG: cosign sign com anotacao hermes.repo=acme/loja
@@ -77,14 +78,25 @@ sequenceDiagram
 
 ## O que exatamente é conferido
 
-Na verificação, o `cosign verify` exige as três coisas abaixo. Se qualquer uma falhar, a
+Na verificação, o `cosign verify` exige as quatro coisas abaixo. Se qualquer uma falhar, a
 verificação falha:
 
-1. O certificado foi emitido para o workflow `<engine>/.github/workflows/ci.yml` numa tag
-   `hermes/v*`. O repositório do engine vem de `engine.repo` do `hermes-org.yml`.
+1. O certificado foi emitido para o workflow `<engine>/.github/workflows/ci.yml` numa tag de
+   versão `hermes/vX.Y.Z` (ou `-rc.N`). O repositório do engine vem de `engine.repo` do `hermes-org.yml`.
 2. Quem emitiu o crachá foi o GitHub Actions (`https://token.actions.githubusercontent.com`).
 3. O repositório do workflow e a anotação `hermes.repo=<owner>/<repo>` são iguais ao
    repositório do PR. Uma imagem de `acme/outro-repo` não entra em `acme/loja`.
+4. Desde a v0.32.0, a assinatura foi feita num **push da branch padrão** (ou da
+   [linha de manutenção](../guias/linha-de-manutencao.md) registrada para aquele digest). Uma
+   imagem assinada a partir de outra branch não entra. As imagens do ciclo normal, assinadas antes
+   da v0.32.0, continuam valendo.
+
+!!! warning "Renomeou a branch padrão?"
+    As imagens antigas foram assinadas com o nome antigo da branch. Promova a partir de um build
+    novo.
+
+Desde a v0.32.0, o job que constrói (e roda o código do seu PR) não tem mais o crachá. Um job
+separado, `assinar`, confere o relatório do build e assina só os digests que estão nele.
 
 ## O gate `signature`
 
@@ -111,7 +123,7 @@ do overlay. O [portal](portal.md) mostra a mesma informação.
 
 - **O caller precisa de `permissions: id-token: write`.** Sem isso não há crachá OIDC e a
   assinatura falha (`SIG001`). O `hermes doctor` acusa a falta. O caller gerado por
-  `hermes init` já vem certo.
+  `hermes init` já vem certo. A permissão é do caller; dentro do engine, só o job `assinar` a usa.
 - **Digests antigos, de antes da assinatura, não passam mais** na promoção em silver e gold.
   Promova a partir de um build novo.
 - **O log do Rekor é público** e guarda o nome da imagem. Em repositórios privados, avalie um
@@ -122,4 +134,5 @@ do overlay. O [portal](portal.md) mostra a mesma informação.
 ## Para saber mais
 
 - [Níveis e gates](../referencia/niveis-e-gates.md) e [Regras (IDs)](../referencia/regras.md).
-- ADR [0011](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0011-assinatura-de-imagens.md).
+- ADRs [0011](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0011-assinatura-de-imagens.md)
+  e [0027](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0027-github-apps.md).

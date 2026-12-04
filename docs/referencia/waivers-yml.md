@@ -24,11 +24,11 @@ waivers:
 | `waivers[].alvo` | caminho ou nulo | não | Diretório do target; vazio vale para o repositório inteiro |
 | `waivers[].dono` | usuário ou `<org>*<time>` | sim | Responsável pela exceção |
 | `waivers[].justificativa` | texto 20–500 | sim | Por que a exceção existe |
-| `waivers[].criado` | data | sim | Início |
+| `waivers[].criado` | data | sim | Início. Não pode estar no futuro (`WAI004`, desde a v0.32.0) |
 | `waivers[].expira` | data | sim | Fim. `expira - criado` ≤ `waivers.max_dias` da org |
 
 Regras relacionadas: `WAI001` (expirado), `WAI002` (validade acima do máximo), `WAI003` (regra
-nunca dispensável), `GOV008` (waiver junto com outras mudanças).
+nunca dispensável), `WAI004` (criado no futuro), `GOV008` (waiver junto com outras mudanças).
 
 !!! note "Aplicação (desde a v0.20.4)"
     O waiver ativo dispensa o achado do gate `regra` no target `alvo` (ou no repositório inteiro,

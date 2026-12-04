@@ -44,7 +44,8 @@ flowchart TD
 1. Abra o repositório no GitHub e vá em **Actions**.
 2. Na lista da esquerda, escolha **hermes-rollback**.
 3. Clique em **Run workflow**.
-4. Preencha o **ambiente** (ex.: `prod`) e o **motivo**.
+4. Confira que **Use workflow from** está na branch padrão (`main`): desde a v0.32.0, outra branch
+   é recusada. Preencha o **ambiente** (ex.: `prod`) e o **motivo**.
 5. Clique em **Run workflow** de novo para confirmar.
 6. Espere o workflow terminar. Ele abre o PR `hermes: rollback <ambiente> (<sha7>)`, na branch
    `hermes/rollback-<ambiente>-<sha7>`. A descrição do PR começa com o alerta **WARNING**
@@ -77,9 +78,12 @@ Por baixo, o workflow roda `hermes rollback --ambiente <ambiente> --motivo <moti
 ### Voltar só alguns targets
 
 O workflow `hermes-rollback` volta **todos** os targets do ambiente que têm overlay. Para voltar
-só alguns, use o CLI direto, num checkout com histórico completo e com o `HERMES_TOKEN` definido:
+só alguns, use o CLI direto, num checkout com histórico completo, na `main`. Ele precisa saber o repositório e ter um token que possa criar
+branch e PR:
 
 ```bash
+export GITHUB_REPOSITORY=acme/loja
+export HERMES_TOKEN=$(gh auth token)
 hermes rollback --ambiente homolog --target loja-api --target loja-web --motivo "..."
 ```
 
@@ -123,7 +127,8 @@ próxima promoção.
 |---|---|---|
 | `nenhum digest anterior encontrado no histórico` | O overlay daquele ambiente só teve um digest até agora | Não há para onde voltar. Corrija pelo caminho normal |
 | O PR de rollback de prod não fica verde | Falta aprovação (`PRD001`) ou o digest antigo não está numa candidata aceita (`REL002`) | Peça a aprovação a alguém da lista de `aprovadores` |
-| `HERMES_TOKEN ausente` | O secret `HERMES_PAT` não existe ou não chega ao workflow | Veja [Diagnosticar o Hermes CI](diagnosticar-hermes-ci.md) |
+| `✗ rode a partir da branch padrão (main)` | O workflow foi disparado em outra branch | Rode de novo escolhendo a `main` |
+| `HERMES_TOKEN ausente` | Nem o App Hermes Entrega nem o `HERMES_PAT` chegam ao workflow | Veja [Diagnosticar o Hermes CI](diagnosticar-hermes-ci.md) |
 | Erro de clone raso no CLI | O checkout não tem o histórico completo | `git fetch --unshallow` |
 | O PR de rollback foi fechado sozinho | Uma promoção mais nova entrou no ambiente | Se ainda precisar, rode o `hermes-rollback` de novo |
 | Um target ficou de fora do rollback | Esse target não tinha digest anterior no ambiente | Normal: só volta quem tem para onde voltar |
