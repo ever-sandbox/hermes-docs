@@ -19,7 +19,7 @@ imagem, e só antes do merge da candidata (veja a tabela).
 
 | Tag | Exemplo | Quando é gravada | Para quê |
 |---|---|---|---|
-| `hash-<40>` | `hash-3f2a9c…` | Build na `main` | Cache por conteúdo (40 primeiros hex do hash de conteúdo do target): se já existe, o build reaproveita o digest sem reconstruir |
+| `hash-<40>` | `hash-3f2a9c…` | Build na `main` | Cache por conteúdo (40 primeiros hex do hash de conteúdo do target): se já existe **e há prova de que a `main` a construiu** (desde a v0.33.0), o build reaproveita o digest sem reconstruir |
 | `sha-<12>` | `sha-96783b6f3e17` | Build na `main` | Commit que gerou (ou reaproveitou) a imagem; 12 primeiros caracteres |
 | `X.Y.Z-build.N.sha7` | `0.2.0-build.42.96783b6` | Build na `main` | Versão SemVer prevista + número da execução + commit. OCI não aceita o `+` do SemVer |
 | `rc.N` | `rc.3` | Abertura do PR da candidata N | Rótulo da candidata. Antes do merge pode mudar de imagem se uma candidata substituir a anterior; depois, nunca |

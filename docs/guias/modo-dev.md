@@ -24,8 +24,9 @@ próprio autor.
 | Para quê | Sandbox: testar a plataforma inteira com uma pessoa | Projeto novo, com uma pessoa só, que precisa chegar a produção |
 | Como sair | Apagar o bloco do `hermes-org.yml` | Um PR que apaga o bloco do `hermes.yml` |
 
-Os dois têm os mesmos campos (`expira`, `motivo`, `autoaprovacao`), o mesmo prazo máximo de 90
-dias e os mesmos avisos. Se os dois estiverem ligados, **vale o da org**.
+Os dois têm os mesmos campos (`expira`, `motivo`, `autoaprovacao`) e o mesmo prazo máximo de 90
+dias por declaração. O do repositório tem ainda um **total acumulado** (padrão 180 dias,
+[desde a v0.33.0](#renovar-e-o-total-acumulado)). Se os dois estiverem ligados, **vale o da org**.
 
 ## Quando usar este guia
 
@@ -79,7 +80,9 @@ flowchart TD
     E -->|sim| D2["Ignorado<br/>DEV002"]
     E -->|não| F{"expira mais de<br/>90 dias à frente?"}
     F -->|sim| D3["Ignorado<br/>DEV003"]
-    F -->|não| ON["Vale o do repositório<br/>DEV001"]
+    F -->|não| G{"Passou do total<br/>acumulado?"}
+    G -->|sim| D5["Ignorado<br/>DEV005"]
+    G -->|não| ON["Vale o do repositório<br/>DEV001"]
 ```
 
 !!! warning "O bloco é lido do `hermes.yml` confiável"
@@ -144,7 +147,8 @@ sequenceDiagram
 
     Quer outro prazo? `hermes init --dias-modo-dev 30` (de 1 a 90 dias). Não quer o modo?
     `hermes init --sem-modo-dev`. Num repositório que já usa o Hermes, acrescente o bloco à mão,
-    num PR.
+    num PR. Desde a v0.33.0, esse PR espera a aprovação de alguém de `aprovadores_padrao` da org
+    (`GOV010`). Na adoção (a base ainda sem `hermes.yml`), não.
 
 3. **Faça o merge do PR** que traz o bloco. A partir da próxima execução, aparece o aviso
    `DEV001` com o texto "MODO DESENVOLVIMENTO DESTE REPOSITÓRIO ATIVO até <data>".
@@ -186,7 +190,10 @@ aprovação de:
 
 - produção (`PRD001`);
 - aceite da candidata (`ACE001`);
-- PR urgente do [hotfix](hotfix.md) (`HOT006`).
+- PR urgente do [hotfix](hotfix.md) (`HOT006`);
+- liberação de [quarentena](liberar-quarentena.md) (`QUA003`).
+
+Enquanto o modo vale, os [quatro olhos](aprovar-producao.md#quatro-olhos-quem-conta) ficam suspensos.
 
 1. Abra o PR do Hermes (candidata, produção ou hotfix).
 2. Adicione a etiqueta. Pelo GitHub, em **Labels**. Pelo terminal:
@@ -225,6 +232,17 @@ Regras da etiqueta:
 - O portal mostra uma faixa no topo: "Modo desenvolvimento ativo até <data>".
 - Depois de colocar a etiqueta, o `PRD001` (ou o `ACE001`) some e o `Hermes CI` fica verde.
 
+## Renovar, e o total acumulado
+
+Desde a v0.33.0:
+
+- **Ligar ou renovar** (aumentar `expira`) num repositório que já usa o Hermes espera um aprovador da
+  org no próprio PR (`GOV010`). Só o modo da **org** deixa o autor usar a etiqueta ali: o modo do
+  repositório não aprova a própria renovação. Encurtar e sair são livres.
+- **O total é somado** do histórico do `hermes.yml` na `main`. Desligar e religar não zera, e o dia
+  conta inteiro. Passou de `governanca.modo_dev_total_dias` (padrão 180), o modo é ignorado com
+  `DEV005` e o `setup org` volta a exigir as aprovações do ruleset. Só a org estende.
+
 ## Passo a passo: sair do modo
 
 **No repositório** (o fim normal da vida típica):
@@ -253,6 +271,7 @@ assim, apague o bloco depois, para o aviso sumir.
 | `DEV002` | Modo expirado: é ignorado sozinho |
 | `DEV003` | Validade acima de 90 dias: o modo é ignorado |
 | `DEV004` | O `hermes.yml` tem `modo_dev`, mas a org não permite o modo por repositório: é ignorado (desde a `hermes/v0.27.0`) |
+| `DEV005` | O repositório já usou o total acumulado de dias: o modo é ignorado (desde a `hermes/v0.33.0`) |
 
 ## Problemas comuns
 
@@ -261,7 +280,9 @@ assim, apague o bloco depois, para o aviso sumir.
 | Coloquei a etiqueta e o `PRD001` continua | Você não está em `aprovadores`, ou o modo não está ativo | Confira o `DEV001` na execução e a lista do ambiente |
 | Liguei o modo no PR e a etiqueta não vale nele | O bloco é lido da branch base: vale só depois do merge | Faça o merge do PR que liga o modo; a etiqueta vale nos PRs seguintes |
 | `DEV004` | A org não permite `modo_dev` no repositório | Peça à plataforma `governanca.modo_dev_no_repo: true`, ou apague o bloco `modo_dev` |
-| `DEV002` | `expira` já passou | Renove a data num PR (até 90 dias) ou saia do modo de vez |
+| `DEV002` | `expira` já passou | Renove a data num PR (até 90 dias, com um aprovador da org) ou saia do modo de vez |
+| `DEV005` | O total acumulado acabou | Saia do modo. Só a org estende (`modo_dev_total_dias`) |
+| `GOV010` no PR que liga ou renova | Falta um aprovador da org | Peça a revisão a alguém de `aprovadores_padrao` |
 | `DEV003` | `expira` está mais de 90 dias à frente | Encurte a data |
 | `Hermes CI` verde, mas o GitHub não deixa fazer o merge | O ruleset da org exige revisão (`aprovacoes_minimas`) | A etiqueta não substitui o ruleset; veja o quadro "A etiqueta não muda o ruleset do GitHub" |
 | A etiqueta não existe no repositório | Ela não é criada sozinha | `gh label create hermes:aprovado ...` (passo 4 de "ligar no repositório") |
@@ -269,4 +290,4 @@ assim, apague o bloco depois, para o aviso sumir.
 | O CI não reavaliou depois da etiqueta | O caller não escuta `labeled` | Confira se o `.github/workflows/hermes.yml` tem `types: [opened, synchronize, reopened, edited, labeled]` em `pull_request` |
 
 Por que o modo foi desenhado assim: veja as [decisões (ADRs)](../explicacao/adrs.md), em
-especial a 0008 (modo da org) e a 0022 (modo do repositório).
+especial a 0008 (modo da org), a 0022 (modo do repositório) e a 0030 (quem aprova e o total de dias).

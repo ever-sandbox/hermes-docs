@@ -188,7 +188,7 @@ Use sempre uma versão fixa do engine (`hermes/vX.Y.Z`). Refs móveis, como `mai
 nos contratos.
 
 ```bash
-uv tool install git+https://github.com/acme/hermes-engine@hermes/v0.32.0
+uv tool install git+https://github.com/acme/hermes-engine@hermes/v0.33.0
 hermes --version
 ```
 
@@ -204,7 +204,7 @@ org": de onde vem o Hermes, onde ficam as imagens e quem aprova produção. Crie
 version: 1
 engine:
   repo: acme/hermes-engine        # de onde vêm o CLI e os workflows
-  ref: hermes/v0.32.0             # versão padrão da org
+  ref: hermes/v0.33.0             # versão padrão da org
 registry: ghcr.io/acme            # prefixo das imagens
 runner: ubuntu-latest
 aprovadores_padrao: [acme*plataforma]   # usuário ou <org>*<time>
@@ -255,7 +255,7 @@ hermes setup org acme --config hermes-org.yml
     ```
     [criar    ] acme/.github:hermes-org.yml
     [criar    ] variable HERMES_ENGINE_REPO  acme/hermes-engine
-    [criar    ] variable HERMES_ENGINE_REF  hermes/v0.32.0
+    [criar    ] variable HERMES_ENGINE_REF  hermes/v0.33.0
     [criar    ] variable HERMES_REGISTRY  ghcr.io/acme
     [criar    ] variable HERMES_RUNNER  ubuntu-latest
     [ok       ] secret HERMES_PAT  sem reserva (opcional)
@@ -338,7 +338,7 @@ arquivo existente. Use `--dry-run` para só ver o que seria criado.
 !!! warning "A versão do engine vem da org"
     Com `--org`, o `init` copia o `engine.ref` do `hermes-org.yml` para o `hermes.yml` e para os
     workflows. Se a org está numa versão antiga do Hermes, o repositório nasce nessa versão
-    antiga. Confira o `engine.ref` do `hermes-org.yml` antes (aqui, `hermes/v0.32.0`). Para usar
+    antiga. Confira o `engine.ref` do `hermes-org.yml` antes (aqui, `hermes/v0.33.0`). Para usar
     outra versão, passe `--engine-ref hermes/vX.Y.Z` ou peça ao time da plataforma para atualizar
     a org.
 
@@ -378,7 +378,7 @@ seguranca:
   modo: observe               # observe | warn | block
 
 engine:
-  ref: hermes/v0.32.0
+  ref: hermes/v0.33.0
 
 # Modo desenvolvimento (ADR 0022): o autor pode aprovar a própria ida para
 # produção com a etiqueta hermes:aprovado. Vale só se a org permitir
@@ -646,7 +646,8 @@ O PR fica bloqueado pelo achado **`ACE001`** até alguém que pode aceitar aprov
 - quem está em `aceite` do ambiente de produção;
 - se `aceite` estiver vazio, quem está em `aprovadores` (que, vazio, herda os
   `aprovadores_padrao` da org);
-- **o autor do PR não conta.**
+- **o autor do PR não conta**, nem, fora do modo dev, quem participou da mudança
+  ([quatro olhos](../guias/aprovar-producao.md#quatro-olhos-quem-conta)).
 
 !!! warning "Quem é o autor deste PR?"
     Neste tutorial, os PRs do Hermes são abertos com o token `HERMES_PAT`, então o GitHub mostra como **autor a
@@ -737,18 +738,18 @@ gh workflow run hermes-rollback -f ambiente=prod -f motivo="erro 500 no endpoint
 
 (ou **Actions → hermes-rollback → Run workflow**.)
 
-O Hermes abre **`hermes: rollback prod (<sha7>)`**, que devolve cada overlay de prod ao digest
-anterior, tirado do histórico Git do overlay. Em prod, a aprovação continua obrigatória
+O Hermes abre **`hermes: rollback prod (<sha7>)`**, que devolve cada overlay de prod ao último
+digest não rejeitado, tirado do histórico Git do overlay. Em prod, a aprovação continua obrigatória
 (`PRD001`), e o digest de destino precisa ter estado numa candidata aceita (`REL002`).
 
 !!! note "Na primeira entrega não há para onde voltar"
     O rollback procura o digest **anterior** no histórico do overlay. Se esta foi a primeira vez
     que `loja-api` entrou em prod, não há digest anterior e o Hermes responde "nenhum digest
-    anterior encontrado no histórico". Para ver o rollback funcionando, faça mais uma entrega
+    anterior não rejeitado no histórico". Para ver o rollback funcionando, faça mais uma entrega
     (passos 5 a 11) antes.
 
 Aprove e faça o merge. Depois de um merge de rollback, a cadeia de promoção fica suspensa até o
-próximo build. A correção segue o caminho normal: PR, build, dev,
+próximo build e o digest que saiu fica em [quarentena](../guias/liberar-quarentena.md). A correção segue o caminho normal: PR, build, dev,
 homolog, candidata, prod.
 
 !!! success "✅ Checkpoint"

@@ -1,10 +1,16 @@
 # Fazer rollback
 
-Rollback é **voltar um ambiente para a versão anterior**. No Hermes, rollback também é um PR.
+Rollback é **voltar um ambiente para uma versão que ele já usou**. No Hermes, rollback também é um
+PR.
 
-O que o PR faz: devolve o overlay do ambiente ao **digest anterior** (a imagem que estava lá
-antes), tirado do histórico Git do próprio overlay. **Nada é reconstruído**: a imagem antiga já
-existe e é reaproveitada.
+O que o PR faz: devolve o overlay do ambiente ao **último digest não rejeitado** (a imagem boa mais
+recente que esteve lá), tirado do histórico Git do próprio overlay. **Nada é reconstruído**: a imagem
+antiga já existe e é reaproveitada.
+
+!!! info "O que mudou na v0.33.0"
+    - O digest que sai entra em **quarentena** naquele ambiente: não volta sozinho.
+    - Dá para escolher o **target** e o **digest** pelo GitHub.
+    - Depois do merge, o **smoke** roda nos targets que voltaram.
 
 ## Quando usar este guia
 
@@ -17,7 +23,8 @@ existe e é reaproveitada.
 - [ ] O nome do ambiente que vai voltar (por exemplo `prod`).
 - [ ] Um motivo curto. Ele vai para o PR. Exemplo: "latência alta depois da versão 1.4.0".
 - [ ] Permissão para rodar workflows no repositório (aba **Actions**).
-- [ ] Para produção: um aprovador disponível que **não** seja você.
+- [ ] Para produção: um aprovador disponível que **não** seja você. Quem pede o rollback não pode
+      aprová-lo.
 
 ## Visão geral
 
@@ -35,7 +42,9 @@ flowchart TD
     AM --> MERGE["Merge"]
     APR --> MERGE
     REV --> MERGE
-    MERGE --> SUSP["Cadeia de promoção suspensa até o próximo build"]
+    MERGE --> QUA["Digest que saiu: em quarentena"]
+    QUA --> SMK["Smoke dos targets que voltaram (smoke: true)"]
+    SMK --> SUSP["Cadeia de promoção suspensa até o próximo build"]
     SUSP --> FIX["Correção pelo caminho normal: PR, merge, build, dev, homolog, candidata, prod"]
 ```
 
@@ -45,7 +54,12 @@ flowchart TD
 2. Na lista da esquerda, escolha **hermes-rollback**.
 3. Clique em **Run workflow**.
 4. Confira que **Use workflow from** está na branch padrão (`main`): desde a v0.32.0, outra branch
-   é recusada. Preencha o **ambiente** (ex.: `prod`) e o **motivo**.
+   é recusada. Preencha:
+    - **ambiente**: por exemplo `prod`;
+    - **target**: vazio volta todos; para alguns, escreva os IDs separados por vírgula (`loja-api`);
+    - **digest**: vazio volta ao último não rejeitado; veja
+      [Escolher a versão](#escolher-a-versao);
+    - **motivo**.
 5. Clique em **Run workflow** de novo para confirmar.
 6. Espere o workflow terminar. Ele abre o PR `hermes: rollback <ambiente> (<sha7>)`, na branch
    `hermes/rollback-<ambiente>-<sha7>`. A descrição do PR começa com o alerta **WARNING**
@@ -70,16 +84,32 @@ flowchart TD
 O mesmo workflow, disparado pelo `gh`:
 
 ```bash
-gh workflow run hermes-rollback -f ambiente=prod -f motivo="latência alta depois da versão 1.4.0"
+gh workflow run hermes-rollback --ref main -f ambiente=prod -f target=loja-api \
+  -f motivo="latência alta depois da versão 1.4.0"
 ```
 
-Por baixo, o workflow roda `hermes rollback --ambiente <ambiente> --motivo <motivo>`.
+Por baixo, o workflow roda `hermes rollback` com esses valores.
 
-### Voltar só alguns targets
+### Escolher a versão
 
-O workflow `hermes-rollback` volta **todos** os targets do ambiente que têm overlay. Para voltar
-só alguns, use o CLI direto, num checkout com histórico completo, na `main`. Ele precisa saber o repositório e ter um token que possa criar
-branch e PR:
+Para voltar **mais** de uma versão, ou para uma específica, informe um target **e** o digest completo
+(`sha256:` e 64 caracteres). O digest precisa já ter estado naquele ambiente: o
+[portal](ler-portal.md) e o histórico do overlay mostram quais.
+
+```bash
+git log -p --format='%h %s' -- infra/kubernetes/kustomize/loja-api/overlays/prod/kustomization.yaml
+gh workflow run hermes-rollback --ref main -f ambiente=prod -f target=loja-api \
+  -f digest=sha256:... -f motivo="a 1.3.0 também tem o problema"
+```
+
+!!! note "O formulário só mostra o ambiente e o motivo?"
+    O caller do seu repositório é antigo. Ele continua funcionando, sem os campos novos. Para tê-los,
+    copie o `hermes-rollback.yml` que o `hermes init` da v0.33.0 gera numa pasta vazia.
+
+### Pelo CLI
+
+O mesmo comando roda num checkout com histórico completo, na `main`. Ele precisa saber o repositório
+e ter um token que possa criar branch e PR:
 
 ```bash
 export GITHUB_REPOSITORY=acme/loja
@@ -87,14 +117,14 @@ export HERMES_TOKEN=$(gh auth token)
 hermes rollback --ambiente homolog --target loja-api --target loja-web --motivo "..."
 ```
 
-Repita `--target` para cada target.
+Repita `--target` ou separe os IDs por vírgula.
 
 ## Rollback automático
 
 Quando uma promoção entra num ambiente com `smoke: true` e o smoke de um target falha, o Hermes:
 
-1. abre o PR de rollback daquele ambiente, só para os targets que falharam, de volta ao digest
-   anterior;
+1. abre o PR de rollback daquele ambiente, só para os targets que falharam, de volta ao último digest
+   não rejeitado;
 2. **não** abre a promoção para o ambiente seguinte.
 
 Se o smoke nem conseguiu rodar (problema de infraestrutura), o Hermes não faz nem o rollback nem a
@@ -104,31 +134,45 @@ próxima promoção.
 
 - O PR `hermes: rollback <ambiente> (<sha7>)` entrou na `main`.
 - O overlay do ambiente (`infra/kubernetes/kustomize/<alvo>/overlays/<ambiente>/`) voltou a
-  apontar para o digest anterior.
+  apontar para o digest escolhido.
 - No [portal](ler-portal.md), o target mostra "Chegou por" o PR de rollback.
-- O log da promoção seguinte diz `merge de rollback: cadeia de promoção suspensa até o próximo
-  build`.
+- O log do job `entrega` desse merge diz `merge de rollback: cadeia de promoção suspensa até o próximo
+  build` e, com `smoke: true`, o resultado do smoke de cada target que voltou.
+- `hermes quarentena` lista o digest que saiu.
 
 ## Depois do merge
 
 - **A cadeia de promoção fica suspensa até o próximo build.** Nada novo é promovido em cima do
   rollback por conta própria.
-- **PRs de promoção abertos** para aquele ambiente são refeitos sobre a `main`, com o mesmo
-  conteúdo, para não ficarem em conflito.
+- **O digest que saiu fica em quarentena** naquele ambiente. Promoção, candidata, outro rollback ou
+  PR à mão não o trazem de volta (`QUA001`), nem para o ambiente seguinte. Uma imagem reconstruída do
+  **mesmo código** também fica de fora. Um build corrigido passa normalmente. A imagem era boa? Veja
+  [Liberar um digest em quarentena](liberar-quarentena.md).
+- **O smoke roda de novo**, só nos targets que voltaram, se o ambiente tem `smoke: true`. Se falhar, o
+  Hermes avisa e **para**: não abre outro rollback em cascata. Escolha outra versão com `target` e
+  `digest`.
+- **PRs de promoção abertos** para aquele ambiente são refeitos sobre a `main`, sem o que não vale
+  mais (digest rejeitado ou código velho). Se nada sobra, o PR é fechado com o motivo.
 - **A correção segue o caminho normal:** PR, merge, build, `dev`, `homolog`, candidata e `prod`.
   Se ela não pode esperar e o time ligou o hotfix, use
   [Corrigir produção com hotfix](hotfix.md) (desde a v0.26.0).
-- **Rollback antigo é fechado sozinho.** Se uma promoção mais nova entra no ambiente, os PRs de
-  rollback ainda abertos para ele são fechados como obsoletos. Se ainda precisar, abra outro.
+- **Rollback antigo sai sozinho.** Se uma promoção entra no ambiente, o rollback aberto dos **mesmos**
+  targets fica obsoleto: eles saem do PR (ou o PR fecha, se não sobra nenhum). Os outros targets
+  continuam nele.
 
 ## Problemas comuns
 
 | O que aparece | Por quê | O que fazer |
 |---|---|---|
-| `nenhum digest anterior encontrado no histórico` | O overlay daquele ambiente só teve um digest até agora | Não há para onde voltar. Corrija pelo caminho normal |
+| `nenhum digest anterior não rejeitado no histórico` | O overlay só teve um digest, ou os anteriores estão em quarentena | Corrija pelo caminho normal, ou [libere](liberar-quarentena.md) um deles |
+| `... nunca usou este digest em ...` (código 3) | O rollback só volta a digest que o ambiente já usou | Confira o digest no histórico do overlay |
+| `... foi rejeitado em ... pelo rollback ... (quarentena)` (código 3) | O digest pedido está em quarentena | Use outro ou [libere-o](liberar-quarentena.md) |
+| `o digest é de um target: informe exatamente um em target` (código 3) | Digest sem target, ou com vários | Informe um target só |
+| `... mudou depois deste pedido` (código 3) | Você reexecutou um pedido antigo | Dispare o `hermes-rollback` de novo |
 | O PR de rollback de prod não fica verde | Falta aprovação (`PRD001`) ou o digest antigo não está numa candidata aceita (`REL002`) | Peça a aprovação a alguém da lista de `aprovadores` |
 | `✗ rode a partir da branch padrão (main)` | O workflow foi disparado em outra branch | Rode de novo escolhendo a `main` |
 | `HERMES_TOKEN ausente` | Nem o App Hermes Entrega nem o `HERMES_PAT` chegam ao workflow | Veja [Diagnosticar o Hermes CI](diagnosticar-hermes-ci.md) |
 | Erro de clone raso no CLI | O checkout não tem o histórico completo | `git fetch --unshallow` |
-| O PR de rollback foi fechado sozinho | Uma promoção mais nova entrou no ambiente | Se ainda precisar, rode o `hermes-rollback` de novo |
-| Um target ficou de fora do rollback | Esse target não tinha digest anterior no ambiente | Normal: só volta quem tem para onde voltar |
+| O PR de rollback foi fechado sozinho | Uma promoção dos mesmos targets entrou no ambiente | Se ainda precisar, rode o `hermes-rollback` de novo |
+| `⚠ <target>: sem digest anterior não rejeitado para voltar` | Esse target não tem para onde voltar no ambiente | Normal: os outros voltam |
+| A versão restaurada também falhou no smoke | O problema pode ser do ambiente, não da imagem | Confira o ambiente; para outra versão, use `target` e `digest` |

@@ -86,6 +86,9 @@ sequenceDiagram
     H->>H: rc.7 passa a apontar para as imagens novas
 ```
 
+- A candidata nova **leva os targets** da que substitui e os do PR de produção aberto (desde a v0.33.0).
+  O que não vale mais (por exemplo, digest em quarentena) aparece em **Fora deste PR**, com o motivo. Se
+  a aberta já tem o mesmo conjunto, é mantida.
 - O PR antigo recebe o comentário "Candidata substituída pela candidata N por #PR." e a etiqueta
   **`hermes:substituido`**.
 - Antes do merge, a substituta **reaproveita o número** e as etiquetas `rc.N` acompanham as
@@ -125,7 +128,8 @@ aceitar:
 2. se `aceite` está vazio, quem está em `aprovadores`;
 3. se `aprovadores` também está vazio, os `aprovadores_padrao` do `hermes-org.yml`.
 
-**O autor do PR não conta.** O CI escuta as revisões e reavalia sozinho quando alguém aprova.
+**O autor do PR não conta**, nem quem participou da mudança
+([quatro olhos](../guias/aprovar-producao.md#quatro-olhos-quem-conta), desde a v0.33.0). O CI escuta as revisões e reavalia sozinho quando alguém aprova.
 
 | Ação no PR da candidata | Significado |
 |---|---|
@@ -155,8 +159,11 @@ pr: 103
 resultado: aceita
 ```
 
+Desde a v0.33.0, o PR de produção que substitui outro leva também os targets dele, cada um pela sua
+candidata aceita, com um registro de aceite por candidata.
+
 Esse PR ainda exige a aprovação de produção (`PRD001`): APPROVED de um aprovador que não seja o
-autor. Veja [aprovar uma produção](../guias/aprovar-producao.md).
+autor nem tenha participado da mudança. Veja [aprovar uma produção](../guias/aprovar-producao.md).
 
 !!! note "Produção congelada"
     Se prod está em `ciclo.entrega.pausar`, o Hermes não abre candidata nova. E, desde a
@@ -173,7 +180,8 @@ autor. Veja [aprovar uma produção](../guias/aprovar-producao.md).
 | `ACE001` | O PR da candidata só passa com o aceite de quem pode aceitar |
 | `REL002` | Todo digest novo num overlay de prod está numa candidata aceita. O CI confere o hash do manifesto na base e reconfere o aceite na API (PR mergeado, com o manifesto e aprovação válida) |
 | `REL001` | Nada que já está em `infra/releases/` muda ou some |
-| `PRD001` | O PR de prod tem a aprovação de um aprovador que não é o autor |
+| `PRD001` | O PR que muda prod (pelo overlay ou pelo render) tem a aprovação de um aprovador que não é o autor nem participou da mudança |
+| `QUA001` | Digest que um rollback rejeitou não entra em candidata nem em prod |
 
 Por causa do `REL002`, até um PR escrito à mão que mude o overlay de prod fica vermelho se o
 digest não veio de uma candidata aceita. E um rollback em prod só pode voltar para um digest que

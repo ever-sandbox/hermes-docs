@@ -35,7 +35,9 @@ images:
 - O overlay alterado precisa renderizar com `kustomize build` e passar no `kubeconform -strict`
   (`CFG010`).
 - Em silver e gold, cada digest é verificado com `cosign verify` (`SIG002`).
-- Em produção, todo digest novo precisa estar numa candidata aceita (`REL002`).
+- Em produção, todo digest novo precisa estar numa candidata aceita (`REL002`). Desde a v0.33.0, vale o
+  que o overlay **renderiza**: toda imagem do render é do registry da org e por digest (`CFG011`).
+- Um só `kustomization.yaml` por pasta de overlay (`CFG015`).
 
 ## `hermes-origem.yaml`
 
@@ -50,6 +52,7 @@ commit: 96783b6f3e17facc97a78d7a35bf0c23500a339b
 execucao: https://github.com/acme/loja/actions/runs/123
 assinada: true
 versao: 0.2.0
+hash_conteudo: 3f2a9c...
 candidata: 3
 ```
 
@@ -62,6 +65,7 @@ candidata: 3
 | `execucao` | URL da execução do build (pode faltar) |
 | `assinada` | Se o build assinou a imagem |
 | `versao` | Versão SemVer do target no build (quando calculada) |
+| `hash_conteudo` | Hash do conteúdo que a `main` construiu (desde a v0.33.0): prova do cache e da quarentena |
 | `candidata` | Só em produção: número da candidata aceita que trouxe o digest |
 
 ## `infra/releases/candidata-<N>.yaml`
@@ -112,6 +116,22 @@ resultado: aceita
 | `pr` | PR da candidata (o CI reconfere na API: mergeado, com o manifesto e com aprovação válida) |
 | `aceita_por` | Quem aceitou |
 | `resultado` | `aceita` |
+
+## `.hermes/quarentena/<nome>.yml`
+
+Liberação de um digest que um rollback rejeitou (desde a v0.33.0). É você quem cria, num PR próprio
+aprovado por um aprovador de produção. Não muda nem some depois do merge (`QUA002`).
+
+| Campo | Descrição |
+|---|---|
+| `ambiente` | Ambiente em que o digest foi rejeitado |
+| `alvo` | ID do target |
+| `digest` | Digest completo |
+| `rollback` | Commit do rollback na `main`, com 40 caracteres |
+| `motivo` | Por que pode voltar (20 a 500 caracteres) |
+
+Veja [Liberar um digest em quarentena](../guias/liberar-quarentena.md). Schema:
+[`hermes-quarentena.schema.json`](https://github.com/ever-sandbox/hermes-engine/blob/main/schemas/hermes-quarentena.schema.json).
 
 ## PRs do Hermes
 

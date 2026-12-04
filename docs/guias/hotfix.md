@@ -33,12 +33,14 @@ O hotfix encurta o caminho, mas não tira a governança: a correção passa pelo
       hotfix não adianta: o Hermes lê as regras da branch base.
 - [ ] Estar na lista `declarantes` (seu usuário ou um time seu, como `acme*plantao`).
 - [ ] A chave do incidente, por exemplo `INC-123` (quando `exigir_incidente` está ligado).
-- [ ] Alguém da lista `aprovadores` disponível, que **não** seja você.
+- [ ] Alguém da lista `aprovadores` disponível, que **não** seja você nem tenha participado da
+      mudança.
 - [ ] O engine na `hermes/v0.26.0` ou mais nova.
 
 ### Ligar o hotfix no `hermes.yml`
 
-Faça isso **antes** do incidente, num PR comum e calmo. Duas coisas juntas:
+Faça isso **antes** do incidente, num PR calmo: ligar o hotfix espera a aprovação de alguém de
+`aprovadores_padrao` da org no próprio PR (`GOV010`, desde a v0.33.0). Duas coisas juntas:
 
 ```yaml title="hermes.yml"
 ciclo:
@@ -55,7 +57,7 @@ ciclo:
 | Campo | O que é |
 |---|---|
 | `declarantes` | Quem pode **abrir** um hotfix. Usuário do GitHub ou time `<org>*<time>` |
-| `aprovadores` | Quem pode **aprovar** o PR urgente. O autor desse PR e quem declarou o hotfix não contam |
+| `aprovadores` | Quem pode **aprovar** o PR urgente. O autor desse PR, quem declarou o hotfix e quem participou da entrega não contam |
 | `posmortem_horas` | Quantas horas depois do merge o pós-mortem vence (1 a 240; padrão 48) |
 | `exigir_incidente` | Se o título do PR precisa trazer a chave do incidente (padrão `true`) |
 
@@ -155,6 +157,7 @@ Esse PR:
 
 - aponta o overlay de **produção** para as imagens **deste build**, só dos targets que mudaram
   e que estão diferentes da produção;
+- não leva target de **outro** push que ainda não tinha chegado a `dev` (desde a v0.33.0);
 - cria o registro `.hermes/hotfix/1.yml` (veja [O registro do hotfix](#o-registro-do-hotfix));
 - tem na descrição a caixa **CAUTION** "Hotfix para prod", o incidente, quem declarou, as
   imagens e o prazo do pós-mortem.
@@ -162,7 +165,8 @@ Esse PR:
 A cadeia normal **também** segue: o PR `hermes: promover dev` é aberto, como em qualquer merge.
 
 !!! danger "Não edite o PR urgente à mão"
-    O Hermes confere o PR urgente arquivo por arquivo (`HOT008`). Qualquer mudança manual o
+    O Hermes confere o PR urgente arquivo por arquivo (`HOT008`). Só valem o registro e, por target,
+    o `kustomization.yaml` (mudando só a imagem) e o `hermes-origem.yaml`. Qualquer outra mudança o
     reprova. Se algo estiver errado, feche o PR e refaça o hotfix por uma branch `hotfix/` nova.
 
 ### 5. Peça a aprovação
@@ -177,7 +181,10 @@ avisar no canal do time.
 
 - o autor do PR urgente: o App Hermes Entrega ou, com o PAT de reserva, a pessoa **dona do token**
   (veja [autor dos PRs do Hermes](../referencia/glossario.md#autor-dos-prs-do-hermes));
-- quem declarou o hotfix (você).
+- quem declarou o hotfix (você);
+- desde a v0.33.0, quem empurrou commit no PR urgente e quem escreveu **qualquer** código do target que
+  está indo, inclusive o que já estava na `main` e ainda não tinha chegado a produção
+  ([quatro olhos](aprovar-producao.md#quatro-olhos-quem-conta)). A org pode mudar o rigor.
 
 Enquanto falta a aprovação, o `Hermes CI` fica vermelho com `HOT006`. Depois da revisão, ele é
 reavaliado sozinho. Neste PR, a aprovação de hotfix **substitui** o `PRD001`: não é preciso
@@ -271,9 +278,12 @@ candidata nova, já com a correção.
   a última liberação daquele target.
   Se isso não serve, veja [Corrigir só a versão em produção](linha-de-manutencao.md).
 - **Ambiente congelado continua barrando.** Se a produção está em `ciclo.entrega.pausar`, o PR
-  urgente é aberto com um aviso, mas o `ENV001` o reprova. Descongele num PR próprio e depois
-  clique em **Update branch** no PR urgente.
+  urgente é aberto com um aviso, mas o `ENV001` o reprova. Descongele num PR próprio; depois
+  alguém que **não** vai aprovar clica em **Update branch** no PR urgente.
 - **Dois hotfixes ao mesmo tempo** ganham números diferentes e PRs separados.
+- **Digest em quarentena** na produção não entra nem por hotfix (`QUA001`).
+- **Execução antiga:** se a produção mudou depois do commit, reexecutar o run antigo não abre o PR
+  urgente.
 
 ## Problemas comuns
 
@@ -284,9 +294,10 @@ candidata nova, já com a correção.
 | `HOT003` `hotfix sem a chave do incidente no título.` | Falta `[INC-123]` no título | Edite o título do PR. O check roda de novo sozinho |
 | `HOT004` `hotfix só corrige: o título precisa ser 'fix' sem '!'` | O título é `feat`, `chore`, `fix!`... | Troque para `fix(<target>): ...`. Funcionalidade nova vai pelo ciclo normal |
 | `HOT005` `pós-mortem vencido` | Um hotfix anterior passou do prazo sem `posmortem_url` | Abra o PR que só preenche o `posmortem_url` daquele registro. Depois do merge, atualize a branch do hotfix |
-| `HOT006` `hotfix aguardando aprovação de ...` | Ninguém da lista aprovou, ou aprovou o autor ou o declarante | Peça a revisão a outro aprovador de hotfix |
+| `HOT006` `hotfix aguardando aprovação de ...` | Ninguém da lista aprovou, ou quem aprovou não conta (a mensagem diz por quê) | Peça a revisão a outro aprovador de hotfix |
 | `HOT007` `o registro do hotfix é gerado pelo Hermes` | Seu PR mexe em `.hermes/hotfix/` além do `posmortem_url` | Desfaça as outras mudanças |
 | `HOT008` `PR de hotfix inválido: ...` | O PR urgente foi editado à mão ou não bate com o registro | Feche o PR urgente e refaça o hotfix por uma branch `hotfix/` nova |
+| `GOV010` ao ligar o hotfix ou ampliar as listas | Afrouxar o ciclo espera um aprovador da org no próprio PR (desde a v0.33.0) | Peça a revisão a alguém de `aprovadores_padrao` |
 | `HOT009` (aviso) `ciclo.hotfix está escrito, mas o hotfix está desligado` | Falta o canal `hotfix_pr` ou um ambiente de produção | Complete o `hermes.yml` ou remova o bloco `hotfix` |
 | Mudei `declarantes` no próprio PR e o `HOT002` continua | As regras vêm do `hermes.yml` da `main` | Mude a lista num PR separado e faça o merge antes |
 | O PR urgente não apareceu | A branch não começa com `hotfix/`, ou nenhum target do plano mudou em relação à produção | Confira o nome da branch e o log do job de promoção na aba **Actions** |

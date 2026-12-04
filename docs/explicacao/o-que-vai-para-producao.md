@@ -48,7 +48,7 @@ arquivos do target e das bibliotecas internas que ele usa. Depois pergunta ao re
 uma imagem com a etiqueta `hash-<esse valor>`?"
 
 - **Existe:** usa aquela imagem. Sem build. O digest é o mesmo de antes.
-- **Não existe:** constrói, publica e grava a etiqueta `hash-<40>`.
+- **Não existe, ou não há [prova](cache-por-conteudo.md#a-prova) de que a `main` a construiu:** constrói, publica e grava a etiqueta `hash-<40>`.
 
 Por isso, mexer só em `hermes.yml`, `infra/` ou na documentação **não gera imagem nova**. Desde
 a v0.23.0, isso vale para a documentação de **qualquer** target: o `docs/`, o `mkdocs.yml` e o
@@ -181,7 +181,8 @@ O PR da candidata fica bloqueado pela regra **`ACE001`** até que alguém autori
 2. se `aceite` está vazio, quem está em `aprovadores`;
 3. se `aprovadores` está vazio, os `aprovadores_padrao` da org.
 
-**O autor do PR não conta.** Aprovar e fazer o merge = aceitar. Fechar o PR = reprovar.
+**O autor do PR não conta**, nem quem participou da mudança
+([quatro olhos](../guias/aprovar-producao.md#quatro-olhos-quem-conta)). Aprovar e fazer o merge = aceitar. Fechar o PR = reprovar.
 
 ### Por que prod só aceita candidata
 
@@ -248,7 +249,7 @@ Resumo prático:
 - Fez o merge de homolog antes? Tudo bem. A candidata é refeita com o conteúdo atual de homolog,
   e quem aceita valida de novo.
 - Se a candidata já entrou e o PR de prod ainda está aberto, a próxima candidata aceita gera um PR
-  de prod novo, que substitui o antigo.
+  de prod novo, que substitui o antigo e leva também os targets dele.
 
 ## 4. Como configurar
 
@@ -398,11 +399,12 @@ aprovadores_padrao: [acme*plataforma]   # obrigatório (ao menos um); vale para 
 
 ??? question "Um rebuild sem mudança de código muda prod?"
     Não. O hash de conteúdo é o mesmo, o digest é o mesmo, e a promoção não abre PR quando o
-    digest já está no ambiente.
+    digest já está no ambiente. A exceção é a subida para a v0.33.0: cada target é reconstruído uma
+    vez, e o digest pode mudar ([por quê](cache-por-conteudo.md#a-prova)).
 
 ??? question "E se a produção quebrar?"
-    Faça um [rollback](../guias/rollback.md). Ele também é um PR, volta ao digest anterior e, em
-    prod, exige aprovação. O destino precisa ter estado numa candidata aceita.
+    Faça um [rollback](../guias/rollback.md). Ele também é um PR, volta a um digest que já esteve lá e,
+    em prod, exige aprovação. O digest que sai fica em quarentena. O destino precisa ter estado numa candidata aceita.
 
 ## Leia também
 

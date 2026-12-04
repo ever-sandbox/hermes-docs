@@ -27,7 +27,8 @@ Todos os guias têm as mesmas partes, na mesma ordem:
 | ...aceitar uma candidata (UAT) ou aprovar a ida para produção | [Aprovar uma produção](aprovar-producao.md) |
 | ...testar a plataforma sozinho, sem uma segunda pessoa para aprovar | [Modo desenvolvimento](modo-dev.md) |
 | ...andar com a cadeia de promoção quando ela parou (pelo portal ou pelo Actions) | [Promover pelo portal](promover-sob-demanda.md) |
-| ...voltar um ambiente para a versão anterior | [Fazer rollback](rollback.md) |
+| ...voltar um ambiente para uma versão anterior | [Fazer rollback](rollback.md) |
+| ...deixar voltar uma imagem que um rollback tirou | [Liberar um digest em quarentena](liberar-quarentena.md) |
 | ...levar uma correção urgente direto para produção, sem candidata | [Corrigir produção com hotfix](hotfix.md) |
 | ...corrigir só a versão que está em produção, sem o resto da `main` | [Corrigir só a versão em produção](linha-de-manutencao.md) |
 | ...ver a promoção virar pod num cluster local com Argo CD | [Ver o deploy num cluster local](cluster-local.md) |

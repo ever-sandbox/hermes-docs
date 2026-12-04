@@ -113,6 +113,8 @@ flowchart LR
 
 ## Limitações
 
+- A linha não retoma targets de outros pushes, e digest em quarentena na produção é barrado no PR
+  urgente dela (`QUA001`, desde a v0.33.0).
 - Versão **fora de produção**: a linha publica a imagem, mas não há PR, tag nem Release.
 - Correção que depende de um arquivo fora do target (por exemplo `Directory.Build.props`): recusada.
 - Só o **primeiro** ambiente de produção recebe a linha.

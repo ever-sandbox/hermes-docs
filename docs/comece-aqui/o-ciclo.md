@@ -235,14 +235,15 @@ de `homolog`.
   - A candidata só lista os serviços cuja imagem é diferente da que está em `prod`.
   - As imagens ganham as etiquetas `rc.3` e `v1.4.0-rc.3`.
 - **O que me bloqueia:** o achado `ACE001` deixa o `Hermes CI` vermelho até alguém que pode
-  aceitar aprovar o PR. **O autor do PR não conta.**
+  aceitar aprovar o PR. **O autor do PR não conta**, nem quem
+  [participou da mudança](../guias/aprovar-producao.md#quatro-olhos-quem-conta).
 - **Como avançar:** o QA valida em `homolog`, clica em **Approve** na revisão e faz o merge.
 
 A descrição do PR da candidata diz tudo o que o QA precisa: o caminho, as etiquetas, como dar o
 aceite e as imagens. No Markdown, ela fica assim (no GitHub, aparece formatada):
 
 ```markdown
-<h3><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.32.0/assets/hermes-icon.png" width="26" height="26" align="top" alt="Hermes"> Hermes · Candidata 3 para prod</h3>
+<h3><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.33.0/assets/hermes-icon.png" width="26" height="26" align="top" alt="Hermes"> Hermes · Candidata 3 para prod</h3>
 <sub><b>ACME</b> · foto congelada do que vai para produção</sub>
 
 > [!IMPORTANT]
@@ -273,7 +274,7 @@ ghcr.io/acme/loja-api@sha256:e6209169297c7e74f184bab25c881fa46f381f244199499b304
 </details>
 
 ---
-<sub><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.32.0/assets/hermes-icon.png" width="14" height="14" align="top" alt="Hermes"> Hermes v0.32.0 · ACME · <a href="https://github.com/acme/loja/actions/runs/123456789">execução</a> · <a href="https://docs.acme.example.com/hermes/">documentação</a> · aberto automaticamente: não edite os arquivos deste PR à mão</sub>
+<sub><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.33.0/assets/hermes-icon.png" width="14" height="14" align="top" alt="Hermes"> Hermes v0.33.0 · ACME · <a href="https://github.com/acme/loja/actions/runs/123456789">execução</a> · <a href="https://docs.acme.example.com/hermes/">documentação</a> · aberto automaticamente: não edite os arquivos deste PR à mão</sub>
 ```
 
 O cabeçalho mostra que é o Hermes e de qual organização. A caixa **IMPORTANT** diz o que se
@@ -395,7 +396,7 @@ sequenceDiagram
 O que o Hermes faz:
 
 1. Abre o PR `hermes: rollback <ambiente> (<sha7>)`. Ele devolve o arquivo do ambiente para o
-   **digest anterior**, tirado do histórico do próprio arquivo no Git. Nada é reconstruído.
+   **último digest não rejeitado**, tirado do histórico do próprio arquivo no Git. Nada é reconstruído.
 2. **Não** abre a etapa seguinte. A imagem quebrada para ali.
 
 Quem faz o merge do rollback:
@@ -405,11 +406,13 @@ Quem faz o merge do rollback:
 - **Produção:** precisa da aprovação de outra pessoa, como qualquer PR de prod.
 
 Depois do merge de um rollback, a cadeia **fica parada até o próximo build**. A correção vem
-num PR novo e segue o ciclo desde o começo.
+num PR novo e segue o ciclo desde o começo. Desde a v0.33.0, a imagem que saiu fica em
+[quarentena](../guias/liberar-quarentena.md) naquele ambiente, e o smoke confere os targets que
+voltaram.
 
 !!! tip "Rollback antigo não atropela versão nova"
     Se uma promoção mais nova entra no ambiente enquanto um PR de rollback ainda está aberto, o
-    Hermes fecha esse rollback como obsoleto. Assim, um rollback velho não leva o ambiente de
+    Hermes tira dele os targets promovidos (e o fecha, se não sobra nenhum). Assim, um rollback velho não leva o ambiente de
     volta depois de uma correção.
 
 ## Rollback manual
@@ -418,9 +421,9 @@ num PR novo e segue o ciclo desde o começo.
 caso, peça o rollback manual:
 
 1. No GitHub, vá em **Actions → hermes-rollback → Run workflow**.
-2. Informe o ambiente (por exemplo, `prod`) e o motivo.
+2. Informe o ambiente (por exemplo, `prod`) e o motivo. `target` e `digest` são opcionais.
 3. O Hermes abre o PR `hermes: rollback prod (<sha7>)`, com o motivo no corpo.
-4. Revise e faça o merge. Em `prod`, a aprovação de outra pessoa continua obrigatória, e a
+4. Revise e faça o merge. Em `prod`, a aprovação de outra pessoa (não quem pediu) continua obrigatória, e a
    imagem de destino precisa ter estado numa candidata aceita.
 
 Pelo terminal:
@@ -522,7 +525,9 @@ produção e até o rollback. Lendo o histórico, você vê a história completa
 
 | Situação | O que acontece | O que eu faço |
 |---|---|---|
-| Dois merges seguidos na `main` | Cada build abre o seu PR de dev. O PR mais novo substitui o anterior ainda aberto | Nada |
+| Dois merges seguidos na `main` | Cada build abre o seu PR de dev. O PR mais novo substitui o anterior ainda aberto e leva os targets dele | Nada |
+| O push anterior falhou e não chegou a dev | O próximo push leva também o que faltou (desde a v0.33.0) | Nada, ou reexecute o run |
+| `QUA001` | O digest foi rejeitado por um rollback | Corrija num build novo ou [libere o digest](../guias/liberar-quarentena.md) |
 | Candidata nova enquanto a anterior está aberta | A anterior é fechada com `hermes:substituido` e um comentário "Hermes · PR substituído" que aponta o PR novo | O QA testa a nova |
 | O QA encontrou um problema na candidata | Feche o PR da candidata (é a reprovação) | Corrija num PR novo |
 | Ambiente congelado (`entrega.pausar` no `hermes.yml`) | O Hermes não abre promoção, candidata nem PR de prod para esse ambiente, nem para uma candidata aberta antes do congelamento. A cadeia para ali: não pula para o ambiente seguinte. Desde a v0.23.0, um PR já aberto que muda o ambiente reprova com `ENV001`; só o rollback do Hermes passa | Espere o time descongelar |

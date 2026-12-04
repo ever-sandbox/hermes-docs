@@ -19,8 +19,29 @@ esperando alguém e por que um PR ficou vermelho.
 
 ## O que você precisa antes
 
-- [ ] O endereço do portal da sua org (pergunte ao time da plataforma), **ou**
+- [ ] O endereço do portal da sua org (pergunte ao time da plataforma) e uma conta do GitHub que seja
+      membro da org, **ou**
 - [ ] Node.js instalado, para rodar o portal no seu computador.
+
+## Quem entra e o que vê
+
+Com dados reais, o login com GitHub é obrigatório, em duas camadas:
+
+```mermaid
+flowchart LR
+    L["Entrar com GitHub"] --> M{"É membro ativo da org<br/>(ou do time) permitido?"}
+    M -- "não" --> S["/sem-acesso"]
+    M -- "sim" --> R["Vê só os repositórios<br/>que lê no GitHub"]
+```
+
+- **Quem entra:** membros ativos das orgs ou times configurados. Convite pendente não vale.
+- **O que vê:** só os repositórios que a própria pessoa lê no GitHub. Os outros aparecem como se não
+  existissem.
+- **Perdeu ou ganhou acesso?** Vale no portal em até 1 minuto. A sessão dura até 8 horas, e **Sair**
+  também revoga o token no GitHub.
+
+A área **Políticas** é a exceção: mostra a org inteira, e só para
+[administradores](politicas-da-org.md#ver-no-portal).
 
 ## Como o portal se organiza
 
@@ -115,9 +136,36 @@ Para ver dados reais, defina antes de subir:
 - `HERMES_PORTAL_SOURCE=github`;
 - `HERMES_PORTAL_REPOS` (os repositórios `<owner>/<nome>`, separados por vírgula);
 - `HERMES_PORTAL_TOKEN`, um token do GitHub **somente leitura** (Actions, Contents, Pull requests
-  e Members: read). O token só é lido no servidor.
+  e Members: read). O token só é lido no servidor;
+- o login com GitHub (`HERMES_PORTAL_OAUTH_CLIENT_ID`, `HERMES_PORTAL_OAUTH_CLIENT_SECRET` e
+  `HERMES_PORTAL_SESSION_SECRET`). Só no `npm run dev`, `HERMES_PORTAL_DEV_NO_AUTH=true` abre sem
+  login, com uma faixa de aviso.
 
-Todas as variáveis estão no `README.md` do portal.
+## Para quem publica o portal
+
+| Variável | Uso |
+|---|---|
+| `HERMES_PORTAL_ACCESS` | Quem entra: `org` ou `org*time`, por vírgula (`acme,acme*plataforma`). Padrão: as orgs donas de `HERMES_PORTAL_REPOS`. Confere com o token de leitura (Members: read) |
+| `HERMES_PORTAL_REQUIRE_GITHUB_APP` | `true` recusa OAuth App. Recomendado em produção |
+| `HERMES_PORTAL_SESSION_SECRET_PREVIOUS` | Rotação: o segredo antigo, só para ler sessões. Apague depois de 8 horas |
+| `HERMES_PORTAL_TRUSTED_PROXIES` | Quantos proxies de confiança há na frente (padrão 0) |
+| `HERMES_PORTAL_ALLOW_HTTP_LOCALHOST` | `true` aceita cookies sem `Secure` em `http://localhost` |
+| `HERMES_PORTAL_DEV_NO_AUTH` | Só `next dev`. Um app compilado recusa subir com ela |
+
+- **Use um GitHub App no login**, não um OAuth App: permissões de repositório **Actions** (leitura e
+  escrita) e **Metadata** (leitura), instalado nos repositórios do portal, com callback
+  `https://<portal>/auth/callback` e tokens de usuário que expiram. O OAuth App funciona, mas pede o
+  escopo `repo` inteiro, e o portal avisa na subida. É outro App, separado dos três
+  [Apps do Hermes](configurar-apps.md).
+- **Configuração errada não sobe:** login pela metade, dados do GitHub sem login ou opção de
+  desenvolvimento em produção encerram o processo, com o motivo no log.
+- **Saúde:** `/healthz` diz se o processo responde; `/readyz`, se a configuração vale e o token de
+  leitura é aceito (503 se não). Nenhum mostra dados.
+- **Atualize o portal antes dos repositórios.** Ele lê o relatório no formato do engine que conhece:
+  um portal anterior ignora os relatórios da v0.33.0.
+
+Todas as variáveis estão no
+[README do portal](https://github.com/ever-sandbox/hermes-portal/blob/main/README.md).
 
 ## Como saber que deu certo
 
@@ -131,6 +179,10 @@ Todas as variáveis estão no `README.md` do portal.
 | O que aparece | Por quê | O que fazer |
 |---|---|---|
 | "execução não encontrada" | O artefato `hermes-report` expirou no Actions | Normal para execuções antigas. Veja uma mais recente |
+| "Sua conta não tem acesso" (`/sem-acesso`) | A conta não é membro ativo da org ou do time | Aceite o convite da org ou peça acesso. Espere um minuto e entre de novo |
+| Não vejo um repositório do time | Você não lê esse repositório no GitHub, ou o App do login não está instalado nele | Peça acesso no GitHub; a plataforma confere a instalação do App |
+| As execuções novas sumiram depois de atualizar o engine | O portal é mais antigo que o contrato do relatório | A plataforma atualiza o portal (o log mostra `report.invalid`) |
+| O portal não sobe | Configuração de login recusada | Leia `startup.refused` no log |
 | Aprovei um PR e o portal ainda mostra pendente | Cache de 60 segundos | Espere um minuto e recarregue |
 | A faixa do modo dev não some | Cache de 5 minutos | Espere e recarregue |
 | Ambiente "sem dados" | O overlay do ambiente ainda não tem digest | Normal antes da primeira promoção para esse ambiente |

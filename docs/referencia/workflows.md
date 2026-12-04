@@ -29,9 +29,9 @@ permissions:
 
 jobs:
   hermes:
-    uses: acme/hermes-engine/.github/workflows/ci.yml@hermes/v0.32.0
+    uses: acme/hermes-engine/.github/workflows/ci.yml@hermes/v0.33.0
     with:
-      engine-ref: hermes/v0.32.0
+      engine-ref: hermes/v0.33.0
     secrets:
       HERMES_ENTREGA_CHAVE: ${{ secrets.HERMES_ENTREGA_CHAVE }}   # App Hermes Entrega
       hermes-token: ${{ secrets.HERMES_PAT }}                     # PAT de reserva
@@ -63,6 +63,7 @@ Secret que não existe chega vazio: pode deixar todas as linhas. Os outros dois 
     | v0.29.0 e v0.30.0: Teams | `teams-webhook` e `teams-canais`, nos três callers |
     | v0.31.0: linhas de manutenção | `'release/**'` em `push.branches`, só se for usá-las |
     | v0.32.0: comentário e Apps | `pull-requests: write` (sem ela o GitHub **recusa iniciar** o workflow), `HERMES_ENTREGA_CHAVE`, `HERMES_LEITURA_CHAVE` e o bloco `on:` novo |
+    | v0.33.0: rollback por target e digest | `target` e `digest` no `hermes-rollback.yml` (opcional). No caller do CI, nada |
 
     O `hermes doctor` confere a versão, as permissões e os secrets repassados. A ordem completa está
     em [Atualizar e voltar a versão do engine](../operacao/versao-do-engine.md).
@@ -78,7 +79,7 @@ recusado.
 | `plan` | `plano e gates` | `hermes ci --execute`: plano, build e gates. É o único que roda código do PR | Nenhuma: sem token de automação e sem assinatura |
 | `comentario` | `comentário no PR` | `hermes comment`, só em PR. Nunca reprova | `pull-requests: write` |
 | `assinar` | `assinatura` | `hermes assinar`: assina os digests do relatório. Só em push que entrega | `id-token: write` |
-| `entrega` | `entrega` | `hermes promote`: abre os PRs, tags e Releases. Só em push que entrega | Environment `hermes-entrega` (App) ou PAT de reserva |
+| `entrega` | `entrega` | `hermes promote`: abre os PRs, tags e Releases. Só em push que entrega. Desde a v0.33.0, lê também os status dos commits (`statuses: read`, que o caller já concede) | Environment `hermes-entrega` (App) ou PAT de reserva |
 | `hermes-ci` | `Hermes CI` | Roda sempre e publica o commit status `Hermes CI` com `hermes status` | `statuses: write` |
 
 ```mermaid
@@ -90,6 +91,9 @@ flowchart LR
     A --> H
     E --> H
 ```
+
+O job `entrega` não tem `concurrency`, de propósito: o GitHub cancelaria a entrega do meio quando três
+merges chegam juntos. Execuções sobrepostas se resolvem pela ordem dos commits na `main`.
 
 Até a v0.31.0, tudo rodava num job só. A separação (v0.32.0) garante que o código do seu PR nunca
 fica perto da chave que assina ou da chave que entrega.
@@ -115,7 +119,8 @@ são `hermes-report` (o que o portal lê), `hermes-report-plano`, `hermes-report
 ## Rollback
 
 `.github/workflows/hermes-rollback.yml` (gerado por `hermes init`) é disparado à mão com as
-entradas `ambiente` e `motivo` e chama o `rollback.yml` do engine. `hermes-promover.yml` faz o mesmo
+entradas `ambiente`, `motivo` e, desde a v0.33.0, `target` e `digest` (opcionais), e chama o
+`rollback.yml` do engine. Um caller antigo continua funcionando, sem as duas novas. `hermes-promover.yml` faz o mesmo
 para a [promoção sob demanda](../guias/promover-sob-demanda.md), com `ambiente`, `target` e `motivo`.
 
 !!! warning "Só a partir da branch padrão"

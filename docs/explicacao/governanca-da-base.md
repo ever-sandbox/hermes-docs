@@ -53,6 +53,8 @@ flowchart LR
 | Colocar alguém em `aprovadores` ou `aceite` e ser aprovado por essa pessoa | Não conta: o `PRD001` e o `ACE001` usam a lista da base (desde a v0.26.0) |
 | Ligar o hotfix ou entrar em `declarantes` no próprio PR `hotfix/` | `HOT001` ou `HOT002`; vale a política de hotfix da base (desde a v0.26.0) |
 
+| Ampliar `aprovadores`, ligar o hotfix, descongelar, desligar o smoke, renovar o `modo_dev` | `GOV010` até um aprovador da org aprovar o próprio PR (desde a v0.33.0) |
+
 Nenhum desses achados pode ser dispensado com waiver.
 
 A política da org vem do `hermes-org.yml` do repositório `<org>/.github`. Nenhum PR do seu
@@ -80,10 +82,27 @@ sequenceDiagram
 Exemplos:
 
 - Quer subir o smoke de um target ou trocar os aprovadores de produção? Abra um PR só com o
-  `hermes.yml`.
+  `hermes.yml`. Se ele afrouxa algo, peça a revisão da org ([abaixo](#afrouxar-o-ciclo-pede-a-org)).
 - Precisa de um waiver? Abra um PR só com o `.hermes/waivers.yml`, antes do código. Veja
   [pedir um waiver](../guias/waivers.md).
 - Afrouxar segurança exige aprovação da plataforma, num PR separado.
+
+## Afrouxar o ciclo pede a org
+
+Desde a v0.33.0, um PR que **afrouxa** o `ciclo` do `hermes.yml` espera, nele mesmo, a aprovação de
+alguém de `aprovadores_padrao` da org (`GOV010`). Não contam o autor nem quem empurrou commit no PR.
+
+| É afrouxar | Não é |
+|---|---|
+| Remover um ambiente, tirá-lo do caminho até produção ou deixar de marcá-lo como `producao` | Acrescentar um ambiente sem tirar outro |
+| Tirar um ambiente de `pausar` (descongelar) | Congelar |
+| **Ampliar** `aprovadores`, `aceite`, `declarantes` ou aprovadores de hotfix. Lista vazia conta como a padrão da org | Tirar pessoas |
+| Ligar o hotfix ou as linhas de manutenção, aumentar o prazo do pós-mortem, dispensar o incidente | Desligar ou encurtar |
+| Desligar o `smoke`, tirar o check de um target que existe ou o `contem` dele | Acrescentar checks |
+| Ligar ou renovar o `modo_dev` | Encurtar ou apagar |
+
+Só o modo dev **da org** permite a etiqueta `hermes:aprovado` aqui. A adoção (base sem `hermes.yml`)
+fica de fora.
 
 ## Casos especiais
 
@@ -99,5 +118,5 @@ Exemplos:
 
 - [A org define o piso: "só endurece"](arquitetura.md#a-org-define-o-piso-so-endurece).
 - [Regras (IDs)](../referencia/regras.md) para todos os códigos `GOV`, `POL` e `WAI`.
-- ADRs [0003](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0003-governanca-da-base.md)
-  e [0004](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0004-so-endurece.md).
+- ADRs [0003](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0003-governanca-da-base.md),
+  [0004](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0004-so-endurece.md) e [0030](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0030-quem-pode-aprovar.md).

@@ -7,7 +7,8 @@ palavra usa outra do glossário, ela tem link. Para ver as regras em ação, lei
 ## Aceite (UAT)
 
 A aprovação do PR da [candidata](#candidata) por alguém da lista `aceite` do ambiente de
-produção (ou de `aprovadores`, se `aceite` estiver vazia). O autor do PR não conta. Sem aceite,
+produção (ou de `aprovadores`, se `aceite` estiver vazia). O autor do PR não conta, nem quem participou
+da mudança ([quatro olhos](#quatro-olhos)). Sem aceite,
 a regra `ACE001` trava. É o "ok, testei e pode ir" de quem representa o negócio.
 
 ## Achado
@@ -49,7 +50,8 @@ ali. A ordem dos ambientes fica em `ciclo.ambientes` do [hermes.yml](#hermesyml)
 
 Quem pode aprovar a ida para produção (`aprovadores` no `hermes.yml`). Pode ser um usuário do
 GitHub (`maria-ops`) ou um time no formato `<org>*<time>` (`acme*leads`). Se a lista estiver
-vazia, valem os aprovadores padrão da org. O autor do PR nunca conta (`PRD001`).
+vazia, valem os aprovadores padrão da org. O autor do PR nunca conta (`PRD001`), nem quem participou da
+mudança ([quatro olhos](#quatro-olhos)).
 
 ## Argo CD
 
@@ -162,7 +164,8 @@ versões e informações. Nunca muda o resultado do check e não aparece em PR d
 O quanto a org segue a [política da organização](#politica-da-organizacao). O
 `conformidade.json` é o relatório da auditoria: cada regra do
 [catálogo](#catalogo-de-politicas-catalogoyml) com um status (`conforme`, `nao_conforme`,
-`a_verificar`...) e os achados (o que está fora e onde). Quem gera é o [OPA](#opa-e-rego).
+`a_verificar`...) e os achados (o que está fora e onde). Quem gera é o [OPA](#opa-e-rego). Desde a
+v0.33.0, diz também se a coleta foi completa, até quando vale e com que regras foi feito.
 
 ## Conventional Commits
 
@@ -208,6 +211,13 @@ GitHub Actions só dispara e mostra o resultado. Cada repositório usa uma vers�
 O cadastro de um ambiente nas configurações do repositório no GitHub. O Hermes cria um para cada
 ambiente do `hermes.yml`, com o mesmo nome (`dev`, `homolog`, `prod`).
 
+## Estado desejado
+
+O que cada ambiente deveria ter, calculado da `main` na hora da entrega: o que falta no primeiro ambiente
+e o que difere entre um ambiente e o anterior. Por isso um push que falhou não se perde e uma execução
+antiga não desfaz a nova. Desde a v0.33.0
+([ADR 0028](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0028-entrega-reconciliada.md)).
+
 ## Escopo
 
 A parte entre parênteses na mensagem de commit: `feat(loja-api): ...`. No Hermes, o escopo é o
@@ -245,8 +255,8 @@ Governanca e Leitura. É como um crachá de serviço, em vez do crachá de uma p
 ## Hash de conteúdo
 
 Uma impressão digital dos **arquivos** de um target e das bibliotecas que ele usa. Mesmos
-arquivos, mesmo hash, mesma imagem: o build reaproveita a imagem já publicada com a etiqueta
-`hash-<40>`. Mudar só a configuração do repositório (`hermes.yml`, `infra/`, `.github/`) ou a
+arquivos, mesmo hash, mesma imagem: o build reaproveita a imagem já publicada, se há
+[prova](../explicacao/cache-por-conteudo.md#a-prova) de que a `main` a construiu (desde a v0.33.0). Mudar só a configuração do repositório (`hermes.yml`, `infra/`, `.github/`) ou a
 documentação (o `docs/`, o `mkdocs.yml` e o `catalog-info.yaml` no topo da pasta de qualquer
 target, desde a v0.23.0) não muda o hash; mudar qualquer outro arquivo dentro da pasta do target
 muda. Veja
@@ -275,7 +285,7 @@ engine, aprovadores padrão, [piso](#piso) de segurança, limite de dias dos wai
 ## hermes-origem.yaml
 
 Um arquivo que o Hermes escreve ao lado de cada [overlay](#overlay). Diz de onde veio aquele
-digest: commit, execução, versão, se foi assinado e, em produção, qual candidata o trouxe. Não
+digest: commit, execução, versão, [hash de conteúdo](#hash-de-conteudo), se foi assinado e, em produção, qual candidata o trouxe. Não
 edite à mão.
 
 ## hermes.yml
@@ -348,7 +358,8 @@ antes de subir para `warn` ou `block`.
 Uma exceção temporária, com prazo de no máximo 90 dias, para quem está sozinho. Liga na org
 inteira (`governanca.modo_dev`, para testar a plataforma) ou, desde a `hermes/v0.27.0`, só num
 repositório (bloco `modo_dev` no `hermes.yml`, se a org permitir), para um projeto novo chegar a
-produção com uma pessoa só. Enquanto ativo, a etiqueta `hermes:aprovado` conta como aprovação de
+produção com uma pessoa só. O do repositório tem um total acumulado (padrão 180 dias, `DEV005`, desde a
+v0.33.0). Enquanto ativo, a etiqueta `hermes:aprovado` conta como aprovação de
 produção, inclusive do autor, e toda execução mostra o aviso `DEV001`. Para sair, apague o bloco
 num PR. Veja [modo desenvolvimento](../guias/modo-dev.md).
 
@@ -405,8 +416,8 @@ A lista do que uma execução vai rodar: quais targets, em que ordem ([waves](#w
 As regras de uso do GitHub da org: nomes de repositórios e times, permissões, proteção de branch,
 segurança e ciclo de vida. Ficam no [catálogo de políticas](#catalogo-de-politicas-catalogoyml) e
 são conferidas pelo `hermes politicas auditar`, que só lê a org e grava a
-[conformidade](#conformidade-conformidadejson). Por enquanto é só auditoria; aplicar as regras
-virá depois, com Terraform. Não confundir com o [piso](#piso) do `hermes-org.yml`. Veja
+[conformidade](#conformidade-conformidadejson). Aplicar as regras na org é com Terraform, regra a
+regra, depois de auditadas. Não confundir com o [piso](#piso) do `hermes-org.yml`. Veja
 [Auditar as políticas da organização](../guias/politicas-da-org.md).
 
 ## Pós-mortem
@@ -435,6 +446,19 @@ A credencial que o Kubernetes usa para baixar uma [imagem](#imagem) de um
 cluster precisa de um pull secret com um token de leitura de pacotes. Veja
 [o cluster local](../guias/cluster-local.md).
 
+## Quarentena
+
+O estado do [digest](#digest) que um [rollback](#rollback) tirou de um ambiente: não volta para lá, nem
+entra no ambiente seguinte, sem liberação (`QUA001`). Como um lote recolhido da prateleira. Sai do
+histórico do Git; `hermes quarentena` mostra a lista. Desde a v0.33.0. Veja
+[Liberar um digest em quarentena](../guias/liberar-quarentena.md).
+
+## Quatro olhos
+
+Quem participou da mudança não é quem a aprova. Não conta a aprovação de quem pediu a promoção, empurrou
+commit no PR ou escreveu o código entregue. A org escolhe o rigor em `governanca.quatro_olhos` (padrão
+`estrito`). Desde a v0.33.0. Veja [Aprovar uma produção](../guias/aprovar-producao.md#quatro-olhos-quem-conta).
+
 ## rc
 
 *Release candidate*, ou candidata a versão. O rótulo `rc.N` (e `vX.Y.Z-rc.N`) é colocado nas
@@ -455,6 +479,12 @@ resumo do job, o portal e a CLI leem dele. Fica no artefato `hermes-report` da e
 A página no GitHub com as notas de uma versão (`loja-api v1.5.0`), agrupadas em quebras,
 novidades e correções. É o CHANGELOG do target: não existe arquivo `CHANGELOG.md` para editar.
 
+## Render
+
+O resultado do `kustomize build`: o que o cluster recebe de verdade, com [overlay](#overlay), base, patches
+e componentes juntos. Desde a v0.33.0, o Hermes compara o render de produção antes e depois do PR: se
+muda, é mudança de produção (`PRD001`), venha de que arquivo vier.
+
 ## Repositório governado
 
 Um repositório que está em `governanca.repositorios` do [hermes-org.yml](#hermes-orgyml) e em
@@ -464,9 +494,15 @@ título do PR, o auto-merge está ligado (o PR de dev entra sozinho) e os
 [environments](#environment-github-environment) existem. Confira em **Settings** do
 repositório; o `hermes doctor` não enxerga essas configurações.
 
+## Retomada
+
+O Hermes levar, no push seguinte, um target que ainda não chegou ao primeiro ambiente: o push anterior
+falhou, foi cancelado ou a promoção espera o merge. O relatório marca `resumed: true`. Desde a v0.33.0.
+
 ## Rollback
 
-Voltar um ambiente para o digest anterior. Também é um PR: o Hermes abre sozinho quando o
+Voltar um ambiente para o último digest não rejeitado (ou para um que você escolhe, entre os que ele já
+usou). O digest que sai fica em [quarentena](#quarentena). Também é um PR: o Hermes abre sozinho quando o
 [smoke](#smoke) falha, ou você pede pelo workflow `hermes-rollback`. Em produção, ainda precisa
 de aprovação. É a única mudança que passa num [ambiente congelado](#ambiente-congelado). Veja
 [fazer rollback](../guias/rollback.md).
