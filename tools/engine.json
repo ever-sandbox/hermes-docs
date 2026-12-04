@@ -1,5 +1,5 @@
 {
- "ref": "hermes/v0.33.0",
+ "ref": "hermes/v0.34.0",
  "regras": [
   "ACE001",
   "APR001",
@@ -101,11 +101,13 @@
  "comandos": [
   "hermes apps conferir",
   "hermes apps criar",
+  "hermes apps registrar",
   "hermes assinar",
   "hermes ci",
   "hermes comment",
   "hermes doctor",
   "hermes init",
+  "hermes leitura",
   "hermes notificar teste",
   "hermes plan",
   "hermes politicas auditar",

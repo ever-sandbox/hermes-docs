@@ -52,7 +52,7 @@ Um comentário de CI aprovado, com um aviso, fica assim no Markdown (no GitHub, 
 formatado, com cores e ícones):
 
 ```markdown
-<h3><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.33.0/assets/hermes-icon.png" width="26" height="26" align="top" alt="Hermes"> Hermes · ✅ CI aprovado</h3>
+<h3><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.34.0/assets/hermes-icon.png" width="26" height="26" align="top" alt="Hermes"> Hermes · ✅ CI aprovado</h3>
 <sub><b>ACME</b> · commit <code>a1b2c3d</code> · nível <b>wood</b> · modo <b>block</b></sub>
 
 <!-- hermes:relatorio -->
@@ -96,7 +96,7 @@ formatado, com cores e ícones):
 </details>
 
 ---
-<sub><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.33.0/assets/hermes-icon.png" width="14" height="14" align="top" alt="Hermes"> Hermes v0.33.0 · ACME · <a href="https://github.com/acme/loja/actions/runs/123456789">execução</a> · <a href="https://docs.acme.example.com/hermes/">documentação</a></sub>
+<sub><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.34.0/assets/hermes-icon.png" width="14" height="14" align="top" alt="Hermes"> Hermes v0.34.0 · ACME · <a href="https://github.com/acme/loja/actions/runs/123456789">execução</a> · <a href="https://docs.acme.example.com/hermes/">documentação</a></sub>
 ```
 
 Leia de cima para baixo:
@@ -270,7 +270,7 @@ Para consertar:
 | `SIG002` | Digest no overlay sem assinatura do workflow do engine para este repo | Promova a partir de um build do Hermes. Não é dispensável |
 | `PRD001`, `ACE001` | Falta aprovação ou aceite válido. `Aprovação que não conta (ADR 0030)` diz quem aprovou sem poder e por quê | Veja [Aprovar uma produção](aprovar-producao.md). A lista de quem aprova vem da `main`: mudar no próprio PR não adianta |
 | `INF001`, código 4 | A infraestrutura falhou: Dagger, registry, API do GitHub ou download do scanner. **Não é o seu código** (desde a v0.32.0) | Reexecute o job (**Re-run failed jobs**). Se continuar, veja [GitHub ou registry fora](../operacao/github-ou-registry-fora.md) |
-| Código 4 e `O Hermes não avalia sem a configuração da org` | O `hermes-org.yml` não pôde ser lido: o `.github` não existe, é privado ou não tem o arquivo (desde a v0.32.0) | Peça à plataforma para deixar o `.github` legível. Usa o Hermes sem org de propósito? Crie a variable `HERMES_SEM_ORG=true` |
+| Código 4 e `O Hermes não avalia sem a configuração da org` | O `hermes-org.yml` não pôde ser lido: o `.github` não existe, é privado ou não tem o arquivo (desde a v0.32.0) | Peça à plataforma para deixar o `.github` legível ou, desde a v0.34.0, configurar o [App Hermes Leitura](configurar-apps.md#github-privado). Usa o Hermes sem org de propósito? Crie a variable `HERMES_SEM_ORG=true` (da org, se o `.github` não é visível e a entrega usa PAT) |
 | `APR001` (aviso) | O aprovador é um time e o CI não lê os membros dele | [App Hermes Leitura](configurar-apps.md) ou liste os usuários |
 | `GOV002` (aviso) | O repositório não está em `governanca.repositorios` | Peça à plataforma para incluí-lo e rodar `hermes setup org --apply` |
 | `CFG013` | `notificacoes.teams.targets` com um nome que não é target nem contexto | Corrija a chave. Veja [Avisos no Teams](teams.md) |
@@ -291,6 +291,7 @@ Para consertar:
 | `⚠ usando o PAT de reserva` | O App não está configurado, ou a emissão do token falhou (o texto diz qual) | Não trava. Avise a plataforma |
 | `✗ rode a partir da branch padrão` | Rollback ou promoção disparados em outra branch (desde a v0.32.0) | Em **Run workflow**, escolha a `main` |
 | O workflow nem inicia (**Startup failure**) depois de subir para a v0.32.0 | Falta `pull-requests: write` nas permissões do caller | Copie o bloco do [caller de referência](../referencia/workflows.md) |
+| Código 2 ao reexecutar (**Re-run**) um run antigo do PR | Desde a v0.34.0, o Hermes relê o PR. O evento é de outro commit, o PR mudou de base, ou o `hermes.yml` ou o `.hermes/waivers.yml` da base mudou desde então | Não reexecute o antigo: atualize a branch do PR (**Update branch**), ou feche e reabra |
 | `✗ nada promovido` na entrega | O relatório do job anterior não bate com a impressão digital, o commit ou a execução | Reexecute **todos** os jobs (**Re-run all jobs**) |
 | O `Hermes CI` não aparece num PR para outra branch que não a `main` | Desde a v0.32.0, só é publicado contra a branch padrão ou linha ligada | Mude a base do PR para a `main` |
 | Editei o título, ou retirei a aprovação, e o `Hermes CI` não rodou de novo | O caller é antigo | Atualize o bloco `on:` do caller. Compare com o [caller de referência](../referencia/workflows.md) |

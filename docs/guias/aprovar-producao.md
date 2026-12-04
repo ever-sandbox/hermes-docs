@@ -103,7 +103,7 @@ Imagens
 
 ▶ Referências completas (imagem@digest)
 ─────────────────────────────────────────────
-Hermes v0.33.0 · ACME · execução · documentação · aberto automaticamente:
+Hermes v0.34.0 · ACME · execução · documentação · aberto automaticamente:
 não edite os arquivos deste PR à mão
 ```
 
@@ -224,6 +224,8 @@ flowchart TD
 - **Quem só revisou ou fez o merge** do PR de código conta. Num squad pequeno, uma pessoa escreve e
   outra faz o merge e aprova a entrega.
 - **No rollback** não há código novo: em geral só ficam de fora quem pediu e quem empurrou.
+- **Quem pediu fica registrado no commit** do PR (rodapé). Desde a v0.34.0, isso vale também quando o
+  pedido reaproveita a branch de um PR que tinha sido fechado: quem pediu continua sem poder aprovar.
 - **Na primeira ida a produção** conta todo o histórico do target. Comece em
   [modo desenvolvimento](modo-dev.md) ou tenha um aprovador de fora do time.
 - No modo desenvolvimento, a regra fica suspensa.

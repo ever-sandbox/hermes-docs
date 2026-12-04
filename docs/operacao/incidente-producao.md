@@ -34,8 +34,9 @@ flowchart TD
     gh workflow run hermes-rollback --ref main -f ambiente=prod -f motivo="INC-123: erro 500 no login"
     ```
 
-    Para um target só, acrescente `-f target=loja-api`; para uma versão específica que já esteve lá,
-    também `-f digest=sha256:...` (desde a v0.33.0).
+    Sem `target`, voltam os targets da **última promoção** de produção (desde a v0.34.0). Para um
+    target só, acrescente `-f target=loja-api`; para todos, `-f target='*'`; para uma versão
+    específica que já esteve lá, também `-f digest=sha256:...` (desde a v0.33.0).
 
 5. **Peça a aprovação** do PR de rollback e faça o merge.
 6. **Confirme** que voltou ao normal. Com `smoke: true`, o Hermes testa os targets que voltaram; se
