@@ -41,10 +41,13 @@ histórico completo, na `main` atualizada:
 ```bash
 git switch main && git pull
 unset GITHUB_TOKEN
-export GITHUB_REPOSITORY=acme/loja
+export GITHUB_REPOSITORY=acme/loja   # opcional desde a v0.34.0: vem do remote origin
 export HERMES_TOKEN=$(gh auth token)
 hermes rollback --ambiente prod --motivo "INC-123: Actions fora do ar"
 ```
+
+Sem `--target`, voltam os targets da última promoção da produção (desde a v0.34.0). Para voltar todos,
+use `--target '*'`.
 
 Mas o **merge continua exigindo o `Hermes CI`**, que só o Actions publica: o PR fica pronto,
 esperando. Não há atalho no Hermes, de propósito.

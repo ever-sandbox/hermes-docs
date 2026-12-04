@@ -18,6 +18,7 @@ hermes --version
 | `hermes init` | Cria os arquivos do Hermes no repositório, sem sobrescrever nada |
 | `hermes doctor` | Checklist local: git, contratos, caller, targets, padrão, kustomize |
 | `hermes ci` | Ciclo completo de uma execução de CI; grava `hermes-report.json` e o resumo |
+| `hermes leitura` | No CI, com `.github` privado ou aprovador por time: lê o `hermes-org.yml` e os times com o App Leitura, antes do código do PR, e revoga o token (desde a v0.34.0) |
 | `hermes assinar` | Assina as imagens do relatório, num job próprio (desde a v0.32.0) |
 | `hermes promote` | Abre o PR de promoção/candidata/produção, roda o smoke e libera versões; com `--ambiente`, abre sob demanda |
 | `hermes rollback` | Abre o PR que devolve um ambiente ao último digest não rejeitado, ou ao digest pedido |
@@ -26,6 +27,7 @@ hermes --version
 | `hermes comment` | Cria ou atualiza o comentário do Hermes no PR com o relatório |
 | `hermes apps criar` | Cria os três GitHub Apps do Hermes pelo navegador (desde a v0.32.0) |
 | `hermes apps conferir` | Compara as permissões e os repositórios dos Apps com o esperado (desde a v0.32.0) |
+| `hermes apps registrar` | Registra um App que já existe, ou o nome novo de um já registrado (desde a v0.34.0) |
 | `hermes setup org` | Aplica arquivo da org, variables, rulesets e environments |
 | `hermes notificar teste` | Manda um aviso de exemplo para um canal do Teams |
 | `hermes politicas auditar` | Coleta o estado da org (só leitura) e avalia as políticas no OPA; grava `estado.json` e `conformidade.json` |
@@ -147,6 +149,24 @@ padrão, localmente). Em PRs, também avalia `CMT001` (título do PR, desde a v0
 na fila de merge (`merge_group`), descobre o PR pela branch `gh-readonly-queue/<base>/pr-<N>-<sha>`
 e roda essas mesmas regras contra a `main` atual.
 
+**Reexecução de um run antigo** (desde a v0.34.0). O botão **Re-run** do GitHub repete o evento da
+época. O `hermes ci` relê o PR pela API: título, corpo e autor são os de agora. Ele **recusa** (código
+2) e pede uma execução nova quando o evento é de outro commit, quando o PR mudou de base ou quando o
+`hermes.yml` ou o `.hermes/waivers.yml` da base mudou desde o evento. Nesse caso, atualize a branch do
+PR, ou feche e reabra.
+
+## `hermes leitura`
+
+```
+hermes leitura
+```
+
+Desde a v0.34.0. Só no CI, no job de plano e gates, **antes** do checkout do código do PR: lê o
+`hermes-org.yml` e os membros dos times com o token do App Hermes Leitura (`HERMES_TOKEN_LEITURA`),
+grava o resultado num arquivo da execução e revoga o token. O `hermes ci` lê esse arquivo e nunca
+recebe o token nem a chave. Você não roda este comando à mão: o workflow `ci.yml` já o chama. Veja
+[`.github` privado](../guias/configurar-apps.md#github-privado).
+
 ## `hermes promote`
 
 ```
@@ -167,8 +187,8 @@ na `main`:
 | Merge de promoção para o ambiente anterior à produção | Abre `hermes: candidata <N> para <prod> (<sha7>)`, só com os targets cujo digest difere do de produção, e grava `rc.<N>` e `vX.Y.Z-rc.<N>`. Se nada difere: "nada a liberar" |
 | Merge de uma candidata | Abre `hermes: promover <prod> com a candidata <N> (<sha7>)` |
 | Ambiente de destino em `ciclo.entrega.pausar` | Não abre promoção, candidata nem PR de produção (desde a v0.21.0, nem para uma candidata aberta antes do congelamento); a cadeia para ali |
-| Merge do PR de produção | Libera: tag Git, tag `vX.Y.Z` na imagem e GitHub Release |
-| Smoke falhou | Abre o PR de rollback e não abre a etapa seguinte |
+| Merge do PR de produção | Libera: tag Git, tag `vX.Y.Z` na imagem e GitHub Release. Desde a v0.34.0, a marca de "liberado" é o **Release**: se a execução morre entre a tag e o Release, o push seguinte termina |
+| Smoke falhou | Abre o PR de rollback só dos targets que falharam e não abre a etapa seguinte deles. Desde a v0.34.0, o smoke testa só o que a promoção mudou (e o que ficou sem teste) |
 | Merge de um rollback | Suspende a cadeia até o próximo build e roda o smoke dos targets que voltaram (desde a v0.33.0; falha só avisa) |
 
 Desde a v0.33.0 ([ADR 0028](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0028-entrega-reconciliada.md)), tudo é calculado da **ponta da
@@ -178,7 +198,9 @@ Desde a v0.33.0 ([ADR 0028](https://github.com/ever-sandbox/hermes-engine/blob/m
 - uma execução antiga (lenta ou reexecutada) não desfaz nem fecha o PR de um commit mais novo;
 - a etapa de um merge de promoção ou candidata que falhou (ou ficou 2 horas sem status) é feita pela
   próxima execução;
-- digest em quarentena fica de fora.
+- digest em quarentena fica de fora;
+- desde a v0.34.0, cada PR do Hermes é gravado num **commit só** (antes, um por arquivo); nada
+  diferente = nenhum commit novo.
 
 Grava `smoke` e `delivery` no relatório. Se o smoke não puder rodar (infraestrutura), nada é
 promovido e sai com 4.
@@ -193,6 +215,10 @@ Desde a v0.25.0. Abre agora o mesmo PR que a cadeia abriria para o ambiente `X`,
 que estão hoje no ambiente de origem (`promove_de`). Para o ambiente de produção, abre a
 candidata. É o que o workflow `hermes-promover.yml` (e o botão **Promover** do portal) roda.
 Veja o [guia](../guias/promover-sob-demanda.md).
+
+Fora do Actions (desde a v0.34.0), este comando e o `hermes rollback` agem no repositório do remote
+`origin` do clone (github.com) e na branch padrão dele, ou em `GITHUB_REPOSITORY=owner/nome`. Sem
+nenhum dos dois, saem com 2 e a explicação.
 
 | Código | Quando |
 |---|---|
@@ -210,7 +236,7 @@ hermes rollback --ambiente X [--target T]... [--digest D] [--motivo M] [--repo D
 | Flag | Padrão | Descrição |
 |---|---|---|
 | `--ambiente` | obrigatório | Ambiente do `hermes.yml` |
-| `--target` | todos com overlay no ambiente | Repita ou separe por vírgula |
+| `--target` | os da última promoção em vigor | Repita ou separe por vírgula. Sem a flag, voltam os targets que a última promoção ainda em vigor pôs no ambiente; `*` volta todos (desde a v0.34.0; antes, sem a flag voltavam todos) |
 | `--digest` | o último não rejeitado | Digest completo que o target já usou no ambiente; exige exatamente um target (desde a v0.33.0) |
 | `--motivo` | `rollback solicitado manualmente` | Vai para o corpo do PR |
 
@@ -280,11 +306,19 @@ comentário nunca reprova o check. No workflow reutilizável, roda num job separ
 hermes apps criar    ORG --config hermes-org.yml [--prefixo P] [--nome APP=NOME] [--app APP]
                          [--repos-entrega A,B] [--chaves DIR]
 hermes apps conferir ORG --config hermes-org.yml [--app APP] [--repos-entrega A,B] [--chaves DIR]
+hermes apps registrar ORG --config hermes-org.yml --app APP [--id N --pem F] [--chaves DIR]
 ```
 
 Desde a v0.32.0. `criar` abre o navegador para criar e instalar os três Apps; `conferir` sai com 1
 se alguma permissão ou repositório difere do esperado. Passo a passo em
 [Criar os GitHub Apps](../guias/configurar-apps.md).
+
+Desde a v0.34.0:
+
+- **`criar` interrompido** retoma: rode de novo em até uma hora e ele termina, sem outro App.
+- **`registrar`** grava um App que já existe (criado à mão, chave perdida, outra máquina), com
+  `--id` e `--pem`. A chave só é gravada depois de o GitHub confirmar o App e a org; App já registrado
+  nunca é trocado. Sem `--id`, atualiza o nome gravado de um App renomeado na página dele.
 
 ## `hermes notificar teste`
 
@@ -354,7 +388,7 @@ Gera os JSON Schemas a partir dos modelos, confere se estão em dia e valida arq
 |---|---|---|
 | `GITHUB_TOKEN` | `ci`, `assinar`, `promote`, `status`, `comment` | API do GitHub, registry (publicar e etiquetar imagens) e o comentário do PR |
 | `HERMES_TOKEN` | `promote`, `rollback` | Abrir PRs que disparam o CI: token do App Hermes Entrega ou, na falta dele, o secret `HERMES_PAT` |
-| `HERMES_TOKEN_LEITURA` | `ci` | Token do App Hermes Leitura: membros de time e `hermes-org.yml` |
+| `HERMES_TOKEN_LEITURA` | `leitura`, `comment`, `assinar`, `promote`, `rollback`, `status` | Token do App Hermes Leitura: membros de time e `hermes-org.yml`. Desde a v0.34.0, o `ci` não o recebe: lê o arquivo do `hermes leitura` |
 | `HERMES_SEM_ORG` | `ci`, `assinar`, `promote`, `rollback`, `status` | `true` = usar o Hermes sem org de propósito. Só vale se o `hermes-org.yml` não existir (404); erro de acesso continua parando |
 | `HERMES_RELATORIO_SHA256` | `assinar`, `promote` | Impressão digital do relatório passado entre os jobs |
 | `HERMES_TEAMS_WEBHOOK`, `HERMES_TEAMS_CANAIS` | `promote`, `rollback`, `status`, `notificar teste` | Endereços dos canais do Teams (secrets) |

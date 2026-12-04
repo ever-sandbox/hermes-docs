@@ -42,6 +42,23 @@ repositório atrasado para.
 5. Suba o `engine.ref` do `hermes-org.yml` e rode `hermes setup org acme --config hermes-org.yml --apply`.
 6. Só então use os campos novos na org.
 
+### Subindo para a v0.34.0
+
+Nenhuma configuração nova é exigida. Atualize os repositórios e o `engine.ref` da org na ordem de
+sempre. O que muda:
+
+| O que muda | O que fazer |
+|---|---|
+| `hermes-rollback` com `target` **vazio** volta só os targets da **última promoção** (antes, todos) | Avise quem faz rollback: para todos, use `*`. Veja [Fazer rollback](../guias/rollback.md) |
+| O smoke e o rollback automático cuidam só do que a promoção mudou | Nada. Na primeira promoção depois de atualizar, o que ainda espera o próximo ambiente é testado uma vez |
+| Os PRs do Hermes têm **um commit só** | Nada. Mesma permissão do App ou do PAT |
+| `.github` privado passa a funcionar com o App Hermes Leitura | Só se o seu é privado: configure o App e copie a linha `HERMES_LEITURA_CHAVE` para o `hermes-promover.yml` e o `hermes-rollback.yml`. Veja [`.github` privado](../guias/configurar-apps.md#github-privado) |
+| `HERMES_SEM_ORG` não vale onde o App Leitura está configurado. Com PAT e `.github` invisível, ela precisa ser variable **da org** | Só para quem usa o Hermes sem org de propósito |
+| Reexecutar (**Re-run**) um run antigo de PR recusa se a base mudou | Atualize a branch do PR, ou feche e reabra |
+| `hermes.yml` (caller de CI) | Nenhuma linha nova: só a versão |
+
+Para voltar à v0.33.0, reverta o PR da atualização inteiro, como sempre. Não há campo novo na org.
+
 ### Subindo para a v0.33.0
 
 ```mermaid
@@ -114,6 +131,16 @@ escrevem código, ponha um aprovador de fora na lista **antes**. O modo `cruzado
    usar o App: volte o campo e garanta o PAT de reserva antes.
 
 As imagens já publicadas continuam valendo: a assinatura aceita qualquer tag de versão do engine.
+
+### Como uma versão do engine é lançada
+
+Antes de criar cada tag `hermes/vX.Y.Z`, quem mantém o engine roda o **E2E hermético** (desde a
+v0.34.0): o CLI de verdade, como os jobs rodam, com Dagger, registry, git e cosign de verdade, sem
+tocar na org nem em secrets. Ele percorre o ciclo inteiro (PR, `dev`, `homolog`, candidata, produção,
+tag e Release), o smoke com rollback e quarentena, o hotfix, job morto no meio e `.github` privado.
+A tag só sai com o E2E verde naquele commit. Detalhes:
+[E2E do engine](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/referencia/e2e.md) e o
+`CONTRIBUTING.md` do engine.
 
 ### A versão do engine é que está ruim
 

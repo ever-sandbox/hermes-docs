@@ -112,6 +112,7 @@ assim por diante. O merge é squash.)
 | Produção | Exige APPROVED de um aprovador que não seja o autor nem tenha [participado da mudança](../guias/aprovar-producao.md#quatro-olhos-quem-conta) (`PRD001`), reavaliado a cada revisão |
 | Um push anterior falhou ou não chegou ao primeiro ambiente | O próximo push (até o merge de uma promoção) leva também esses targets (desde a v0.33.0) |
 | A execução é de um commit antigo | Só entrega o que ainda é o atual. Nunca fecha o PR de um commit mais novo (desde a v0.33.0) |
+| A execução morreu entre a tag Git e o Release da produção | O push seguinte termina a liberação: o que marca "liberado" é o **Release**, não a tag (desde a v0.34.0) |
 | X é o último ambiente | Fim do ciclo e [liberação](semver-por-target.md) |
 
 ### Como o PR de promoção aparece
@@ -133,6 +134,18 @@ execução e da documentação. O PR de promoção traz:
 O nome da organização, o ícone e o link da documentação vêm do bloco
 [`identidade`](../referencia/hermes-org-yml.md#identidade-como-o-hermes-se-apresenta) do
 `hermes-org.yml`.
+
+### Um commit por PR
+
+Desde a v0.34.0, abrir ou atualizar um PR do Hermes (promoção, candidata, produção, rollback) grava
+**um commit só**, com todos os arquivos juntos. Antes era um commit por arquivo.
+
+- Com muitos targets, o histórico do PR fica curto e legível, e a checagem de
+  [quatro olhos](../guias/aprovar-producao.md#quatro-olhos-quem-conta) não se perde no excesso de
+  commits.
+- Se a execução cai no meio, a branch não fica pela metade.
+- Se nada mudou, nenhum commit novo é criado, e a aprovação que já existe continua valendo.
+- Se outra pessoa empurrou um commit na branch no meio, o Hermes falha em vez de apagá-lo.
 
 !!! note "Por que um token próprio"
     PRs abertos com o `GITHUB_TOKEN` do Actions não disparam outros workflows, e o PR de promoção
@@ -193,6 +206,24 @@ stateDiagram-v2
 Se o smoke não consegue rodar por um problema de infraestrutura, o Hermes não abre nem o rollback
 nem o próximo PR, e o job falha para alguém olhar.
 
+### Quem é testado (desde a v0.34.0)
+
+Cada target responde pelo que mudou:
+
+- São testados os targets que **esta promoção mudou**, mais os de promoções anteriores cuja entrega
+  não terminou (falhou, foi cancelada ou ainda roda).
+- Os outros targets do ambiente ficam de fora. Um target alheio instável **não é revertido**, não
+  entra em quarentena e não segura os outros.
+- O target com rollback aberto no ambiente não segue para o próximo; os outros seguem.
+- São **três tentativas** antes de reprovar. O health é sempre refeito, sem cache.
+- **Infraestrutura ou app?** A imagem não baixou, ou o nome da URL do ambiente não resolve:
+  infraestrutura, nada volta. O serviço morre, não abre a porta em 180 s ou não responde: falha do
+  app, o target volta.
+
+!!! note "Primeira promoção depois de subir para a v0.34.0"
+    O que ainda espera o próximo ambiente é testado uma vez a mais: os commits de engines anteriores
+    não têm a marca de "entrega concluída".
+
 ## Rollback: voltar também é um PR
 
 O rollback devolve o overlay ao **último digest não rejeitado** (ou a um que você escolhe), tirado do
@@ -200,7 +231,8 @@ histórico Git do próprio overlay.
 Ele chega de dois jeitos:
 
 - **automático:** o smoke falhou;
-- **manual:** alguém rodou o workflow `hermes-rollback` (veja o [guia](../guias/rollback.md)).
+- **manual:** alguém rodou o workflow `hermes-rollback` (veja o [guia](../guias/rollback.md)). Sem
+  `target`, voltam os targets da **última promoção** do ambiente; `*` volta todos (desde a v0.34.0).
 
 Em ambos, o Hermes abre `hermes: rollback <ambiente> (<sha7>)`. Em ambiente automático, ele ganha
 auto-merge. Em produção, continua exigindo aprovação (`PRD001`), e o digest de destino precisa ter

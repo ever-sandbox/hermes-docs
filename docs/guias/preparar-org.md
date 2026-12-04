@@ -70,7 +70,7 @@ consegue ler o arquivo, para com o código 4. O arquivo não tem segredo nenhum.
 version: 1
 engine:
   repo: acme/hermes-engine
-  ref: hermes/v0.33.0
+  ref: hermes/v0.34.0
 registry: ghcr.io/acme
 runner: ubuntu-latest
 aprovadores_padrao: [ana, beto]     # um time (acme*plataforma) exige o App Leitura
@@ -95,7 +95,7 @@ campos estão na [referência](../referencia/hermes-org-yml.md).
 Olhe o plano primeiro. Sem `--apply`, nada muda:
 
 ```bash
-uv tool install git+https://github.com/acme/hermes-engine@hermes/v0.33.0
+uv tool install git+https://github.com/acme/hermes-engine@hermes/v0.34.0
 export GH_TOKEN=$(gh auth token)
 hermes setup org acme --config hermes-org.yml
 hermes setup org acme --config hermes-org.yml --apply
@@ -112,7 +112,7 @@ Siga [Criar os GitHub Apps](configurar-apps.md). São três:
 |---|---|
 | Entrega | environment `hermes-entrega` de cada repositório de produto |
 | Governanca | environment `hermes-governanca` do `.github` |
-| Leitura (opcional) | secret da org. Necessário para **aprovador por time** |
+| Leitura | secret da org. Necessário para **aprovador por time** e, desde a v0.34.0, para um `.github` **privado** |
 
 !!! danger "Não use o token de um owner como `HERMES_PAT` da org"
     A governança diária precisa de muito poder (administrar repositórios). Um `HERMES_PAT` visível a
@@ -165,7 +165,7 @@ Siga [Adotar um repositório](adotar-repositorio.md). Comece por um pequeno, em 
 | `[pendente ]` com `falta secret ...` | Falta guardar a chave | A própria linha mostra o comando |
 | `[pendente ]` com `sem permissão` | App criado antes da v0.32.0, sem a permissão nova | Aceite a permissão na instalação do App |
 | `[pular    ] ... o engine é de outra org: proteja as tags lá` | `engine.repo` é de outra org | Normal. Quem cuida daquela org protege as tags |
-| CI para com `O Hermes não avalia sem a configuração da org` | `.github` ausente, privado ou sem o `hermes-org.yml` | Deixe o `.github` legível e confira o passo 4 |
+| CI para com `O Hermes não avalia sem a configuração da org` | `.github` ausente, privado ou sem o `hermes-org.yml` | Deixe o `.github` legível, ou configure o [App Leitura](configurar-apps.md#github-privado), e confira o passo 4 |
 | `⚠ usando o PAT de reserva` | O App não está ligado naquele repositório | Veja o plano do `setup org`: ele diz o que falta |
 | `APR001` | Aprovador por time sem o App Leitura | Configure o App ou liste usuários |
 | `GOV002` | O repositório não está em `governanca.repositorios` | Inclua e rode o `setup org` |

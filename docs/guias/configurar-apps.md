@@ -31,7 +31,7 @@ outros fazem.
 |---|---|---|
 | **Hermes Entrega** | Abrir PRs de promoção, rollback e hotfix; criar tags e Releases | Repositórios de produto |
 | **Hermes Governanca** | Aplicar o `hermes-org.yml` (`hermes setup org`) | `.github` e os repositórios governados (inclua o engine: é ele quem protege as tags) |
-| **Hermes Leitura** | Ler os times e o `hermes-org.yml` no CI | Só o `.github` |
+| **Hermes Leitura** | Ler os times e o `hermes-org.yml` no CI. Obrigatório se o `.github` é privado | Só o `.github` |
 
 Permissões que o comando pede (você não precisa marcar nada à mão):
 
@@ -81,6 +81,11 @@ O GitHub exige essas confirmações: não existe API para criar ou instalar um A
 O terminal espera até 15 minutos por App. Se parar no meio, rode de novo: o App que já tem chave é
 pulado. Para fazer um só, use `--app entrega`, `--app governanca` ou `--app leitura`.
 
+!!! tip "Fechou o terminal no meio? Rode de novo (desde a v0.34.0)"
+    O Hermes guarda a resposta do GitHub antes de trocá-la pela chave. Rodando o `criar` de novo em
+    até uma hora, ele termina o que faltava, sem criar outro App. Se passou do prazo, o comando para
+    e explica: gere uma chave na página do App e use o `registrar` ([abaixo](#app-que-ja-existe)).
+
 Se nem todo repositório governado é de produto (um portal, por exemplo), diga quais são:
 
 ```bash
@@ -116,8 +121,9 @@ Até aqui o Hermes ainda usa o token pessoal (PAT), com um aviso `⚠` em cada e
     gh variable set HERMES_GOVERNANCA_CLIENT_ID --org acme --visibility all
     ```
 
-    O App **Leitura** é opcional, mas sem ele um **time** na lista de aprovadores não é reconhecido
-    (aviso `APR001`). A chave dele só lê, então pode ficar na org:
+    O App **Leitura** é opcional com o `.github` **público**, mas sem ele um **time** na lista de
+    aprovadores não é reconhecido (aviso `APR001`). Com o `.github` **privado**, ele é obrigatório
+    ([veja abaixo](#github-privado)). A chave dele só lê, então pode ficar na org:
 
     ```bash
     gh secret set HERMES_LEITURA_CHAVE --org acme --visibility all < ~/.hermes-apps/acme/leitura.pem
@@ -149,6 +155,47 @@ As chaves ficam em `~/.hermes-apps/<org>/`, legíveis só por você, e nunca apa
 são credenciais: não mande por chat ou e-mail e não coloque em repositório. Depois de guardá-las
 no lugar definitivo, apague a cópia local.
 
+## `.github` privado
+
+Desde a v0.34.0, o `.github` da org pode ser **privado**. O `GITHUB_TOKEN` de um job não lê outro
+repositório privado, então quem lê o `hermes-org.yml` é o App Hermes Leitura, em **todos** os jobs.
+
+1. Crie o App Leitura e guarde a chave e o Client ID na org (passo 4 acima).
+2. Nos repositórios, confira que os três callers repassam a chave. O `hermes-ci.yml` já tinha a linha;
+   o `hermes-promover.yml` e o `hermes-rollback.yml` ganharam na v0.34.0. Se o seu é antigo, copie a
+   linha do `hermes init`:
+
+    ```yaml
+          HERMES_LEITURA_CHAVE: ${{ secrets.HERMES_LEITURA_CHAVE }}   # só com .github privado
+    ```
+
+3. Pronto. Sem o App, os jobs param com o código 4 e a explicação.
+
+!!! note "O token não chega ao código do PR"
+    No job que roda código do PR (build e testes), a leitura é um passo próprio, `hermes leitura`,
+    **antes** do checkout. Ele grava o resultado num arquivo da execução e revoga o token. O
+    `hermes ci` e o seu código nunca recebem o token nem a chave.
+
+Com o `.github` público, nada muda: a linha nova nos callers é inofensiva.
+
+## App que já existe
+
+Para um App criado à mão, com a chave perdida ou criado em outra máquina (desde a v0.34.0):
+
+1. Na página do App no GitHub, gere uma chave privada (`.pem`) e anote o **App ID**.
+2. Registre:
+
+    ```bash
+    hermes apps registrar acme --config hermes-org.yml --app entrega --id 123 --pem chave.pem
+    ```
+
+A chave só é gravada em `~/.hermes-apps/<org>/` depois que o GitHub confirma o App e a org. Um App
+já registrado nunca é trocado.
+
+Para **renomear** um App: troque o nome na página dele (o GitHub não tem API para isso) e rode
+`hermes apps registrar acme --config hermes-org.yml --app entrega`, sem `--id`. O nome gravado é
+atualizado; ID, chave e instalações continuam os mesmos.
+
 ## Como saber que deu certo
 
 ```
@@ -162,7 +209,7 @@ App onde não devia.
 
 | Quero mudar | Como |
 |---|---|
-| O nome | Configurações do App no GitHub. O ID e a chave continuam os mesmos |
+| O nome | Configurações do App no GitHub, depois `hermes apps registrar` sem `--id`. O ID e a chave continuam os mesmos |
 | Os repositórios | Página de instalação do App, API ou Terraform |
 | Dar mais permissão | Configurações do App; um owner aprova na instalação |
 | Tirar permissão | Configurações do App |
@@ -175,7 +222,9 @@ App onde não devia.
 | O GitHub diz que o nome já está em uso | Troque o nome na tela ou use `--prefixo`/`--nome` |
 | `ninguém confirmou a criação do App no navegador` | Passaram 15 minutos. Rode de novo |
 | `já criado; nada a fazer`, mas o App não existe no GitHub | Apague os dois arquivos dele em `~/.hermes-apps/<org>/` e rode de novo |
-| O App existe no GitHub, mas o comando quer criar outro | A chave não está nesta máquina. Apague o App no GitHub e crie de novo |
+| O App existe no GitHub, mas o comando quer criar outro | A chave não está nesta máquina. Use [`hermes apps registrar`](#app-que-ja-existe) (desde a v0.34.0) |
+| O terminal fechou durante a criação | Rode o `criar` de novo em até uma hora: ele termina sem criar outro App |
+| CI, promoção ou rollback param com código 4 e o `.github` é privado | Falta o App Leitura, ou a linha `HERMES_LEITURA_CHAVE` no caller. Veja [`.github` privado](#github-privado) |
 | `não está instalado na org` | Abra a página de instalação do App e instale |
 | `permissões (instalação) diferem` | Há uma mudança de permissão esperando a aprovação de um owner |
 | `hermes-entrega` aparece em **Deployments** do repositório | Normal: cada entrega que usa o environment aparece ali |

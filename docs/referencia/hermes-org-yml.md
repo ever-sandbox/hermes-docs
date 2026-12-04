@@ -14,7 +14,7 @@ mora aqui.
 version: 1
 engine:
   repo: acme/hermes-engine
-  ref: hermes/v0.33.0
+  ref: hermes/v0.34.0
 registry: ghcr.io/acme
 runner: ubuntu-latest
 aprovadores_padrao: [acme*plataforma]
@@ -92,8 +92,9 @@ identidade:                     # opcional (desde a v0.22.0)
 !!! warning "O `.github` precisa ser legível pelos repositórios"
     Desde a v0.32.0, no Actions, se o `hermes-org.yml` não puder ser lido, o Hermes **para** com o
     código 4 (antes, seguia com os padrões). O `GITHUB_TOKEN` de um job não lê outro repositório
-    privado. O arquivo não tem segredo nenhum: deixe o `.github` legível. O App Hermes Leitura
-    cobre só o job de plano e gates; a assinatura e a entrega continuam lendo com o token do job.
+    privado. Duas saídas: deixe o `.github` legível (o arquivo não tem segredo nenhum) ou, desde a
+    v0.34.0, configure o App Hermes Leitura: ele lê o arquivo em **todos** os jobs (plano, assinatura,
+    entrega, promoção e rollback). Veja [`.github` privado](../guias/configurar-apps.md#github-privado).
 
 ## Quatro olhos
 

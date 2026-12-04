@@ -16,7 +16,7 @@ recolhido da prateleira: alguém precisa dizer que ele pode voltar. Desde a `her
 ## O que você precisa antes
 
 - [ ] Um clone com histórico completo, na `main` atualizada.
-- [ ] O CLI `hermes` na v0.33.0.
+- [ ] O CLI `hermes` na v0.33.0 ou mais nova (o comportamento abaixo é o da v0.34.0).
 - [ ] Um aprovador de produção que não seja você (vale para qualquer ambiente, até `dev`).
 
 ## Visão geral
@@ -29,7 +29,7 @@ flowchart LR
     D -- "sim" --> PR["PR só com o arquivo<br/>.hermes/quarentena/"]
     PR --> AP["Aprovador de produção<br/>(QUA003)"]
     AP --> L["Merge: digest liberado"]
-    L --> P["Volta pela promoção"]
+    L --> P["O push do merge retoma<br/>só esse target"]
 ```
 
 ## Passo a passo
@@ -75,11 +75,14 @@ flowchart LR
 4. Peça a aprovação a alguém de `aprovadores` de produção. Você não conta, nem quem empurrou commit
    no PR. Sem lista (nem padrão da org), vale qualquer outro revisor. Depois, faça o merge.
 
-5. O digest volta pela promoção:
-    - **primeiro ambiente** (por exemplo `dev`): o próprio push retoma o target, se ele não está
-      congelado;
-    - **outros ambientes:** peça a [promoção sob demanda](promover-sob-demanda.md). Para produção, ela
-      abre uma candidata nova.
+5. O próprio push do merge retoma **só o target liberado**, naquele ambiente (desde a v0.34.0, em
+   qualquer ambiente, se ele não está congelado):
+    - **primeiro ambiente** (por exemplo `dev`): pelo build;
+    - **outros ambientes:** pela promoção do digest que está no ambiente anterior. Para produção, pela
+      candidata.
+
+    Até a v0.33.0, fora do primeiro ambiente era preciso pedir a
+    [promoção sob demanda](promover-sob-demanda.md). Ela continua disponível, se a retomada não vier.
 
 ## Como saber que deu certo
 

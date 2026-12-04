@@ -29,20 +29,20 @@ permissions:
 
 jobs:
   hermes:
-    uses: acme/hermes-engine/.github/workflows/ci.yml@hermes/v0.33.0
+    uses: acme/hermes-engine/.github/workflows/ci.yml@hermes/v0.34.0
     with:
-      engine-ref: hermes/v0.33.0
+      engine-ref: hermes/v0.34.0
     secrets:
       HERMES_ENTREGA_CHAVE: ${{ secrets.HERMES_ENTREGA_CHAVE }}   # App Hermes Entrega
       hermes-token: ${{ secrets.HERMES_PAT }}                     # PAT de reserva
-      HERMES_LEITURA_CHAVE: ${{ secrets.HERMES_LEITURA_CHAVE }}   # opcional: aprovador por time
+      HERMES_LEITURA_CHAVE: ${{ secrets.HERMES_LEITURA_CHAVE }}   # aprovador por time e .github privado
       teams-webhook: ${{ secrets.HERMES_TEAMS_WEBHOOK }}          # opcional: avisos no Teams
       teams-canais: ${{ secrets.HERMES_TEAMS_CANAIS }}            # opcional: um canal por squad
 ```
 
 Secret que não existe chega vazio: pode deixar todas as linhas. Os outros dois callers
-(`hermes-rollback.yml` e `hermes-promover.yml`) repassam os mesmos secrets, menos o
-`HERMES_LEITURA_CHAVE`.
+(`hermes-rollback.yml` e `hermes-promover.yml`) repassam os mesmos secrets. Desde a v0.34.0, eles
+também repassam o `HERMES_LEITURA_CHAVE`, usado só com o `.github` privado.
 
 | Evento | Por quê |
 |---|---|
@@ -64,6 +64,7 @@ Secret que não existe chega vazio: pode deixar todas as linhas. Os outros dois 
     | v0.31.0: linhas de manutenção | `'release/**'` em `push.branches`, só se for usá-las |
     | v0.32.0: comentário e Apps | `pull-requests: write` (sem ela o GitHub **recusa iniciar** o workflow), `HERMES_ENTREGA_CHAVE`, `HERMES_LEITURA_CHAVE` e o bloco `on:` novo |
     | v0.33.0: rollback por target e digest | `target` e `digest` no `hermes-rollback.yml` (opcional). No caller do CI, nada |
+    | v0.34.0: `.github` privado | `HERMES_LEITURA_CHAVE` no `hermes-promover.yml` e no `hermes-rollback.yml`, só se o `.github` é privado. A descrição nova do `target` do rollback (vazio = os da última promoção; `*` = todos) é opcional |
 
     O `hermes doctor` confere a versão, as permissões e os secrets repassados. A ordem completa está
     em [Atualizar e voltar a versão do engine](../operacao/versao-do-engine.md).
@@ -141,7 +142,7 @@ para a [promoção sob demanda](../guias/promover-sob-demanda.md), com `ambiente
 | `HERMES_GOVERNANCA_CHAVE` | secret do environment `hermes-governanca` do `.github` | você | Chave do App Hermes Governança, usada pelo `hermes-governanca.yml` |
 | `HERMES_GOVERNANCA_CLIENT_ID` | variable da org | você | Client ID do App |
 | `HERMES_GOVERNANCA_AMBIENTE` | variable do `.github` | `hermes setup org`, com tudo pronto | Liga o environment `hermes-governanca` |
-| `HERMES_LEITURA_CHAVE`, `HERMES_LEITURA_CLIENT_ID` | secret e variable da org | você (opcional) | App Hermes Leitura: aprovadores por time |
+| `HERMES_LEITURA_CHAVE`, `HERMES_LEITURA_CLIENT_ID` | secret e variable da org | você (obrigatório com `.github` privado) | App Hermes Leitura: aprovadores por time e `hermes-org.yml` de um `.github` privado |
 | `HERMES_PAT` | secret da org | você (reserva, opcional) | Token pessoal usado só sem token de App; chega ao engine como `hermes-token` |
 | `HERMES_TEAMS_WEBHOOK`, `HERMES_TEAMS_CANAIS` | secrets da org ou do repo | você (opcional) | [Avisos no Teams](../guias/teams.md) |
 | `HERMES_SEM_ORG` | variable da org ou do repo | você (raro) | `true` = usar o Hermes **sem** `hermes-org.yml` de propósito. Só vale se o arquivo não existe |

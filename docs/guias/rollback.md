@@ -7,6 +7,13 @@ O que o PR faz: devolve o overlay do ambiente ao **último digest não rejeitado
 recente que esteve lá), tirado do histórico Git do próprio overlay. **Nada é reconstruído**: a imagem
 antiga já existe e é reaproveitada.
 
+!!! info "O que mudou na v0.34.0"
+    - **`target` vazio não volta mais tudo.** Volta só os targets que a **última promoção** pôs no
+      ambiente: ele fica como estava antes dela. Para voltar todos, escreva `*`.
+    - O **rollback automático** volta só o que a promoção mudou (e o que tinha ficado sem teste).
+      Um target instável de outra entrega não é revertido.
+    - O `hermes rollback` no terminal descobre o repositório pelo `origin` do clone.
+
 !!! info "O que mudou na v0.33.0"
     - O digest que sai entra em **quarentena** naquele ambiente: não volta sozinho.
     - Dá para escolher o **target** e o **digest** pelo GitHub.
@@ -56,11 +63,20 @@ flowchart TD
 4. Confira que **Use workflow from** está na branch padrão (`main`): desde a v0.32.0, outra branch
    é recusada. Preencha:
     - **ambiente**: por exemplo `prod`;
-    - **target**: vazio volta todos; para alguns, escreva os IDs separados por vírgula (`loja-api`);
+    - **target**: o que voltar (veja a tabela abaixo);
     - **digest**: vazio volta ao último não rejeitado; veja
       [Escolher a versão](#escolher-a-versao);
     - **motivo**.
 5. Clique em **Run workflow** de novo para confirmar.
+
+    | O que você escreve em **target** | O que volta (desde a v0.34.0) |
+    |---|---|
+    | nada (vazio) | Os targets que a **última promoção** ainda em vigor pôs no ambiente. O ambiente fica como estava antes dela |
+    | `loja-api` ou `loja-api,loja-web` | Só esses |
+    | `*` | **Todos** os targets do ambiente, cada um para o seu último digest não rejeitado |
+
+    Até a v0.33.0, vazio voltava todos. Se você quer mesmo todos, use `*`.
+
 6. Espere o workflow terminar. Ele abre o PR `hermes: rollback <ambiente> (<sha7>)`, na branch
    `hermes/rollback-<ambiente>-<sha7>`. A descrição do PR começa com o alerta **WARNING**
    "Rollback de <ambiente>", que diz como o PR entra, e traz o motivo e a lista dos arquivos
@@ -104,20 +120,21 @@ gh workflow run hermes-rollback --ref main -f ambiente=prod -f target=loja-api \
 
 !!! note "O formulário só mostra o ambiente e o motivo?"
     O caller do seu repositório é antigo. Ele continua funcionando, sem os campos novos. Para tê-los,
-    copie o `hermes-rollback.yml` que o `hermes init` da v0.33.0 gera numa pasta vazia.
+    copie o `hermes-rollback.yml` que o `hermes init` da v0.34.0 gera numa pasta vazia.
 
 ### Pelo CLI
 
-O mesmo comando roda num checkout com histórico completo, na `main`. Ele precisa saber o repositório
-e ter um token que possa criar branch e PR:
+O mesmo comando roda num checkout com histórico completo, na `main`. Ele precisa de um token que
+possa criar branch e PR. Desde a v0.34.0, o repositório vem do remote `origin` do clone (github.com);
+`GITHUB_REPOSITORY` só é preciso fora de um clone assim:
 
 ```bash
-export GITHUB_REPOSITORY=acme/loja
 export HERMES_TOKEN=$(gh auth token)
 hermes rollback --ambiente homolog --target loja-api --target loja-web --motivo "..."
 ```
 
-Repita `--target` ou separe os IDs por vírgula.
+Repita `--target` ou separe os IDs por vírgula. Sem `--target`, voltam os targets da última promoção;
+`--target '*'` volta todos (use aspas, para o shell não expandir o `*`).
 
 ## Rollback automático
 
@@ -125,10 +142,19 @@ Quando uma promoção entra num ambiente com `smoke: true` e o smoke de um targe
 
 1. abre o PR de rollback daquele ambiente, só para os targets que falharam, de volta ao último digest
    não rejeitado;
-2. **não** abre a promoção para o ambiente seguinte.
+2. **não** abre a promoção desses targets para o ambiente seguinte.
 
-Se o smoke nem conseguiu rodar (problema de infraestrutura), o Hermes não faz nem o rollback nem a
-próxima promoção.
+Desde a v0.34.0, **cada um responde pelo que mudou**:
+
+- O smoke testa só os targets que **esta promoção mudou**, mais os de promoções anteriores cuja
+  entrega não terminou (falhou, foi cancelada ou ainda roda). Os outros ficam de fora.
+- Um target de outra entrega que está instável **não é revertido** junto e não vai para a quarentena.
+- Cada teste tem **três tentativas** antes de reprovar.
+- Os targets que passaram seguem para o próximo ambiente; só o que tem rollback aberto espera.
+
+Se o smoke nem conseguiu rodar (a imagem não baixou, nome do ambiente que não resolve: problema de
+infraestrutura), o Hermes não faz o rollback nem a próxima promoção. Serviço que sobe e morre, não
+abre a porta em 180 s ou não responde é falha do app: aí, sim, volta.
 
 ## Como saber que deu certo
 
@@ -169,6 +195,8 @@ próxima promoção.
 | `... foi rejeitado em ... pelo rollback ... (quarentena)` (código 3) | O digest pedido está em quarentena | Use outro ou [libere-o](liberar-quarentena.md) |
 | `o digest é de um target: informe exatamente um em target` (código 3) | Digest sem target, ou com vários | Informe um target só |
 | `... mudou depois deste pedido` (código 3) | Você reexecutou um pedido antigo | Dispare o `hermes-rollback` de novo |
+| Voltou menos targets do que você esperava | Desde a v0.34.0, `target` vazio volta só os da última promoção | Rode de novo com `target` = `*` ou com os IDs |
+| `não sei em qual repositório agir` (código 2) no CLI | O clone não tem `origin` no github.com e não há `GITHUB_REPOSITORY` | Rode num clone do GitHub ou exporte `GITHUB_REPOSITORY=acme/loja` |
 | O PR de rollback de prod não fica verde | Falta aprovação (`PRD001`) ou o digest antigo não está numa candidata aceita (`REL002`) | Peça a aprovação a alguém da lista de `aprovadores` |
 | `✗ rode a partir da branch padrão (main)` | O workflow foi disparado em outra branch | Rode de novo escolhendo a `main` |
 | `HERMES_TOKEN ausente` | Nem o App Hermes Entrega nem o `HERMES_PAT` chegam ao workflow | Veja [Diagnosticar o Hermes CI](diagnosticar-hermes-ci.md) |

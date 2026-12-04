@@ -503,7 +503,8 @@ falhou, foi cancelado ou a promoção espera o merge. O relatório marca `resume
 
 Voltar um ambiente para o último digest não rejeitado (ou para um que você escolhe, entre os que ele já
 usou). O digest que sai fica em [quarentena](#quarentena). Também é um PR: o Hermes abre sozinho quando o
-[smoke](#smoke) falha, ou você pede pelo workflow `hermes-rollback`. Em produção, ainda precisa
+[smoke](#smoke) falha, ou você pede pelo workflow `hermes-rollback` (sem `target`, volta o que a
+última promoção pôs no ambiente; `*`, todos). Em produção, ainda precisa
 de aprovação. É a única mudança que passa num [ambiente congelado](#ambiente-congelado). Veja
 [fazer rollback](../guias/rollback.md).
 
@@ -538,7 +539,8 @@ a sua versão, calculada a partir dos [Conventional Commits](#conventional-commi
 
 Um teste rápido de "está vivo?" depois que uma promoção entra num ambiente com `smoke: true`: o
 Hermes chama o endereço de saúde do serviço (por exemplo, `/health`). Se falhar, ele abre um
-[rollback](#rollback) e não segue para o próximo ambiente. O nome vem da eletrônica: liga e vê
+[rollback](#rollback) e não segue para o próximo ambiente. Desde a v0.34.0, só testa (e volta) os
+targets que a promoção mudou. O nome vem da eletrônica: liga e vê
 se sai fumaça.
 
 ## Squash
