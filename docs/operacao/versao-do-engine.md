@@ -42,6 +42,33 @@ repositório atrasado para.
 5. Suba o `engine.ref` do `hermes-org.yml` e rode `hermes setup org acme --config hermes-org.yml --apply`.
 6. Só então use os campos novos na org.
 
+### Subindo para a v0.35.0
+
+Uma linha nova **obrigatória** no caller; o resto é opcional. Atualize os repositórios e o
+`engine.ref` da org na ordem de sempre.
+
+```mermaid
+flowchart LR
+    A["1. deployments: read<br/>no caller, com a versão"] --> B["2. Repositórios e engine.ref"]
+    B --> C["3. Opcional: CD postando<br/>GitHub Deployments"]
+    C --> D["4. Opcional: implantacao<br/>no hermes.yml ou na org"]
+```
+
+| O que muda | O que fazer |
+|---|---|
+| O job de entrega lê os GitHub Deployments | Acrescente `deployments: read` em `permissions` do caller de CI (`hermes.yml`), **no mesmo PR** da versão. Sem ela, o GitHub **recusa iniciar** o workflow, mesmo com a confirmação desligada. O `hermes doctor` acusa. Nos callers de promover e rollback, nada |
+| Campo novo `implantacao: {confirmar, prazo_minutos}` na org, em `ciclo.implantacao` e em cada ambiente | Opcional e desligado por padrão: nada muda até você ligar. Veja [`ciclo.implantacao`](../referencia/hermes-yml.md#cicloimplantacao) |
+| Com a confirmação ligada, o Hermes espera o CD antes do smoke, do próximo passo e da Release | Só ligue depois que o CD postar os Deployments: senão toda promoção para com `DPL001`. Veja [Avisar o Hermes com o Argo CD](../guias/cluster-local.md#avisar-o-hermes-que-a-promocao-foi-implantada) |
+| Desligar a confirmação num ambiente que a tinha afrouxa o ciclo | Pede um aprovador da org no PR (`GOV010`) |
+| Limite de taxa da API do GitHub | Nada. O Hermes espera o que o GitHub pede (até 2 minutos por vez) e repete, inclusive escritas; acima disso, falha na hora |
+
+**Campo novo na org por último.** Só publique `implantacao` no `hermes-org.yml` depois que **todos**
+os repositórios estiverem na v0.35.0: um engine antigo recusa o campo e o CI para.
+
+Para voltar à v0.34.0, tire `implantacao` do `hermes-org.yml` (se publicou) e dos `hermes.yml`, depois
+reverta o PR da atualização inteiro. A linha `deployments: read` pode ficar: não atrapalha a versão
+anterior.
+
 ### Subindo para a v0.34.0
 
 Nenhuma configuração nova é exigida. Atualize os repositórios e o `engine.ref` da org na ordem de
@@ -127,7 +154,9 @@ escrevem código, ponha um aprovador de fora na lista **antes**. O modo `cruzado
    volte o `engine.ref` e, por fim, os repositórios.
 3. Voltando para antes da v0.33.0: tire `quatro_olhos` e `modo_dev_total_dias` do `hermes-org.yml`
    primeiro. A quarentena, os quatro olhos e a conferência do render deixam de ser cobrados.
-4. Com `permitir_pat: false` publicado, versões anteriores à v0.32.0 não leem o arquivo e não sabem
+4. Voltando para antes da v0.35.0: tire `implantacao` do `hermes-org.yml` e dos `hermes.yml` primeiro.
+   Sem o engine novo, ninguém espera o CD: o smoke por URL volta a poder medir a versão anterior.
+5. Com `permitir_pat: false` publicado, versões anteriores à v0.32.0 não leem o arquivo e não sabem
    usar o App: volte o campo e garanta o PAT de reserva antes.
 
 As imagens já publicadas continuam valendo: a assinatura aceita qualquer tag de versão do engine.
@@ -137,7 +166,8 @@ As imagens já publicadas continuam valendo: a assinatura aceita qualquer tag de
 Antes de criar cada tag `hermes/vX.Y.Z`, quem mantém o engine roda o **E2E hermético** (desde a
 v0.34.0): o CLI de verdade, como os jobs rodam, com Dagger, registry, git e cosign de verdade, sem
 tocar na org nem em secrets. Ele percorre o ciclo inteiro (PR, `dev`, `homolog`, candidata, produção,
-tag e Release), o smoke com rollback e quarentena, o hotfix, job morto no meio e `.github` privado.
+tag e Release), o smoke com rollback e quarentena, o hotfix, job morto no meio, `.github` privado e, desde a v0.35.0,
+a confirmação da implantação (o CD imitado posta o GitHub Deployment).
 A tag só sai com o E2E verde naquele commit. Detalhes:
 [E2E do engine](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/referencia/e2e.md) e o
 `CONTRIBUTING.md` do engine.

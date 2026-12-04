@@ -44,7 +44,7 @@ As ADRs do Hermes ficam no engine, em
 | [0007](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0007-promocao-por-pr.md) | Promoção por PR de digest | Ambiente é um digest escrito no overlay. Cada promoção é um PR com o mesmo digest. |
 | [0008](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0008-modo-desenvolvimento.md) | Modo desenvolvimento (autoaprovação temporária) | Por no máximo 90 dias, a etiqueta `hermes:aprovado` vale como aprovação de produção, com o aviso `DEV001`. |
 | [0009](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0009-ids-do-padrao-de-monorepo.md) | IDs e descoberta de targets pelo padrão de monorepo | Os IDs são `<target>`, `<bc>-<sub>` e `<lib>`. No .NET, a `.sln` define o target. |
-| [0010](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0010-smoke-e-rollback.md) | Smoke depois da promoção e rollback por PR | Depois de promover, o Hermes testa se o app sobe. Se falhar, abre o PR de rollback e para a cadeia. Desde a v0.34.0, só o que a promoção mudou é testado e revertido. |
+| [0010](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0010-smoke-e-rollback.md) | Smoke depois da promoção e rollback por PR | Depois de promover, o Hermes testa se o app sobe. Se falhar, abre o PR de rollback e para a cadeia. Desde a v0.34.0, só o que a promoção mudou é testado e revertido. Desde a v0.35.0, com a implantação confirmada, o smoke espera o cluster aplicar. |
 | [0011](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0011-assinatura-de-imagens.md) | Assinatura keyless das imagens e verificação na promoção | O build põe um "lacre" (`cosign`) em cada imagem, e todo PR de overlay confere o lacre. |
 | [0012](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0012-candidata-e-aceite.md) | Candidata e aceite (UAT) antes da produção | Um pacote congelado é aceito por uma pessoa antes de prod (`ACE001`, `REL001`, `REL002`). |
 | [0013](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0013-semver-por-target.md) | SemVer por target a partir dos commits | A versão sai dos Conventional Commits. Liberar cria a tag Git, a tag de imagem e a Release. |
@@ -65,6 +65,7 @@ As ADRs do Hermes ficam no engine, em
 | [0028](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0028-entrega-reconciliada.md) | Entrega calculada da main, sem perda nem regressão | O que falta entregar sai do Git na hora da entrega: push que falhou é retomado, PR novo não descarta o antigo, execução velha não desfaz a nova. Digest tirado por rollback fica em quarentena (`QUA001` a `QUA003`). Desde a v0.34.0, cada PR do Hermes é um commit só. |
 | [0029](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0029-cache-e-producao-conferidos.md) | Cache com prova e produção conferida pelo render | Imagem só é reaproveitada com prova de que a `main` a construiu (`CAC001`). Produção é o que o overlay renderiza, e não só os arquivos dele (`CFG011`, `CFG015`). |
 | [0030](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0030-quem-pode-aprovar.md) | Quem pode aprovar: quatro olhos e ciclo protegido pela org | Quem pediu, empurrou ou escreveu não aprova. Afrouxar o ciclo ou renovar o modo dev pede alguém da org (`GOV010`), e o modo dev tem total acumulado (`DEV005`). |
+| [0031](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0031-implantacao-confirmada.md) | Implantação confirmada pelo GitHub Deployments | Ligada, o Hermes espera o CD avisar que aplicou a promoção antes do smoke, do próximo passo e da Release. Sem o aviso, para com `DPL001`, sem rollback automático. Desligada por padrão. |
 
 ## Onde cada ADR é explicada aqui
 
@@ -90,6 +91,7 @@ As ADRs do Hermes ficam no engine, em
 | 0028 | [Fazer rollback](../guias/rollback.md), [Liberar um digest em quarentena](../guias/liberar-quarentena.md) e [Promoção por PR](promocao-por-pr.md) |
 | 0029 | [Cache por conteúdo](cache-por-conteudo.md#a-prova) e [Aprovar uma produção](../guias/aprovar-producao.md#mudou-a-base-tambem-e-producao) |
 | 0030 | [Aprovar uma produção](../guias/aprovar-producao.md#quatro-olhos-quem-conta), [Governança lida da base](governanca-da-base.md#afrouxar-o-ciclo-pede-a-org) e [Modo desenvolvimento](../guias/modo-dev.md#renovar-e-o-total-acumulado) |
+| 0031 | [Promoção por PR](promocao-por-pr.md#como-o-hermes-sabe-que-o-cluster-aplicou) e [Ver o deploy num cluster local](../guias/cluster-local.md#avisar-o-hermes-que-a-promocao-foi-implantada) |
 | 0023 | [Auditar as políticas da organização](../guias/politicas-da-org.md) |
 
 ## Quero propor uma decisão

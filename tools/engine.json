@@ -1,5 +1,5 @@
 {
- "ref": "hermes/v0.34.0",
+ "ref": "hermes/v0.35.0",
  "regras": [
   "ACE001",
   "APR001",
@@ -19,6 +19,7 @@
   "DEV003",
   "DEV004",
   "DEV005",
+  "DPL001",
   "ENG001",
   "ENV001",
   "GOV001",
@@ -96,7 +97,8 @@
   "0027-github-apps",
   "0028-entrega-reconciliada",
   "0029-cache-e-producao-conferidos",
-  "0030-quem-pode-aprovar"
+  "0030-quem-pode-aprovar",
+  "0031-implantacao-confirmada"
  ],
  "comandos": [
   "hermes apps conferir",
@@ -131,6 +133,7 @@
    "canais",
    "canal",
    "ciclo",
+   "confirmar",
    "contem",
    "declarantes",
    "engine",
@@ -139,6 +142,7 @@
    "exigir_incidente",
    "expira",
    "hotfix",
+   "implantacao",
    "ligado",
    "linhas_de_manutencao",
    "modo",
@@ -152,6 +156,7 @@
    "pausar",
    "porta",
    "posmortem_horas",
+   "prazo_minutos",
    "producao",
    "produto",
    "promove_de",
@@ -171,6 +176,7 @@
    "autoaprovacao",
    "canal",
    "code_owners",
+   "confirmar",
    "documentacao",
    "engine",
    "eventos",
@@ -179,6 +185,7 @@
    "governanca",
    "icone",
    "identidade",
+   "implantacao",
    "ligado",
    "linhas_de_manutencao",
    "max_dias",
@@ -192,6 +199,7 @@
    "notificacoes",
    "nunca_dispensaveis",
    "permitir_pat",
+   "prazo_minutos",
    "quatro_olhos",
    "ref",
    "registry",
