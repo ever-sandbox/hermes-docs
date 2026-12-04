@@ -54,7 +54,7 @@ flowchart LR
 |---|---|---|
 | `catalogo.yml` | pessoas (o time da plataforma) | A política: código e versão, os **parâmetros** da org (camada, verticais, limites) e a lista de **regras**, cada uma com nível (`DEVE`, `DEVERIA`, `PODE`), o porquê, como é verificada e qual **checagem** a confere |
 | `estado.json` | o `hermes politicas auditar` | O retrato da org naquele momento: configurações da org, times, pacotes e, por repositório, visibilidade, arquivos, colaboradores, regras da branch padrão, workflows, environments e alertas de segurança |
-| `conformidade.json` | o OPA | Cada regra do catálogo com um `status`, um `motivo` (quando não deu para verificar) e a lista de `achados` (o que está fora da regra e onde) |
+| `conformidade.json` | o OPA (e o Hermes acrescenta a proveniência) | Cada regra do catálogo com um `status`, um `motivo` e a lista de `achados` (o que está fora da regra e onde). Desde a v0.33.0, também `coleta`, `valido_ate` e `proveniencia` |
 
 Um pedaço de catálogo, da org fictícia `acme`:
 
@@ -132,7 +132,7 @@ flowchart LR
 
 | Quem cuida | De quê |
 |---|---|
-| Terraform | Configurações da org, permissões do Actions e rulesets **da org** |
+| Terraform | Configurações da org, permissões do Actions e rulesets **da org**, só nos repositórios listados em `repos_governados` do catálogo |
 | `hermes setup org` | O que é do Hermes em cada repositório: `hermes-main`, environments, variables, secret scanning. Também os rulesets `hermes-org` (no `.github`) e `hermes-tags` (no engine) |
 | Só auditoria | Regras que o GitHub não impõe ou que são por repositório (nomes, arquivos) |
 
@@ -147,8 +147,10 @@ flowchart LR
 - [ ] O Hermes na `hermes/v0.28.0` ou mais nova (`hermes --version`).
 - [ ] Um token com leitura da org em `GH_TOKEN` (por exemplo, `export GH_TOKEN=$(gh auth token)`).
       Para ver permissões da org e pacotes, o token precisa ser de um **owner** da org. Sem
-      acesso a um dado, ele vem vazio e a regra fica `a_verificar` ou com o achado "não foi
-      possível verificar"; nada é inventado.
+      acesso a um dado, ele vem vazio e a regra fica `a_verificar`; nada é inventado. Um token que não
+      administra a org não vê membros e times ocultos: essas listas também vêm vazias.
+- [ ] Desde a v0.33.0, o `hermes-politicas` atualizado: regras antigas não conferem se a coleta está
+      completa.
 - [ ] Uma cópia do repositório `hermes-politicas` (para a pasta `policy/`).
 - [ ] O catálogo da sua org, **num lugar privado** (veja [Segurança](#seguranca-dados-reais-ficam-fora-dos-repositorios-publicos)).
 - [ ] Para rodar o OPA: Docker funcionando (modo `container`, o padrão) **ou** o binário
@@ -190,6 +192,7 @@ flowchart LR
       ACT: GOV-ACT-002, GOV-ACT-003
       BR: GOV-BR-001, GOV-BR-002
       REPO: GOV-REPO-001
+      relatório válido até 2026-12-10T10:30:00Z
     relatório: /home/voce/politicas-acme/conformidade.json
     ```
 
@@ -201,7 +204,7 @@ flowchart LR
 
 ```
 hermes politicas auditar --org ORG --catalogo catalogo.yml --regras policy/ --saida DIR
-                         [--opa container|local] [--apenas-coletar]
+                         [--historico DIR] [--opa container|local] [--apenas-coletar]
 ```
 
 | Flag | Padrão | Descrição |
@@ -210,6 +213,7 @@ hermes politicas auditar --org ORG --catalogo catalogo.yml --regras policy/ --sa
 | `--catalogo` | obrigatório | O `catalogo.yml` |
 | `--regras` | obrigatório | A pasta `policy/` do `hermes-politicas` (checagens em Rego) |
 | `--saida` | obrigatório | Pasta onde gravar `estado.json` e `conformidade.json` |
+| `--historico` | — | Guarda também uma cópia datada em `DIR/<org>/` (por exemplo `20261203T103000Z-conformidade.json`). Nunca troca uma que já existe. Use uma pasta privada (desde a v0.33.0) |
 | `--opa` | `container` | `container`: OPA numa imagem fixada por digest, via Dagger (precisa de Docker). `local`: usa o `opa` do `PATH` |
 | `--apenas-coletar` | — | Só grava o `estado.json`, sem chamar o OPA |
 
@@ -231,8 +235,9 @@ Cada regra do catálogo recebe um `status`:
 |---|---|---|
 | `conforme` | A checagem rodou e não achou nada fora da regra | Nada |
 | `nao_conforme` | A checagem achou pelo menos um problema. Os `achados` dizem onde (`alvo`, como `repo vendas-loja-front`) e o quê (`mensagem`) | Corrigir o que o achado aponta, ou colocar o repositório em `excecoes_repos` se for uma exceção combinada |
-| `a_verificar` | O Hermes não consegue conferir essa regra sozinho. O `motivo` diz por quê | Conferir à mão, ou escrever uma checagem nova |
-| `parcial`, `nao_aplicavel` | Previstos no formato, mas nenhuma checagem de hoje usa | — |
+| `a_verificar` | Faltou um dado, a coleta ficou incompleta ou não há checagem automática. O `motivo` diz por quê | Rode com um token que enxergue tudo, confira à mão ou escreva uma checagem nova |
+| `nao_aplicavel` | A regra não vale para esta org (por exemplo, só para a camada `archive`) | Nada |
+| `parcial` | Previsto no formato | — |
 
 Os motivos de `a_verificar`:
 
@@ -245,6 +250,19 @@ Os motivos de `a_verificar`:
 
 Um achado com a mensagem **"não foi possível verificar …"** significa que a API do GitHub não
 devolveu aquele dado (em geral, falta de permissão do token). Rode de novo com um token de owner.
+
+### Dá para confiar neste relatório?
+
+Desde a v0.33.0, o próprio relatório responde a três perguntas:
+
+| Pergunta | Campo | Como ler |
+|---|---|---|
+| Viu tudo? | `coleta` | `completa: false` traz o `motivo`. Se o token não vê todos os repositórios da org, as regras de repositório ficam no máximo `a_verificar`: coleta parcial **nunca** vira `conforme`. O terminal avisa `⚠ coleta incompleta` |
+| Ainda vale? | `valido_ate` | 7 dias depois da coleta, por padrão (`validade_relatorio_dias` no catálogo). Depois disso, audite de novo |
+| Feito com o quê? | `proveniencia` | Versão do engine, commit e hash das regras, hash do catálogo e do estado. Commit `null` = as regras foram editadas ou não estão num git |
+
+Guarde o histórico com `--historico` para mostrar desde quando uma regra é auditada (os 30 dias antes
+de impor, por exemplo). O que uma action de terceiro usa **por dentro** não é lido.
 
 !!! note "Repositórios que ficam de fora"
     Repositórios arquivados só entram na regra de arquivamento (`lcy_archive`). Repositórios
@@ -291,7 +309,8 @@ Para quem não é administrador, o item some do menu e as páginas de políticas
 O padrão de `administradores` é vazio: ninguém vê.
 
 !!! warning "Confira a data"
-    O portal mostra o último relatório que está na pasta, seja de hoje ou de meses atrás. A
+    O portal mostra o último relatório que está na pasta, seja de hoje ou de meses atrás. Ele ainda não
+    mostra o `valido_ate` nem a `coleta`: confira no arquivo. A
     auditoria não roda sozinha: combine com o time quem a roda e de quanto em quanto tempo.
 
 ## Segurança: dados reais ficam fora dos repositórios públicos
@@ -332,6 +351,9 @@ O Hermes não muda: ele encontra a checagem pelo nome.
 | `✗ infraestrutura: OPA: opa eval falhou no contêiner ...` | Confira se o Docker está rodando; ou use `--opa local` |
 | `✗ config: --regras não é um diretório: ...` | Aponte `--regras` para a pasta `policy/` do `hermes-politicas` |
 | `✗ config: ...: catálogo sem a lista 'regras'` | O catálogo precisa da lista `regras` (veja o exemplo da `acme`) |
+| `⚠ coleta incompleta: ...` | O token não vê tudo: rode com um de owner que alcance todos os repositórios |
+| `⚠ estas regras não conferem se a coleta está completa` | Atualize sua cópia do `hermes-politicas` (`git pull`) |
+| `histórico já tem ...` | Espere um segundo e rode de novo |
 | Muitas regras com "não foi possível verificar" | O token não é de owner da org; rode com um token que seja |
 | Regra `a_verificar` com "checagem ... não existe nesta versão" | Atualize sua cópia do `hermes-politicas` (`git pull`) ou corrija o nome no catálogo |
 | O menu **Políticas** não aparece no portal | Confira se `HERMES_PORTAL_POLICIES_ENABLED=true` está no servidor do portal, se você está logado com o GitHub e se seu login ou time está em `administradores` do `hermes-org.yml` publicado |

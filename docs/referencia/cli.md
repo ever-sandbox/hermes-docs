@@ -20,7 +20,8 @@ hermes --version
 | `hermes ci` | Ciclo completo de uma execução de CI; grava `hermes-report.json` e o resumo |
 | `hermes assinar` | Assina as imagens do relatório, num job próprio (desde a v0.32.0) |
 | `hermes promote` | Abre o PR de promoção/candidata/produção, roda o smoke e libera versões; com `--ambiente`, abre sob demanda |
-| `hermes rollback` | Abre o PR que devolve um ambiente ao digest anterior |
+| `hermes rollback` | Abre o PR que devolve um ambiente ao último digest não rejeitado, ou ao digest pedido |
+| `hermes quarentena` | Lista os digests rejeitados por rollback e o arquivo que libera cada um (desde a v0.33.0) |
 | `hermes status` | Publica o commit status `Hermes CI` |
 | `hermes comment` | Cria ou atualiza o comentário do Hermes no PR com o relatório |
 | `hermes apps criar` | Cria os três GitHub Apps do Hermes pelo navegador (desde a v0.32.0) |
@@ -52,6 +53,10 @@ hermes plan --base REV [--head REV] [--why] [--json] [--repo DIR] [--org hermes-
 | `--json` | — | Emite a seção `plan` do `hermes-report.json` |
 
 Um clone raso falha com código 4. Use histórico completo (`fetch-depth: 0`).
+
+Desde a v0.33.0, num push que publica, o plano seleciona também os targets que **ainda não chegaram ao
+primeiro ambiente** (push anterior que falhou, foi cancelado ou promoção que espera o merge). O motivo
+aparece em `reasons`, com `resumed: true` no relatório.
 
 Como cada arquivo alterado é classificado:
 
@@ -137,7 +142,8 @@ hermes ci [--report F] [--engine-ref R] [--org hermes-org.yml] [--execute] [--re
 
 No CI, lê o evento das variáveis `GITHUB_*`. Grava o resumo em `GITHUB_STEP_SUMMARY` (ou na saída
 padrão, localmente). Em PRs, também avalia `CMT001` (título do PR, desde a v0.21.0), `PRD001`,
-`ACE001`, `REL001`, `REL002` e `ENV001` (ambiente congelado, desde a v0.23.0). Desde a v0.24.0,
+`ACE001`, `REL001`, `REL002`, `ENV001` (ambiente congelado, desde a v0.23.0) e, desde a v0.33.0,
+`GOV010`, `QUA001` a `QUA003` e o render de produção. Desde a v0.24.0,
 na fila de merge (`merge_group`), descobre o PR pela branch `gh-readonly-queue/<base>/pr-<N>-<sha>`
 e roda essas mesmas regras contra a `main` atual.
 
@@ -156,14 +162,23 @@ na `main`:
 
 | O que entrou | O que o `promote` faz |
 |---|---|
-| Build com digests novos | Abre `hermes: promover <1º ambiente> (<sha7>)` |
+| Build com digests novos | Abre `hermes: promover <1º ambiente> (<sha7>)`. Desde a v0.33.0, leva também o que um push anterior não entregou |
 | Merge de uma promoção para X | Roda o smoke de X (se `smoke: true`); abre a promoção do ambiente seguinte com o mesmo digest |
 | Merge de promoção para o ambiente anterior à produção | Abre `hermes: candidata <N> para <prod> (<sha7>)`, só com os targets cujo digest difere do de produção, e grava `rc.<N>` e `vX.Y.Z-rc.<N>`. Se nada difere: "nada a liberar" |
 | Merge de uma candidata | Abre `hermes: promover <prod> com a candidata <N> (<sha7>)` |
 | Ambiente de destino em `ciclo.entrega.pausar` | Não abre promoção, candidata nem PR de produção (desde a v0.21.0, nem para uma candidata aberta antes do congelamento); a cadeia para ali |
 | Merge do PR de produção | Libera: tag Git, tag `vX.Y.Z` na imagem e GitHub Release |
 | Smoke falhou | Abre o PR de rollback e não abre a etapa seguinte |
-| Merge de um rollback | Suspende a cadeia até o próximo build |
+| Merge de um rollback | Suspende a cadeia até o próximo build e roda o smoke dos targets que voltaram (desde a v0.33.0; falha só avisa) |
+
+Desde a v0.33.0 ([ADR 0028](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0028-entrega-reconciliada.md)), tudo é calculado da **ponta da
+`main` na hora da entrega**:
+
+- o PR novo leva os targets do que ele substitui; o que sai aparece em **Fora deste PR**, com o motivo;
+- uma execução antiga (lenta ou reexecutada) não desfaz nem fecha o PR de um commit mais novo;
+- a etapa de um merge de promoção ou candidata que falhou (ou ficou 2 horas sem status) é feita pela
+  próxima execução;
+- digest em quarentena fica de fora.
 
 Grava `smoke` e `delivery` no relatório. Se o smoke não puder rodar (infraestrutura), nada é
 promovido e sai com 4.
@@ -183,23 +198,37 @@ Veja o [guia](../guias/promover-sob-demanda.md).
 |---|---|
 | 0 | PR aberto ou atualizado, ou "nada a promover" |
 | 2 | Ambiente inexistente, sem `promove_de`, ou target sem imagem na origem |
-| 3 | Ambiente congelado em `ciclo.entrega.pausar`, token recusado pela org (`permitir_pat: false`) ou disparo fora da branch padrão (desde a v0.32.0) |
+| 3 | Ambiente congelado em `ciclo.entrega.pausar`, target pedido em quarentena, token recusado pela org (`permitir_pat: false`) ou disparo fora da branch padrão (desde a v0.32.0) |
 | 4 | Sem `HERMES_TOKEN`, `hermes-org.yml` ilegível ou falha da API do GitHub |
 
 ## `hermes rollback`
 
 ```
-hermes rollback --ambiente X [--target T]... [--motivo M] [--repo DIR]
+hermes rollback --ambiente X [--target T]... [--digest D] [--motivo M] [--repo DIR]
 ```
 
 | Flag | Padrão | Descrição |
 |---|---|---|
 | `--ambiente` | obrigatório | Ambiente do `hermes.yml` |
-| `--target` | todos com overlay no ambiente | Repita para vários |
+| `--target` | todos com overlay no ambiente | Repita ou separe por vírgula |
+| `--digest` | o último não rejeitado | Digest completo que o target já usou no ambiente; exige exatamente um target (desde a v0.33.0) |
 | `--motivo` | `rollback solicitado manualmente` | Vai para o corpo do PR |
 
 Requer `HERMES_TOKEN`. Ambiente inexistente sai com 2. No Actions, só vale a partir da **branch
-padrão**: outra branch sai com 3 (desde a v0.32.0).
+padrão**: outra branch sai com 3 (desde a v0.32.0). Também saem com 3: target sem overlay, digest
+inválido, nunca usado, em quarentena ou já em uso, e reexecução de um pedido antigo depois que o
+ambiente mudou (desde a v0.33.0).
+
+## `hermes quarentena`
+
+```
+hermes quarentena [--rev HEAD] [--repo DIR]
+```
+
+Desde a v0.33.0. Só lê o Git: lista cada digest rejeitado por rollback (ambiente, target e o commit do
+rollback) e o arquivo pronto para liberá-lo. Rode na `main` atualizada, com histórico completo. Sem
+nada, diz `nenhum digest em quarentena`. Veja
+[Liberar um digest em quarentena](../guias/liberar-quarentena.md).
 
 ## `hermes assinar`
 
@@ -287,14 +316,15 @@ repositório ficaria sem token, a menos que você passe `--sem-pat-mesmo-assim`.
 
 ```
 hermes politicas auditar --org ORG --catalogo catalogo.yml --regras DIR --saida DIR
-                         [--opa container|local] [--apenas-coletar]
+                         [--historico DIR] [--opa container|local] [--apenas-coletar]
 ```
 
 Desde a `hermes/v0.28.0` ([ADR 0023](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0023-politicas-da-org.md)).
 Requer `GH_TOKEN`, com leitura da org (de um owner, para ver permissões e pacotes). Só faz
 chamadas `GET`: não muda nada na org. Grava o retrato da org em `<saida>/estado.json`, entrega
-catálogo e estado ao OPA e grava o resultado, como veio, em `<saida>/conformidade.json`. Mostra
-a contagem por status e as regras não conformes por domínio.
+catálogo e estado ao OPA e grava o resultado em `<saida>/conformidade.json`, com a proveniência (desde
+a v0.33.0: versão do engine, regras, catálogo e estado). Mostra a contagem por status, as regras não
+conformes por domínio, se a coleta ficou incompleta e até quando o relatório vale.
 
 | Flag | Padrão | Descrição |
 |---|---|---|
@@ -303,6 +333,7 @@ a contagem por status e as regras não conformes por domínio.
 | `--regras` | obrigatório | Pasta `policy/` do [`hermes-politicas`](https://github.com/ever-sandbox/hermes-politicas) (checagens em Rego) |
 | `--saida` | obrigatório | Onde gravar os JSON |
 | `--opa` | `container` | `container`: OPA de uma imagem fixada por digest, via Dagger. `local`: o `opa` (1.x) do `PATH` |
+| `--historico` | — | Guarda também uma cópia datada em `DIR/<org>/`. Pasta privada (desde a v0.33.0) |
 | `--apenas-coletar` | — | Só grava o `estado.json` |
 
 Sai com `0` mesmo com regras não conformes (é auditoria); `2` para catálogo ou pasta de regras

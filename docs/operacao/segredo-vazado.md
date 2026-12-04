@@ -79,8 +79,8 @@ Enquanto não há token, o CI continua, mas a entrega para.
 
 | Segredo | O que fazer |
 |---|---|
-| `HERMES_PORTAL_SESSION_SECRET` | Gere outro (32 caracteres ou mais) e reinicie. Todos entram de novo. Se os cookies também podem ter vazado, as pessoas revogam o acesso do portal em **Settings → Applications** |
-| `HERMES_PORTAL_OAUTH_CLIENT_SECRET` | Gere outro na página do app OAuth, troque, apague o antigo |
+| `HERMES_PORTAL_SESSION_SECRET` | Gere outro (32 caracteres ou mais) e reinicie, sem usar o `HERMES_PORTAL_SESSION_SECRET_PREVIOUS` (ele manteria o vazado valendo). Todos entram de novo. Se os cookies também podem ter vazado, as pessoas revogam o acesso do portal em **Settings → Applications** |
+| `HERMES_PORTAL_OAUTH_CLIENT_SECRET` | Gere outro na página do App do login, troque, apague o antigo |
 | `HERMES_PORTAL_TOKEN`, `HERMES_PORTAL_DISPATCH_TOKEN` | Revogue, gere outro com o mínimo de permissão, reinicie |
 
 ## Segredo no código (`SEC001`)

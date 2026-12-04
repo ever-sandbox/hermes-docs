@@ -14,7 +14,7 @@ workflow do engine o publica como artefato `hermes-report`. O mesmo conteúdo, r
 ```json
 {
   "schema": "hermes-report/v1",
-  "engine": {"version": "0.32.0", "ref": "hermes/v0.32.0"},
+  "engine": {"version": "0.33.0", "ref": "hermes/v0.33.0"},
   "run": {
     "repo": "acme/loja",
     "sha": "96783b6f3e17facc97a78d7a35bf0c23500a339b",
@@ -33,7 +33,7 @@ workflow do engine o publica como artefato `hermes-report`. O mesmo conteúdo, r
     "targets": [{
       "id": "loja-api", "path": "apps/servicos/loja-api", "stack": "dotnet",
       "selected": true, "reasons": ["arquivo alterado: apps/servicos/loja-api/Program.cs"],
-      "content_hash": "3f2a…", "cache": "executed"
+      "content_hash": "3f2a…", "cache": "executed", "resumed": false
     }]
   },
   "gates": [{"gate": "test", "enforcement": "block", "status": "passed", "target": "loja-api"}],
@@ -42,13 +42,17 @@ workflow do engine o publica como artefato `hermes-report`. O mesmo conteúdo, r
   "artifacts": [{
     "target": "loja-api", "image": "ghcr.io/acme/loja-api",
     "digest": "sha256:…", "tags": ["hash-…", "sha-96783b6f3e17", "0.2.0-build.42.96783b6"],
-    "signed": true, "version": "0.2.0"
+    "signed": true, "version": "0.2.0", "content_hash": "3f2a…"
   }],
   "sbom": {"artifact": "hermes-sbom", "path": "hermes-sbom.cdx.json"},
   "smoke": [],
   "delivery": ["PR de promoção para dev aberto: …"]
 }
 ```
+
+!!! note "Quem lê o relatório precisa conhecer a versão"
+    O schema recusa campos desconhecidos. Ao subir o engine, atualize antes quem lê o relatório (o
+    portal, por exemplo).
 
 ## Campos da raiz
 
@@ -78,11 +82,11 @@ workflow do engine o publica como artefato `hermes-report`. O mesmo conteúdo, r
 | `Enforcement` | `off` (não roda), `observe` (roda e informa), `warn` (roda e avisa, desde a v0.20.3), `block` (bloqueia o merge) |
 | `Gate` | `compliance`, `secrets`, `sast`, `test`, `build` (desde a v0.26.0), `vulnerability`, `signature`, `sca`, `sbom`, `dast` |
 | `CacheStatus` | `reused`, `executed`, `unknown` |
-| `TargetPlan` | `id`, `path` (`.` na raiz), `stack`, `selected`, `reasons` (o `--why`), `content_hash`, `cache` |
+| `TargetPlan` | `id`, `path` (`.` na raiz), `stack`, `selected`, `reasons` (o `--why`), `content_hash`, `cache`, `resumed` (desde a v0.33.0: não mudou neste commit; entrou porque ainda não chegou ao primeiro ambiente) |
 | `GateResult` | `gate`, `enforcement`, `status`, `target`, `findings` |
 | `Finding` | `rule_id` (`ABC123`), `severity` (`info`/`warn`/`block`), `finding_class` (`validation`/`config`/`policy`/`infrastructure`), `message`, `fix`, `location`, `waivable` |
 | `VersionInfo` | `target`, `version`, `previous`, `level` (`""`, `patch`, `minor`, `major`) |
-| `Artifact` | `target`, `image`, `digest` (`sha256:…`), `tags`, `signed`, `version` |
+| `Artifact` | `target`, `image`, `digest` (`sha256:…`), `tags`, `signed`, `version`, `content_hash` (desde a v0.33.0: o conteúdo que a `main` construiu; imagem de linha de manutenção não tem) |
 | `SmokeEntry` | `target`, `environment`, `ok`, `detail` |
 
 Ausente, pulado sem motivo ou com zero testes **nunca** é sucesso. Só achados de severidade

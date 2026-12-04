@@ -14,7 +14,7 @@ mora aqui.
 version: 1
 engine:
   repo: acme/hermes-engine
-  ref: hermes/v0.32.0
+  ref: hermes/v0.33.0
 registry: ghcr.io/acme
 runner: ubuntu-latest
 aprovadores_padrao: [acme*plataforma]
@@ -32,6 +32,8 @@ governanca:
   fila_de_merge: false
   modo_dev_no_repo: false       # true: cada repo pode ligar o próprio modo_dev
   # permitir_pat: false         # só depois que todos os repos tiverem o App (desde a v0.32.0)
+  # quatro_olhos: estrito       # estrito | cruzado | sem_autoria | desligado (desde a v0.33.0)
+  # modo_dev_total_dias: 180    # total do modo dev de um repositório (desde a v0.33.0)
   # linhas_de_manutencao: true  # padrão da org para release/X.Y (desde a v0.31.0)
   # modo_dev:
   #   expira: 2026-12-31
@@ -55,7 +57,7 @@ identidade:                     # opcional (desde a v0.22.0)
 | `engine.ref` | `hermes/vX.Y.Z[-rc.N]` | sim | — | Versão padrão da org |
 | `registry` | texto | sim | — | Prefixo das imagens, ex.: `ghcr.io/<org>` |
 | `runner` | texto | não | `ubuntu-latest` | Runner dos jobs do Hermes |
-| `aprovadores_padrao` | lista (mín. 1) | sim | — | Usuários ou `<org>*<time>` |
+| `aprovadores_padrao` | lista (mín. 1) | sim | — | Usuários ou `<org>*<time>`. Desde a v0.33.0, são eles que aprovam um PR que afrouxa o ciclo (`GOV010`) |
 | `administradores` | lista | não | `[]` (ninguém) | Administradores do Hermes: usuários ou `<org>*<time>`. Só eles veem o menu **Políticas** no portal; para os outros, as páginas respondem 404 (desde a `hermes/v0.28.0`). Veja [Auditar as políticas da organização](../guias/politicas-da-org.md#ver-no-portal) |
 | `seguranca.nivel_minimo` | nível | não | `wood` | Piso do nível: repos podem subir, nunca descer |
 | `seguranca.modo_minimo` | modo | não | `observe` | Piso do modo |
@@ -70,6 +72,8 @@ identidade:                     # opcional (desde a v0.22.0)
 | `governanca.modo_dev.motivo` | texto 10–200 | sim (no bloco) | — | Por que o modo está ligado |
 | `governanca.modo_dev.autoaprovacao` | bool | não | `true` | Etiqueta `hermes:aprovado` conta como aprovação |
 | `governanca.modo_dev_no_repo` | bool | não | `false` | Deixa cada repositório ligar o próprio [modo desenvolvimento](../guias/modo-dev.md) com o bloco `modo_dev` no `hermes.yml`. Com `false`, esse bloco é ignorado com o aviso `DEV004` (desde a `hermes/v0.27.0`) |
+| `governanca.modo_dev_total_dias` | 1–730 | não | `180` | Total acumulado de dias do modo dev de um repositório. Renovar não reinicia; passou, `DEV005` (desde a v0.33.0) |
+| `governanca.quatro_olhos` | `estrito`, `cruzado`, `sem_autoria`, `desligado` | não | `estrito` | Quem conta ao aprovar produção, aceite e hotfix. Veja [abaixo](#quatro-olhos) (desde a v0.33.0) |
 | `governanca.permitir_pat` | bool | não | `true` | Aceita o PAT quando não há token de App. `false`: o Hermes só usa token de App. Só a org decide (desde a v0.32.0). Veja [Criar os GitHub Apps](../guias/configurar-apps.md#5-desligue-o-pat-opcional-recomendado) |
 | `governanca.linhas_de_manutencao` | bool | não | `false` | Padrão da org para as [linhas de manutenção](../guias/linha-de-manutencao.md); o `hermes.yml` sobrescreve nos dois sentidos (desde a v0.31.0) |
 | `notificacoes.teams.ligado` | bool | não | `true` | `false` desliga os avisos em **todos** os repositórios |
@@ -81,7 +85,7 @@ identidade:                     # opcional (desde a v0.22.0)
 
 !!! warning "Campo novo? Primeiro os repositórios, depois a org"
     O arquivo é lido em modo estrito: um engine antigo **recusa** um campo que não conhece, e o CI
-    daquele repositório para. Só publique `permitir_pat`, `linhas_de_manutencao` ou `notificacoes`
+    daquele repositório para. Só publique `quatro_olhos`, `modo_dev_total_dias`, `permitir_pat`, `linhas_de_manutencao` ou `notificacoes`
     quando **todos** os repositórios usarem um engine que os conheça. Veja
     [Atualizar e voltar a versão do engine](../operacao/versao-do-engine.md).
 
@@ -90,6 +94,22 @@ identidade:                     # opcional (desde a v0.22.0)
     código 4 (antes, seguia com os padrões). O `GITHUB_TOKEN` de um job não lê outro repositório
     privado. O arquivo não tem segredo nenhum: deixe o `.github` legível. O App Hermes Leitura
     cobre só o job de plano e gates; a assinatura e a entrega continuam lendo com o token do job.
+
+## Quatro olhos
+
+`governanca.quatro_olhos` diz quem conta ao aprovar produção (`PRD001`), aceite (`ACE001`) e hotfix
+(`HOT006`). O autor do PR nunca conta, e a aprovação vale só para o último commit, em todos os modos.
+
+| Valor | Pediu à mão | Empurrou commit no PR | Escreveu o código entregue |
+|---|---|---|---|
+| `estrito` (padrão) | não conta | não conta | não conta |
+| `cruzado` | não conta | não conta | conta, se **cada** commit entregue tiver a aprovação de alguém que não o escreveu |
+| `sem_autoria` | não conta | não conta | conta |
+| `desligado` | conta | conta | conta |
+
+O modo desenvolvimento suspende a regra. O padrão vale mesmo sem escrever o campo. Detalhes em
+[Aprovar uma produção](../guias/aprovar-producao.md#quatro-olhos-quem-conta) e na
+[ADR 0030](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0030-quem-pode-aprovar.md).
 
 ## O que `hermes setup org` aplica
 

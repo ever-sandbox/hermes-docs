@@ -98,6 +98,10 @@ verificação falha:
 Desde a v0.32.0, o job que constrói (e roda o código do seu PR) não tem mais o crachá. Um job
 separado, `assinar`, confere o relatório do build e assina só os digests que estão nele.
 
+Desde a v0.33.0, a assinatura diz também o **target** e o **hash de conteúdo** da imagem. É ela que
+[prova](cache-por-conteudo.md#a-prova) que uma imagem pode ser reaproveitada. Imagem reaproveitada nunca
+é assinada de novo: o job só confere a assinatura que existe.
+
 ## O gate `signature`
 
 | Regra | Quando acontece | Com o gate bloqueante (silver, gold) |

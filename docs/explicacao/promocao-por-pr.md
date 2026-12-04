@@ -109,7 +109,9 @@ assim por diante. O merge é squash.)
 | O ambiente seguinte é produção | Abre a [candidata](candidata-e-aceite.md) em vez da promoção |
 | Ambiente com `automatico: true` | O PR nasce com auto-merge |
 | Ambiente em `ciclo.entrega.pausar` (congelado) | Não abre promoção, candidata nem PR de produção para ele, nem para uma candidata aberta antes do congelamento (desde a v0.21.0). A cadeia para ali: não pula para o seguinte. Um PR que já estava aberto e muda o ambiente reprova no CI com `ENV001` (desde a v0.23.0); o rollback do Hermes passa |
-| Produção | Exige APPROVED de um aprovador que não seja o autor (`PRD001`), reavaliado a cada revisão |
+| Produção | Exige APPROVED de um aprovador que não seja o autor nem tenha [participado da mudança](../guias/aprovar-producao.md#quatro-olhos-quem-conta) (`PRD001`), reavaliado a cada revisão |
+| Um push anterior falhou ou não chegou ao primeiro ambiente | O próximo push (até o merge de uma promoção) leva também esses targets (desde a v0.33.0) |
+| A execução é de um commit antigo | Só entrega o que ainda é o atual. Nunca fecha o PR de um commit mais novo (desde a v0.33.0) |
 | X é o último ambiente | Fim do ciclo e [liberação](semver-por-target.md) |
 
 ### Como o PR de promoção aparece
@@ -137,7 +139,7 @@ O nome da organização, o ícone e o link da documentação vêm do bloco
     nunca ficaria verde. Por isso o Hermes abre os PRs com o token do App Hermes Entrega ou, como
     reserva, com o secret `HERMES_PAT`.
 
-## PRs concorrentes: o mais novo vence
+## PRs concorrentes: o mais novo vence, sem perder nada
 
 O que acontece se dois builds chegam perto um do outro? O Hermes **nunca acumula PRs de promoção
 para o mesmo ambiente**. Quando abre um novo, fecha o anterior que ainda está aberto, com a
@@ -154,8 +156,13 @@ sequenceDiagram
     Note over P1: ainda esperando o CI
     H->>P2: abre (build do commit B, mais novo)
     H->>P1: fecha com hermes:substituido
-    Note over P2: leva o digest mais novo
+    Note over P2: leva o digest mais novo e os outros targets do PR 120
 ```
+
+Desde a v0.33.0, o PR novo **leva os targets do que ele substitui**, com os digests vindos da `main` ou
+do build (nunca da branch do PR antigo). O que não vale mais aparece no PR novo em **Fora deste PR**, com
+o motivo. Se o PR aberto já faz a mesma mudança, é mantido e não perde aprovação. Quem pediu o PR antigo
+continua contando como quem pediu o novo.
 
 Vale para promoção, candidata e PR de produção. Não é preciso limpar nada à mão. Um PR do Hermes
 fechado **sem** `hermes:substituido` foi fechado por uma pessoa.
@@ -188,7 +195,8 @@ nem o próximo PR, e o job falha para alguém olhar.
 
 ## Rollback: voltar também é um PR
 
-O rollback devolve o overlay ao **digest anterior**, tirado do histórico Git do próprio overlay.
+O rollback devolve o overlay ao **último digest não rejeitado** (ou a um que você escolhe), tirado do
+histórico Git do próprio overlay.
 Ele chega de dois jeitos:
 
 - **automático:** o smoke falhou;
@@ -218,6 +226,10 @@ gitGraph
 
 Depois do merge de um rollback:
 
+- **o digest que saiu fica em quarentena** naquele ambiente (desde a v0.33.0): só volta com
+  [liberação por PR](../guias/liberar-quarentena.md);
+- **o smoke roda nos targets que voltaram**, se o ambiente tem `smoke: true`. Se falhar, o Hermes avisa e
+  para: não há rollback em cascata;
 - **a cadeia para naquele ambiente.** O Hermes não promove o digest antigo para o ambiente
   seguinte;
 - ela volta a andar quando uma promoção mais nova entra (de um build novo). A correção segue o
@@ -227,15 +239,15 @@ Depois do merge de um rollback:
 
 | Situação | O que o Hermes faz |
 |---|---|
-| Um rollback entra e existe uma promoção aberta para o mesmo ambiente | Refaz a promoção sobre a `main`, com o mesmo conteúdo. Sem isso, ela ficaria em conflito e o CI não rodaria |
-| Uma promoção entra e existe um rollback aberto para o mesmo ambiente | Fecha o rollback como obsoleto. Um rollback velho não pode desfazer um build mais novo. Se ainda precisar, abra outro |
+| Um rollback entra e existe uma promoção aberta para o mesmo ambiente | Refaz a promoção sobre a `main`, só com o que ainda vale (digest rejeitado ou código velho sai, com o motivo). Sem isso, ela ficaria em conflito e o CI não rodaria |
+| Uma promoção entra e existe um rollback aberto para o mesmo ambiente | Os targets promovidos saem do rollback (ou ele fecha, se não sobra nenhum). Um rollback velho não pode desfazer um build mais novo. Os outros targets continuam |
 
 !!! info "Promoção com digest antigo não é rollback (desde a v0.20.6)"
     Com o [cache por conteúdo](cache-por-conteudo.md), uma promoção pode levar um digest que o
     ambiente já usou. Exemplo: você reverteu um commit, e o conteúdo voltou a ser idêntico ao de
     antes. O Hermes reconhece o PR de promoção pelo título e **segue a cadeia normalmente**. Só
     um commit que não é do Hermes e volta o overlay para um digest já usado é tratado como
-    rollback.
+    rollback (e, desde a v0.33.0, põe em quarentena o digest que saiu).
 
 ## Consequências
 
@@ -250,7 +262,7 @@ Depois do merge de um rollback:
 - [Do commit à produção: imagens, rc e o que vai para prod](o-que-vai-para-producao.md)
 - [Candidata e aceite](candidata-e-aceite.md)
 - [O ciclo do Hermes](../comece-aqui/o-ciclo.md)
-- ADRs: [0007](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0007-promocao-por-pr.md),
+- ADRs: [0028](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0028-entrega-reconciliada.md), [0007](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0007-promocao-por-pr.md),
   [0010](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0010-smoke-e-rollback.md),
   [0016](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0016-squash-congelamento-e-docs.md)
   e [0017](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0017-identidade-visual-nos-prs.md)

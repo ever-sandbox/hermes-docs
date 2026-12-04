@@ -50,7 +50,7 @@ alvos:
       caminho: /health
 
 engine:
-  ref: hermes/v0.32.0
+  ref: hermes/v0.33.0
 
 modo_dev:                     # opcional; só vale se a org permitir
   expira: 2027-02-28
@@ -141,7 +141,7 @@ v0.26.0). Passo a passo em [Corrigir produção com hotfix](../guias/hotfix.md).
 | Campo | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `declarantes` | lista (mín. 1) | — | Quem pode abrir o PR da branch `hotfix/<nome>` (`HOT002`). Usuário ou `<org>*<time>` |
-| `aprovadores` | lista (mín. 1) | — | Quem aprova o PR urgente `hermes: hotfix <N> para <prod>` (`HOT006`). O autor desse PR e o declarante não contam |
+| `aprovadores` | lista (mín. 1) | — | Quem aprova o PR urgente `hermes: hotfix <N> para <prod>` (`HOT006`). O autor desse PR, o declarante e quem participou da entrega não contam |
 | `exigir_incidente` | bool | `true` | Exige a chave do incidente no título, como `[INC-123]` (`HOT003`) |
 | `posmortem_horas` | inteiro 1–240 | `48` | Prazo do pós-mortem, contado do merge do PR do hotfix. Vencido, bloqueia hotfix novo (`HOT005`) |
 
@@ -223,7 +223,7 @@ e o hotfix) com a etiqueta `hermes:aprovado`. Serve para um projeto novo com uma
 
 | Campo | Tipo | Obrigatório | Padrão | Descrição |
 |---|---|---|---|---|
-| `expira` | data `AAAA-MM-DD` | sim (no bloco) | — | Último dia do modo. No máximo 90 dias à frente (`DEV003`, senão). Depois dela, o modo é ignorado (`DEV002`) |
+| `expira` | data `AAAA-MM-DD` | sim (no bloco) | — | Último dia do modo. No máximo 90 dias à frente (`DEV003`, senão). Depois dela, o modo é ignorado (`DEV002`). O total somado tem limite (padrão 180 dias, `DEV005`, desde a v0.33.0) |
 | `motivo` | texto 10–200 | sim (no bloco) | — | Por que o modo está ligado |
 | `autoaprovacao` | bool | não | `true` | A etiqueta `hermes:aprovado` conta como aprovação |
 
@@ -237,6 +237,8 @@ modo_dev:
   [`hermes-org.yml`](hermes-org-yml.md). Sem a permissão, o bloco é ignorado com o aviso `DEV004`.
 - É lido do `hermes.yml` confiável: o da **branch base** no PR e na fila de merge, o da `main`
   na entrega. Um PR que liga o modo não se aprova sozinho: vale depois do merge.
+- Desde a v0.33.0, ligar ou renovar num repositório que já usa o Hermes espera um aprovador da org no
+  próprio PR (`GOV010`).
 - Ativo, mostra o aviso `DEV001` em toda execução.
 - Se o modo da org (`governanca.modo_dev`) também estiver ativo, vale o da org.
 - O `hermes init` gera o bloco com `expira` daqui a 90 dias. `--dias-modo-dev N` (1 a 90) muda o

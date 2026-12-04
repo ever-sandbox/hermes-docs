@@ -17,9 +17,11 @@ aprovações que o ambiente exige e entrar (pela fila de merge, se a org usa).
 ## O que você precisa antes
 
 - [ ] Permissão de escrita no repositório (quem só lê recebe "sem permissão").
-- [ ] O repositório na `hermes/v0.25.0` ou mais nova (atual: `hermes/v0.32.0`), com o arquivo
+- [ ] O repositório na `hermes/v0.25.0` ou mais nova (atual: `hermes/v0.33.0`), com o arquivo
       `.github/workflows/hermes-promover.yml` (o `hermes init` cria; o portal avisa se faltar).
 - [ ] Um motivo curto. Ele vai para o PR.
+- [ ] Saber que **quem pede não aprova** a entrega (desde a v0.33.0). Vai aprovar a produção? Peça a
+      outra pessoa para disparar.
 
 ## Visão geral
 
@@ -75,8 +77,8 @@ de como o portal foi configurado. Uma faixa no painel **Pode receber** mostra o 
 | Nenhum dos anteriores | nada | O botão vira um link para o Actions |
 
 !!! warning "Os modos de desenvolvimento não dizem quem clicou"
-    Sem o login com GitHub, todo pedido sai em nome do mesmo token. Use só no seu computador ou
-    num ambiente de teste. Em produção, ligue o login com GitHub.
+    Sem o login com GitHub, todo pedido sai em nome do mesmo token. Um portal de produção (app
+    compilado) **recusa** os dois tokens de desenvolvimento e, com dados do GitHub, nem sobe sem login.
 
 Repetir o `HERMES_PORTAL_TOKEN` em `HERMES_PORTAL_DISPATCH_TOKEN` não funciona: o portal ignora,
 para que o token de leitura não passe a escrever sem querer. Quando você tem um token só, use a
@@ -91,6 +93,12 @@ opção explícita `HERMES_PORTAL_DISPATCH_USES_READ_TOKEN=true`.
     - `target`: deixe vazio para todos, ou escreva o ID do target;
     - `motivo`: o porquê.
 3. Clique no botão verde **Run workflow**. O PR aparece na aba **Pull requests**.
+
+## O que acontece com o PR que já estava aberto
+
+Desde a v0.33.0, o PR novo **leva também os targets** do PR que ele substitui, mesmo que você peça um
+target só. Nada some em silêncio: o que não vale mais aparece no PR em **Fora deste PR**, com o motivo.
+Se o PR aberto já faz a mesma mudança, ele é mantido.
 
 ## Como saber que deu certo
 
@@ -109,8 +117,11 @@ opção explícita `HERMES_PORTAL_DISPATCH_USES_READ_TOKEN=true`.
 | `nada a promover: homolog já tem os mesmos digests de dev` | Não há o que levar. A versão já está lá |
 | `ambiente 'X' está congelado (ciclo.entrega.pausar)` | Descongele num PR próprio antes (veja [`ENV001`](../referencia/regras.md)) |
 | `ambiente 'dev' não tem promove_de` | O primeiro ambiente só recebe build novo da `main`. Faça um PR com a mudança |
+| `... (quarentena)` e `nada aberto` (código 3) | Um rollback rejeitou esse digest. Promova um build corrigido ou [libere-o](liberar-quarentena.md) |
 | `target(s) sem imagem em dev: ...` | Esse target ainda não chegou na origem. Confira o ID do target |
+| Portal: "Sua conta não tem acesso" | Sua conta não está na org ou nos times do portal. Veja [Ler o portal](ler-portal.md#quem-entra-e-o-que-ve) |
 | Portal: "sem permissão" | Você precisa de escrita no repositório. Peça ao dono do time |
 | Portal: "atualize o engine" | O repositório não tem o `hermes-promover.yml`. Atualize o engine (`hermes/v0.25.0` ou mais nova) |
 
-Pedir duas vezes a mesma promoção não abre dois PRs: o Hermes atualiza o PR que já existe.
+Pedir duas vezes a mesma promoção não abre dois PRs: o Hermes atualiza o PR que já existe e
+acrescenta você como quem pediu.

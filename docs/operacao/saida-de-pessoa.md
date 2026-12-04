@@ -37,12 +37,13 @@ Alguém saiu da empresa, do time, ou perdeu o acesso.
     ```
 
 5. **Sobrou alguém?** Confira se cada ambiente de produção ainda tem pelo menos **duas** pessoas que
-   podem aprovar: o autor do PR não conta. E se a org ainda tem dois owners.
+   podem aprovar: o autor do PR e quem participou da mudança não contam. E se a org ainda tem dois owners.
 
 6. **PRs abertos por ela:** feche ou passe para outra pessoa.
 
-7. **Portal:** quem tinha sessão aberta continua com o cookie por até 8 horas. Se não dá para esperar,
-   troque o `HERMES_PORTAL_SESSION_SECRET`: todos entram de novo.
+7. **Portal:** quem saiu da org (ou do time permitido) perde o acesso em até 1 minuto, mesmo com a
+   sessão aberta. Para derrubar todas as sessões, troque o `HERMES_PORTAL_SESSION_SECRET` **sem** pôr o
+   antigo em `HERMES_PORTAL_SESSION_SECRET_PREVIOUS`.
 
 !!! tip "Time em vez de login"
     Um time (`acme*lideres`) evita o passo 4, porque basta tirar a pessoa do time. Exige o

@@ -52,7 +52,7 @@ Um comentário de CI aprovado, com um aviso, fica assim no Markdown (no GitHub, 
 formatado, com cores e ícones):
 
 ```markdown
-<h3><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.32.0/assets/hermes-icon.png" width="26" height="26" align="top" alt="Hermes"> Hermes · ✅ CI aprovado</h3>
+<h3><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.33.0/assets/hermes-icon.png" width="26" height="26" align="top" alt="Hermes"> Hermes · ✅ CI aprovado</h3>
 <sub><b>ACME</b> · commit <code>a1b2c3d</code> · nível <b>wood</b> · modo <b>block</b></sub>
 
 <!-- hermes:relatorio -->
@@ -96,7 +96,7 @@ formatado, com cores e ícones):
 </details>
 
 ---
-<sub><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.32.0/assets/hermes-icon.png" width="14" height="14" align="top" alt="Hermes"> Hermes v0.32.0 · ACME · <a href="https://github.com/acme/loja/actions/runs/123456789">execução</a> · <a href="https://docs.acme.example.com/hermes/">documentação</a></sub>
+<sub><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.33.0/assets/hermes-icon.png" width="14" height="14" align="top" alt="Hermes"> Hermes v0.33.0 · ACME · <a href="https://github.com/acme/loja/actions/runs/123456789">execução</a> · <a href="https://docs.acme.example.com/hermes/">documentação</a></sub>
 ```
 
 Leia de cima para baixo:
@@ -252,18 +252,23 @@ Para consertar:
 | `CFG002` | `hermes.yml` ausente | `hermes init` |
 | `CFG010` | Overlay alterado não renderiza (`kustomize build`) ou falha no `kubeconform -strict` | Corrija o overlay ou a base |
 | `CFG011` | Imagem de overlay com tag em vez de `digest: sha256:...` | Overlays usam só digest. Deixe o Hermes gravar |
+| `CFG011` ou `CFG015` num PR que muda produção (desde a v0.33.0) | O render de produção tem imagem pública, por tag ou fora do registry da org; ou o `kustomization` tem base remota, link, campo não aceito ou está duplicado | Use imagem da org por digest (faça dela um target) e só caminhos do repositório. Veja [as regras](../referencia/regras.md#configuracao) |
 | `CFG012` | Target com `Dockerfile` sem base do Kustomize | `hermes init` gera a base que falta |
 | `POL001` | `seguranca` abaixo do piso da org | Suba o nível ou o modo no `hermes.yml` |
 | `CMT001` | O título do PR não segue Conventional Commits (`<tipo>(<escopo>)!: descrição`, com tipo entre `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`) | **Edite o título do PR** no GitHub ou com `gh pr edit <número> --title "fix(loja-api): corrige o frete"` (com `gh` antigo: `gh api -X PATCH repos/<org>/<repo>/pulls/<número> -f title='fix(loja-api): corrige o frete'`). O check roda de novo sozinho. Não é dispensável. Veja [os padrões](../comece-aqui/padroes.md#o-titulo-do-pr-importa) |
 | `GOV008` | Waiver junto com outras mudanças | Separe o waiver num PR próprio |
 | `GOV009` | O PR afrouxa `seguranca` em relação à base | Não dá para baixar o nível ou o modo num PR |
+| `GOV010` | O PR afrouxa o ciclo do `hermes.yml` ou liga/renova o `modo_dev` (desde a v0.33.0) | Peça a revisão de alguém de `aprovadores_padrao` da org, ou desfaça. Veja [Afrouxar o ciclo](../explicacao/governanca-da-base.md#afrouxar-o-ciclo-pede-a-org) |
+| `QUA001` a `QUA003` | Digest rejeitado por rollback, ou liberação inválida ou sem aprovação (desde a v0.33.0) | Veja [Liberar um digest em quarentena](liberar-quarentena.md#problemas-comuns) |
+| `CAC001` (info) | Imagem reconstruída por falta de prova do cache | Normal uma vez por target na v0.33.0 |
+| `TST001` num target que eu não mudei | O push anterior não entregou esse target, e o Hermes o retomou (`resumed`, desde a v0.33.0) | Corrija o target: até lá, os pushes da `main` reprovam |
 | `TST001` | Build ou testes de um target falharam | Veja o log do gate `test` do target |
 | `BLD001` | O build da imagem (sem publicar) de um target falhou | Reproduza na raiz com `docker build -f <target>/Dockerfile .`. Veja [acima](#bld001-o-build-da-imagem-falhou). Não é dispensável |
 | `SEC001` | gitleaks achou um segredo | Remova o segredo e **revogue a credencial**. Não é dispensável. Veja [Segredo vazado](../operacao/segredo-vazado.md) |
 | `SAS001`, `VUL001`, `SCA001`, `SBM001` | Achado de Semgrep, Trivy ou Syft | Corrija, ou peça um [waiver](waivers.md); arquivos de ignorar do repositório não contam (desde a v0.32.0). No modo `warn` eles avisam e no `observe` só informam |
 | `SIG001` | A imagem não foi assinada no build | O caller precisa de `permissions: id-token: write` (`hermes doctor` acusa). Não é dispensável |
 | `SIG002` | Digest no overlay sem assinatura do workflow do engine para este repo | Promova a partir de um build do Hermes. Não é dispensável |
-| `PRD001`, `ACE001` | Falta aprovação ou aceite válido | Veja [Aprovar uma produção](aprovar-producao.md). A lista de quem aprova vem da `main`: mudar no próprio PR não adianta |
+| `PRD001`, `ACE001` | Falta aprovação ou aceite válido. `Aprovação que não conta (ADR 0030)` diz quem aprovou sem poder e por quê | Veja [Aprovar uma produção](aprovar-producao.md). A lista de quem aprova vem da `main`: mudar no próprio PR não adianta |
 | `INF001`, código 4 | A infraestrutura falhou: Dagger, registry, API do GitHub ou download do scanner. **Não é o seu código** (desde a v0.32.0) | Reexecute o job (**Re-run failed jobs**). Se continuar, veja [GitHub ou registry fora](../operacao/github-ou-registry-fora.md) |
 | Código 4 e `O Hermes não avalia sem a configuração da org` | O `hermes-org.yml` não pôde ser lido: o `.github` não existe, é privado ou não tem o arquivo (desde a v0.32.0) | Peça à plataforma para deixar o `.github` legível. Usa o Hermes sem org de propósito? Crie a variable `HERMES_SEM_ORG=true` |
 | `APR001` (aviso) | O aprovador é um time e o CI não lê os membros dele | [App Hermes Leitura](configurar-apps.md) ou liste os usuários |
@@ -278,6 +283,8 @@ Para consertar:
 | `DEV001` (aviso) | O [modo desenvolvimento](modo-dev.md) está ativo. Na org: "MODO DESENVOLVIMENTO ATIVO até <data>". Só no repositório (desde a `hermes/v0.27.0`): "MODO DESENVOLVIMENTO DESTE REPOSITÓRIO ATIVO até <data>: o autor pode aprovar a própria promoção." | Não trava nada. Para sair do modo do repositório, apague o bloco `modo_dev` do `hermes.yml` num PR. O da org, a plataforma desliga no `hermes-org.yml` |
 | `DEV002`, `DEV003` (aviso) | O modo desenvolvimento expirou, ou `expira` está mais de 90 dias à frente: ele é ignorado | Renove a data (até 90 dias) ou apague o bloco `modo_dev`. Veja [Modo desenvolvimento](modo-dev.md#problemas-comuns) |
 | `DEV004` (aviso) | "modo_dev do hermes.yml ignorado: a org não permite modo desenvolvimento por repo." (desde a `hermes/v0.27.0`) | Peça à plataforma `governanca.modo_dev_no_repo: true` no `hermes-org.yml`, ou apague o bloco `modo_dev` do `hermes.yml` |
+| `DEV005` (aviso) | O modo dev deste repositório já usou o total acumulado de dias (desde a v0.33.0) | Apague o bloco `modo_dev`. Só a org estende |
+| Código 4, `o GitHub ainda não registrou o último push do PR` | A API ainda não diz quem empurrou | Reexecute o job |
 | Código 4 e "clone raso" | Checkout com `fetch-depth: 1` | O workflow do engine usa `fetch-depth: 0`. No seu computador, `git fetch --unshallow` |
 | `HERMES_TOKEN ausente` na entrega | Nem o App Hermes Entrega nem o PAT de reserva chegaram ao job | `hermes setup org` mostra o que falta. Compare o caller com o [de referência](../referencia/workflows.md) |
 | `token recusado` e código 3 | A org proíbe o PAT (`permitir_pat: false`) e o App não está pronto neste repositório | Veja [Criar os GitHub Apps](configurar-apps.md#4-ligue-os-apps-no-hermes) |

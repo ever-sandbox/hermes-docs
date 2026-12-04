@@ -42,6 +42,53 @@ repositório atrasado para.
 5. Suba o `engine.ref` do `hermes-org.yml` e rode `hermes setup org acme --config hermes-org.yml --apply`.
 6. Só então use os campos novos na org.
 
+### Subindo para a v0.33.0
+
+```mermaid
+flowchart LR
+    P["1. Portal"] --> C["2. Imagens de produção"]
+    C --> Q["3. Aprovadores"]
+    Q --> R["4. Repositórios e engine.ref"]
+    R --> K["5. Chaves novas na org"]
+```
+
+**1. O portal primeiro.** O relatório ganhou campos (`resumed`, `content_hash`) e o portal antigo ignora
+relatórios que não conhece. A versão nova do portal também exige login e confere quem entra: leia
+[Para quem publica o portal](../guias/ler-portal.md#para-quem-publica-o-portal) antes.
+
+**2. Confira cada overlay de produção** antes de atualizar o repositório:
+
+```bash
+kustomize build infra/kubernetes/kustomize/<alvo>/overlays/prod | grep image:
+```
+
+Imagem pública, por tag ou fora do `registry` da org (sidecar, init, job) passa a reprovar com `CFG011`
+**no próximo PR que mude o render daquele overlay**, inclusive a próxima promoção. O que já roda
+continua rodando. Troque por uma imagem da org por digest ou faça dela um target. Base remota e chart
+Helm inflado pelo Kustomize também não passam (`CFG015`).
+
+**3. Confira quem aprova.** Fora do modo dev, os
+[quatro olhos](../guias/aprovar-producao.md#quatro-olhos-quem-conta) valem já na atualização, no modo
+`estrito`: não conta quem pediu, quem empurrou commit no PR nem quem escreveu o código. Se todos do time
+escrevem código, ponha um aprovador de fora na lista **antes**. O modo `cruzado` só pode entrar depois
+(passo 5).
+
+**4. Atualize os repositórios** e depois o `engine.ref` da org, na ordem de sempre. O que muda neles:
+
+| O que muda | O que fazer |
+|---|---|
+| Cada target com imagem é **reconstruído uma vez** (`CAC001`, só informação), com a mesma versão SemVer | Esperado: as imagens antigas não têm a prova nova. O PR que atualiza o engine seleciona todos. Se o build não é reprodutível, o digest muda e sobe pela cadeia como qualquer build: atualize junto de uma entrega |
+| Mudar a `base/`, um patch ou componente que chega à produção pede aprovador (`PRD001`) | Avise o time |
+| Afrouxar o ciclo ou ligar/renovar o modo dev pede um aprovador da org (`GOV010`) | Confira `aprovadores_padrao`: pessoas, ou time com o [App Leitura](../guias/configurar-apps.md) |
+| O modo dev do repositório tem total de 180 dias, contado do histórico | Quem já passou perde o modo (`DEV005`). Só a org estende |
+| Digest tirado por rollback fica em quarentena | Vale também para rollbacks antigos cujo digest não voltou: rode `hermes quarentena`. Veja [Liberar um digest](../guias/liberar-quarentena.md) |
+| Push que falhou é retomado pelo próximo | Um target com teste quebrado na `main` reprova os pushes seguintes até ser corrigido |
+| `hermes-rollback` com `target` e `digest` | Opcional: copie o caller do `hermes init`. O antigo continua funcionando |
+| `hermes.yml` (caller) | Nenhuma linha nova: só a versão |
+
+**5. Chaves novas na org por último.** Só publique `governanca.quatro_olhos` e
+`governanca.modo_dev_total_dias` depois que **todos** os repositórios estiverem na v0.33.0.
+
 ### Subindo para a v0.32.0
 
 | O que muda | O que fazer |
@@ -61,7 +108,9 @@ repositório atrasado para.
    mesmo PR.
 2. **A org:** se o `hermes-org.yml` já usa campos novos, **tire-os primeiro** e faça o merge. Depois
    volte o `engine.ref` e, por fim, os repositórios.
-3. Com `permitir_pat: false` publicado, versões anteriores à v0.32.0 não leem o arquivo e não sabem
+3. Voltando para antes da v0.33.0: tire `quatro_olhos` e `modo_dev_total_dias` do `hermes-org.yml`
+   primeiro. A quarentena, os quatro olhos e a conferência do render deixam de ser cobrados.
+4. Com `permitir_pat: false` publicado, versões anteriores à v0.32.0 não leem o arquivo e não sabem
    usar o App: volte o campo e garanta o PAT de reserva antes.
 
 As imagens já publicadas continuam valendo: a assinatura aceita qualquer tag de versão do engine.
@@ -93,4 +142,6 @@ defeito:
 | `engine-ref ... difere da versão do workflow chamado` | `uses:` e `engine-ref` diferentes | Iguale |
 | `CFG001` com campo desconhecido, em vários repositórios ao mesmo tempo | O `hermes-org.yml` ganhou um campo novo cedo demais | Tire o campo num PR no `.github` |
 | Código 4, `O Hermes não avalia sem a configuração da org` | `.github` ilegível | Deixe-o legível |
-| Todas as imagens reconstruíram | Mudança do hash de conteúdo | Normal, uma vez |
+| Todas as imagens reconstruíram (`CAC001`) | Imagens sem a prova da v0.33.0, ou mudança do hash de conteúdo | Normal, uma vez por target |
+| `CAC001` de novo, em conteúdo novo | Alguém publicou a etiqueta `hash-` fora do Hermes | Confira quem escreve no registry |
+| O portal não mostra as execuções novas | Portal mais antigo que o contrato | Atualize o portal |

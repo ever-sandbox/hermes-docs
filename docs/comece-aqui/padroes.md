@@ -449,7 +449,7 @@ alvos:
     loja-api: {porta: 8080, caminho: /health, contem: ok}
 
 engine:
-  ref: hermes/v0.32.0         # sempre uma versão fixa
+  ref: hermes/v0.33.0         # sempre uma versão fixa
 ```
 
 ### O que você pode e o que não pode mudar
@@ -730,7 +730,7 @@ flowchart LR
   pode puxar outra versão de dependência; com tag, alguém pode apontar a tag para outra imagem.
 - **Rastreabilidade.** Ao lado de cada overlay, o arquivo `hermes-origem.yaml` diz de qual
   commit, de qual execução e de qual versão aquele digest veio.
-- **Rollback confiável.** Voltar é só apontar de novo para o digest anterior, que continua
+- **Rollback confiável.** Voltar é só apontar de novo para um digest anterior, que continua
   existindo, idêntico.
 
 Os ambientes moram em `infra/kubernetes/kustomize/<ID>/overlays/<ambiente>/kustomization.yaml`:
@@ -862,6 +862,8 @@ vermelho, leia o comentário do Hermes no PR (ou o resumo da execução) e procu
 | Nível e modo, piso da org | Adotar aos poucos, sem descer do mínimo | Hermes CI | `POL001` |
 | `secrets` e `compliance` sempre travam | Vazamento não se "observa" | Hermes CI | `SEC001` |
 | Waiver com dono e prazo | Exceção pequena, visível e temporária | Hermes CI | `WAI001`–`WAI004` |
-| Só digest, build único | Produção roda o que foi testado | Hermes CI | `CFG011`, `SIG002` |
-| Candidata, aceite e aprovação | Quatro olhos e trilha até produção | Hermes CI | `ACE001`, `PRD001`, `REL001`, `REL002` |
+| Só digest, build único | Produção roda o que foi testado | Hermes CI | `CFG011`, `CFG015`, `SIG002` |
+| Candidata, aceite e aprovação | Quem participou da mudança não a aprova; trilha até produção | Hermes CI | `ACE001`, `PRD001`, `REL001`, `REL002` |
+| Afrouxar o ciclo pede a org | A lista de quem aprova não se amplia num PR comum | Hermes CI | `GOV010` |
+| Digest rejeitado não volta sozinho | O que um rollback tirou só volta com liberação | Hermes CI | `QUA001`–`QUA003` |
 | Check único `Hermes CI`, sem bypass | Falha fechada, sem "só desta vez" | GitHub | ruleset |

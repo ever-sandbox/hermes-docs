@@ -60,6 +60,7 @@ nav:
       - Modo desenvolvimento: guias/modo-dev.md
       - Promover pelo portal: guias/promover-sob-demanda.md
       - Fazer rollback: guias/rollback.md
+      - Liberar um digest em quarentena: guias/liberar-quarentena.md
       - Corrigir produção com hotfix: guias/hotfix.md
       - Corrigir só a versão em produção: guias/linha-de-manutencao.md
       - Ver o deploy num cluster local: guias/cluster-local.md

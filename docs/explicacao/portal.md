@@ -82,6 +82,9 @@ As setas só vão **para** o portal. Quando você quer agir, vai ao GitHub.
 - **Token só no servidor.** O navegador nunca fala com a API do GitHub. O token que lê os
   dados é somente leitura. O disparo do **Promover** usa outro token (o de quem clicou, com o
   login do GitHub ligado).
+- **Cada um vê o que já lê no GitHub.** Só entra quem é membro da org (ou do time) permitida, e cada
+  repositório é conferido com o token da própria pessoa (cache de 1 minuto). Falha ao conferir fecha,
+  nunca abre. Veja [quem entra e o que vê](../guias/ler-portal.md#quem-entra-e-o-que-ve).
 - **Mesmas regras do engine.** O portal usa a mesma matriz de níveis, a mesma regra do modo dev
   e a mesma ordem de pendências do engine. Assim, "o que falta" no portal é o que o CI vai
   exigir.

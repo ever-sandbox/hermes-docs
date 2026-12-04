@@ -1,7 +1,8 @@
 # Cache por conteúdo
 
 O Hermes **não reconstrói uma imagem cujo conteúdo já existe**. Ele calcula uma impressão digital
-dos arquivos do target e, se já publicou uma imagem com essa impressão, usa a mesma imagem.
+dos arquivos do target e, se já publicou uma imagem com essa impressão **e consegue provar isso**, usa a
+mesma imagem.
 
 ## O problema
 
@@ -27,7 +28,9 @@ compara a **receita** (os arquivos que entram na imagem), não a data do commit.
 flowchart TD
     A["Push na main"] --> B["Calcula o hash de conteúdo<br/>do target"]
     B --> C{"O registry já tem<br/>imagem:hash-40?"}
-    C -->|sim| D["Reaproveita o digest<br/>sem build"]
+    C -->|sim| P{"Há prova de que a main<br/>a construiu?"}
+    P -->|não| E
+    P -->|sim| D["Reaproveita o digest<br/>sem build"]
     C -->|não| E["Constrói e publica<br/>com a etiqueta hash-40"]
     D --> F["Grava sha-12 e X.Y.Z-build.N.sha7<br/>no mesmo digest"]
     E --> F
@@ -42,8 +45,8 @@ seja qual for o commit. O valor vai em `plan.targets[].content_hash`.
 
 **2. O reaproveitamento.** No push da `main`:
 
-- se o registry já tem `<imagem>:hash-<40>`, o Hermes usa esse digest **sem build**;
-- senão, constrói e publica com essa etiqueta.
+- se há imagem desse conteúdo **com prova** ([abaixo](#a-prova)), o Hermes usa esse digest **sem build**;
+- senão, constrói e publica com a etiqueta `hash-<40>`.
 
 A imagem também recebe `sha-<12>` (o commit) e `X.Y.Z-build.N.sha7` (a versão legível). Uma
 imagem reaproveitada ganha essas etiquetas do commit novo, então pode ter várias `sha-` no mesmo
@@ -51,6 +54,23 @@ digest. O resultado aparece em `plan.targets[].cache`: `reused` ou `executed`.
 
 **3. A promoção.** O PR de dev leva só os digests que diferem dos que já estão em dev. Se nenhum
 difere, não abre PR.
+
+## A prova
+
+Etiqueta é só um nome: quem escreve no registry pode gravar `hash-...` em qualquer imagem. Por isso,
+desde a v0.33.0, ela só **sugere** um digest. Para reaproveitar, o Hermes exige prova:
+
+| Gate `signature` | O que prova |
+|---|---|
+| Bloqueia (silver e gold em `block`) | A assinatura feita na `main`, que diz o target e o hash de conteúdo |
+| Ligado sem bloquear (`warn`, `observe`) | A assinatura **ou** o registro no Git |
+| Desligado (wood e bronze) | O registro no Git: o `hermes-origem.yaml` da `main`, com o mesmo target, imagem, digest e hash, batendo com o overlay ao lado |
+
+Sem prova, a imagem é reconstruída e o relatório mostra `CAC001` (só informação). Registry fora do ar é
+`INF001`, e não falta de prova. Imagem reaproveitada **nunca é assinada de novo**. Imagem de linha de
+manutenção não vale como prova para a `main`.
+
+Ao subir para a v0.33.0, cada target é reconstruído **uma vez**: as imagens antigas não têm a prova.
 
 ## O que fica fora do hash
 
@@ -138,6 +158,8 @@ Um target pode ser selecionado (testes e scans rodam) e mesmo assim reaproveitar
 
 ## Consequências
 
+- Build que muda de digest a cada vez (não reprodutível) é refeito só até a imagem ganhar a primeira
+  prova: a assinatura ou, sem ela, a primeira entrada num ambiente.
 - Uma mudança só de configuração ou só da documentação do target (`docs/`, `mkdocs.yml`,
   `catalog-info.yaml`) não reconstrói, não promove e não sobe a versão.
 - Testes e scans continuam rodando para os targets selecionados. Só a imagem vem do cache.
@@ -149,5 +171,5 @@ Um target pode ser selecionado (testes e scans rodam) e mesmo assim reaproveitar
 
 - [Do commit à produção: imagens, rc e o que vai para prod](o-que-vai-para-producao.md)
 - [Referência de tags](../referencia/tags.md)
-- ADRs: [0014](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0014-cache-por-conteudo.md)
-  e [0016](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0016-squash-congelamento-e-docs.md)
+- ADRs: [0014](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0014-cache-por-conteudo.md),
+  [0016](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0016-squash-congelamento-e-docs.md) e [0029](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0029-cache-e-producao-conferidos.md)
