@@ -145,7 +145,8 @@ hermes ci [--report F] [--engine-ref R] [--org hermes-org.yml] [--execute] [--re
 No CI, lê o evento das variáveis `GITHUB_*`. Grava o resumo em `GITHUB_STEP_SUMMARY` (ou na saída
 padrão, localmente). Em PRs, também avalia `CMT001` (título do PR, desde a v0.21.0), `PRD001`,
 `ACE001`, `REL001`, `REL002`, `ENV001` (ambiente congelado, desde a v0.23.0) e, desde a v0.33.0,
-`GOV010`, `QUA001` a `QUA003` e o render de produção. Desde a v0.24.0,
+`GOV010`, `QUA001` a `QUA003` e o render de produção. Desde a v0.36.0, também o aviso `REL003`
+(versão já liberada com outro conteúdo). Desde a v0.24.0,
 na fila de merge (`merge_group`), descobre o PR pela branch `gh-readonly-queue/<base>/pr-<N>-<sha>`
 e roda essas mesmas regras contra a `main` atual.
 
@@ -343,7 +344,9 @@ Requer `GH_TOKEN` (por exemplo, `export GH_TOKEN=$(gh auth token)`). Sem `--appl
 plano. É idempotente. Desde a v0.21.0, deixa só o squash ligado nos repositórios (desliga merge
 commit e rebase). Desde a v0.23.0, o squash usa o título e o corpo do PR como mensagem do commit
 (`squash_merge_commit_title=PR_TITLE` e `squash_merge_commit_message=PR_BODY`); repositórios
-configurados antes precisam de um novo `--apply`. Desde a v0.32.0, protege as tags do engine e o
+configurados antes precisam de um novo `--apply`. O GitHub só apaga a branch de PR **mergeado**: a
+de um PR do Hermes fechado sem merge é o próprio Hermes que apaga (desde a v0.36.0, também as que
+sobraram de PRs antigos; veja [Branches que sobram](../explicacao/promocao-por-pr.md#branches-que-sobram)). Desde a v0.32.0, protege as tags do engine e o
 `.github`, cria os environments dos Apps e, com `permitir_pat: false`, recusa (código 3) se algum
 repositório ficaria sem token, a menos que você passe `--sem-pat-mesmo-assim`. Veja o que ele aplica na [referência do hermes-org.yml](hermes-org-yml.md#o-que-hermes-setup-org-aplica).
 

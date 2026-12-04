@@ -42,6 +42,20 @@ repositório atrasado para.
 5. Suba o `engine.ref` do `hermes-org.yml` e rode `hermes setup org acme --config hermes-org.yml --apply`.
 6. Só então use os campos novos na org.
 
+### Subindo para a v0.36.0
+
+Nenhuma configuração nova. Os callers **não mudam**: só a versão (a tag no `uses:`, o `engine-ref`
+e o `engine.ref` do `hermes.yml`). Atualize os repositórios e o `engine.ref` da org na ordem de
+sempre. O que muda:
+
+| O que muda | O que fazer |
+|---|---|
+| Aviso novo `REL003` na candidata e no PR de produção: a versão do target já foi liberada com outro conteúdo (imagem nova só com `chore:`), e ele vai para produção sem tag nem Release. Antes, isso só aparecia no log depois do merge em produção | Nada. Não bloqueia. Avise QA e aprovadores: se quiserem versão nova, o próximo PR do target usa `fix:` ou `feat:`. Veja [REL003](../guias/diagnosticar-hermes-ci.md#rel003-a-versao-ja-foi-liberada) |
+| O Hermes apaga as branches `hermes/promover-...` e `hermes/candidata-...` que sobraram de PRs já fechados ou mergeados, na entrega de cada família. Branch de PR aberto nunca | Nada. Na primeira entrega depois de atualizar, as branches antigas somem. Veja [Branches que sobram](../explicacao/promocao-por-pr.md#branches-que-sobram) |
+| Os workflows do engine usam actions que rodam em Node 24 | Nada nos callers. Com runner próprio (self-hosted), confira se ele é recente o bastante para actions em Node 24 |
+
+Para voltar à v0.35.0, reverta o PR da atualização inteiro, como sempre. Não há campo novo na org.
+
 ### Subindo para a v0.35.0
 
 Uma linha nova **obrigatória** no caller; o resto é opcional. Atualize os repositórios e o

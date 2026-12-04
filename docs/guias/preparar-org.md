@@ -70,7 +70,7 @@ consegue ler o arquivo, para com o código 4. O arquivo não tem segredo nenhum.
 version: 1
 engine:
   repo: acme/hermes-engine
-  ref: hermes/v0.35.0
+  ref: hermes/v0.36.0
 registry: ghcr.io/acme
 runner: ubuntu-latest
 aprovadores_padrao: [ana, beto]     # um time (acme*plataforma) exige o App Leitura
@@ -95,7 +95,7 @@ campos estão na [referência](../referencia/hermes-org-yml.md).
 Olhe o plano primeiro. Sem `--apply`, nada muda:
 
 ```bash
-uv tool install git+https://github.com/acme/hermes-engine@hermes/v0.35.0
+uv tool install git+https://github.com/acme/hermes-engine@hermes/v0.36.0
 export GH_TOKEN=$(gh auth token)
 hermes setup org acme --config hermes-org.yml
 hermes setup org acme --config hermes-org.yml --apply

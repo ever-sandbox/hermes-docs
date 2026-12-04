@@ -180,6 +180,27 @@ continua contando como quem pediu o novo.
 Vale para promoção, candidata e PR de produção. Não é preciso limpar nada à mão. Um PR do Hermes
 fechado **sem** `hermes:substituido` foi fechado por uma pessoa.
 
+### Branches que sobram
+
+Todo PR do Hermes tem uma branch `hermes/...`. Quando o PR é **mergeado**, o GitHub apaga a branch
+(o `hermes setup org` liga essa opção). Quando o PR é **fechado sem merge**, o GitHub não apaga:
+quem apaga é o Hermes, ao substituir o PR.
+
+Mesmo assim, sobravam branches: PR fechado à mão por uma pessoa, fechado por uma versão antiga do
+Hermes, ou repositório sem o "apagar branch depois do merge". Desde a v0.36.0, no fim de cada entrega,
+o Hermes faz uma faxina na família daquele PR (a promoção, a candidata ou o PR de produção de um
+ambiente):
+
+| Branch `hermes/...` | O que o Hermes faz |
+|---|---|
+| De um PR já mergeado ou fechado | Apaga |
+| Do PR que está aberto (inclusive o desta execução) | **Nunca** apaga |
+| Ainda sem PR (uma execução no meio do caminho) | Deixa: o PR ainda pode ser aberto |
+| Já apagada por outra pessoa | Segue sem erro |
+
+O log do job de entrega mostra o que saiu, numa linha `branches de PRs fechados apagadas: ...`. Só
+as branches com o prefixo `hermes/` entram na faxina: as suas branches nunca são tocadas.
+
 ## Smoke: o teste depois de cada promoção
 
 Validar que o target sobe e poder voltar em minutos faz parte do padrão. Quando uma promoção entra

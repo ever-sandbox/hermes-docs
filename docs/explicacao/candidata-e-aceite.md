@@ -165,6 +165,13 @@ candidata aceita, com um registro de aceite por candidata.
 Esse PR ainda exige a aprovação de produção (`PRD001`): APPROVED de um aprovador que não seja o
 autor nem tenha participado da mudança. Veja [aprovar uma produção](../guias/aprovar-producao.md).
 
+!!! warning "Versão já liberada (REL003)"
+    Desde a v0.36.0, a candidata e o PR de produção avisam quando um target leva uma imagem nova com
+    uma versão que **já foi liberada** (a tag `<alvo>/vX.Y.Z` existe em outro commit). Isso acontece
+    quando só entraram commits `chore:`, `docs:` ou `ci:`: a imagem mudou, a versão não. Esse target
+    vai para produção sem tag nem Release. O aviso não bloqueia; para gerar versão nova, o próximo
+    PR do target usa `fix:` ou `feat:`. Veja [SemVer por target](semver-por-target.md#a-versao-nao-subiu-o-aviso-rel003).
+
 !!! note "Produção congelada"
     Se prod está em `ciclo.entrega.pausar`, o Hermes não abre candidata nova. E, desde a
     v0.21.0, o merge de uma candidata aberta antes do congelamento também não abre o PR de

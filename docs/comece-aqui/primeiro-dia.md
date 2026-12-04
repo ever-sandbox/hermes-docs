@@ -177,7 +177,7 @@ Gates
 ▶ 🧭 Plano: 1 de 4 target(s)                (clique para abrir)
 ▶ 🏷️ Versões que este código vai gerar      (clique para abrir)
 ─────────────────────────────────────────────
-Hermes v0.35.0 · ACME · execução · documentação
+Hermes v0.36.0 · ACME · execução · documentação
 ```
 
 O que cada parte diz:
@@ -242,7 +242,7 @@ Imagens
 
 ▶ Referências completas (imagem@digest)
 ─────────────────────────────────────────────
-Hermes v0.35.0 · ACME · execução · documentação · aberto automaticamente:
+Hermes v0.36.0 · ACME · execução · documentação · aberto automaticamente:
 não edite os arquivos deste PR à mão
 ```
 

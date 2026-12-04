@@ -185,8 +185,32 @@ um arquivo no target: commitar um arquivo dentro do target mudaria o
 | Situação | O que acontece |
 |---|---|
 | A tag já existe no mesmo commit | Segue (a tag "já existia") |
-| A tag já existe em **outro** commit | O target é pulado, sem gravar nada. Acontece num rebuild sem mudança versionável: a versão só sobe com `feat`, `fix` ou quebra |
+| A tag já existe em **outro** commit | O target é pulado, sem gravar nada. Acontece num rebuild sem mudança versionável: a versão só sobe com `feat`, `fix` ou quebra. Desde a v0.36.0, a candidata e o PR de produção já avisam antes (`REL003`, veja abaixo) |
 | O digest não tem versão na origem | O target vai para prod, mas sem tag |
+
+### "A versão não subiu": o aviso REL003
+
+Desde a v0.36.0. Imagine a `loja-api` já liberada como `1.4.0`. Depois disso, entra na `main` um PR
+`chore(loja-api): atualiza a imagem base`. O código do target mudou, então a imagem é reconstruída
+e ganha um **digest novo**. Mas `chore:` não sobe a versão: ela continua `1.4.0`, e a tag
+`loja-api/v1.4.0` já existe, apontando para o commit antigo.
+
+Essa imagem nova pode ir para produção normalmente. Só que o Hermes não pode gravar a mesma tag
+duas vezes, então ela entra **sem tag nem Release**. Antes da v0.36.0, você só descobria isso no log,
+depois do merge em produção. Agora a candidata e o PR de produção avisam antes, com um alerta
+**"Versão já liberada (REL003)"** na descrição e o mesmo aviso no `Hermes CI`:
+
+```text
+loja-api vai para produção sem tag nem Release: a versão 1.4.0 já foi liberada com outro
+conteúdo (tag loja-api/v1.4.0 em outro commit; esta imagem é do commit 9c1e7a2). Para gerar
+versão nova, use no próximo PR um título fix: (patch) ou feat: (minor); chore:, docs: e ci: não
+sobem a versão.
+```
+
+O aviso **nunca bloqueia**. Se a mudança era só manutenção, pode aceitar e aprovar. Se você quer
+uma versão nova (`1.4.1` ou `1.5.0`) com Release e notas, faça o próximo PR que toca o target com
+título `fix:` ou `feat:`. Passo a passo em
+[Diagnosticar o Hermes CI](../guias/diagnosticar-hermes-ci.md#rel003-a-versao-ja-foi-liberada).
 
 ## Consequências
 
