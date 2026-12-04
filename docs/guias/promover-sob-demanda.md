@@ -85,7 +85,8 @@ opção explícita `HERMES_PORTAL_DISPATCH_USES_READ_TOKEN=true`.
 ## Passo a passo pelo Actions (sem portal)
 
 1. No GitHub, abra a aba **Actions** do repositório e escolha **hermes-promover**.
-2. Clique em **Run workflow** e preencha:
+2. Clique em **Run workflow**, deixe a branch na `main` (outra é recusada desde a v0.32.0) e
+   preencha:
     - `ambiente`: o destino, por exemplo `homolog`;
     - `target`: deixe vazio para todos, ou escreva o ID do target;
     - `motivo`: o porquê.
@@ -104,6 +105,7 @@ opção explícita `HERMES_PORTAL_DISPATCH_USES_READ_TOKEN=true`.
 
 | O que aparece | O que fazer |
 |---|---|
+| `✗ rode a partir da branch padrão (main)` | Dispare de novo a partir da `main` |
 | `nada a promover: homolog já tem os mesmos digests de dev` | Não há o que levar. A versão já está lá |
 | `ambiente 'X' está congelado (ciclo.entrega.pausar)` | Descongele num PR próprio antes (veja [`ENV001`](../referencia/regras.md)) |
 | `ambiente 'dev' não tem promove_de` | O primeiro ambiente só recebe build novo da `main`. Faça um PR com a mudança |

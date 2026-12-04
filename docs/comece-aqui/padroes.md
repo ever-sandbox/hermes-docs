@@ -223,7 +223,9 @@ flowchart LR
 - **Squash e histórico linear:** a `main` fica uma linha reta, um commit por PR. Isso deixa a
   versão por target confiável e torna simples achar e desfazer uma mudança.
 - **Só a `main` vive muito:** ambientes não são branches. Dev, homolog e prod são arquivos na
-  `main` (veja a seção 7). Não existe branch `develop` nem `homolog`.
+  `main` (veja a seção 7). Não existe branch `develop` nem `homolog`. A única
+  exceção, desligada por padrão, é a [linha de manutenção](../guias/linha-de-manutencao.md)
+  `release/X.Y`, que só recebe correções.
 
 ### Nome da branch
 
@@ -447,7 +449,7 @@ alvos:
     loja-api: {porta: 8080, caminho: /health, contem: ok}
 
 engine:
-  ref: hermes/v0.23.1         # sempre uma versão fixa
+  ref: hermes/v0.32.0         # sempre uma versão fixa
 ```
 
 ### O que você pode e o que não pode mudar
@@ -640,7 +642,7 @@ Referência completa: [níveis e gates](../referencia/niveis-e-gates.md).
 
 ## 6. Waivers: exceções com prazo
 
-**Quem cobra:** Hermes CI (`WAI001`, `WAI002`, `WAI003`, `GOV008`).
+**Quem cobra:** Hermes CI (`WAI001` a `WAI004`, `GOV008`).
 
 ### O que é
 
@@ -859,7 +861,7 @@ vermelho, leia o comentário do Hermes no PR (ou o resumo da execução) e procu
 | Ambiente congelado não recebe mudança | Congelar vale até para PR já aberto; rollback passa | Hermes CI | `ENV001` |
 | Nível e modo, piso da org | Adotar aos poucos, sem descer do mínimo | Hermes CI | `POL001` |
 | `secrets` e `compliance` sempre travam | Vazamento não se "observa" | Hermes CI | `SEC001` |
-| Waiver com dono e prazo | Exceção pequena, visível e temporária | Hermes CI | `WAI001`–`WAI003` |
+| Waiver com dono e prazo | Exceção pequena, visível e temporária | Hermes CI | `WAI001`–`WAI004` |
 | Só digest, build único | Produção roda o que foi testado | Hermes CI | `CFG011`, `SIG002` |
 | Candidata, aceite e aprovação | Quatro olhos e trilha até produção | Hermes CI | `ACE001`, `PRD001`, `REL001`, `REL002` |
 | Check único `Hermes CI`, sem bypass | Falha fechada, sem "só desta vez" | GitHub | ruleset |

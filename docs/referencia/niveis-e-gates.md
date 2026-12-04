@@ -6,7 +6,7 @@ Os gates têm nomes agnósticos de ferramenta: o gate é o contrato, a ferrament
 
 | Gate | Ferramenta atual | O que verifica | Regra |
 |---|---|---|---|
-| `compliance` | engine | Contratos, governança, waivers, overlays, aprovações, título do PR | `CFG`, `POL`, `CMT`, `GOV`, `WAI`, `PRD`, `ACE`, `REL`, `ENV`, `HOT` |
+| `compliance` | engine | Contratos, governança, waivers, overlays, aprovações, título do PR | `CFG`, `POL`, `CMT`, `GOV`, `WAI`, `PRD`, `ACE`, `REL`, `ENV`, `HOT`, `LIN`, `APR` |
 | `secrets` | gitleaks | Segredos no código | `SEC001` |
 | `sast` | Semgrep | Análise estática | `SAS001` |
 | `test` | runner da stack em contêiner | Build e testes por target | `TST001` |
@@ -16,6 +16,11 @@ Os gates têm nomes agnósticos de ferramenta: o gate é o contrato, a ferrament
 | `sbom` | Syft (CycloneDX) | SBOM gerado | `SBM001` |
 | `signature` | cosign keyless | Imagem assinada no build e verificada na promoção | `SIG001`, `SIG002` |
 | `dast` | — | Ainda não executado (`ENG001`) | — |
+
+Um gate que **não pôde rodar** (Dagger, registry ou API fora do ar) aparece como `error`, com
+`INF001`. Configuração do scanner vem do engine: `.semgrepignore`, `nosemgrep`, `.trivyignore`,
+`trivy.yaml` e `.gitleaks*` do repositório não dispensam nada (desde a v0.32.0); use um
+[waiver](../guias/waivers.md).
 
 ## Níveis
 

@@ -31,6 +31,8 @@ governanca:
   code_owners: true
   fila_de_merge: false
   modo_dev_no_repo: false       # true: cada repo pode ligar o próprio modo_dev
+  # permitir_pat: false         # só depois que todos os repos tiverem o App (desde a v0.32.0)
+  # linhas_de_manutencao: true  # padrão da org para release/X.Y (desde a v0.31.0)
   # modo_dev:
   #   expira: 2026-12-31
   #   motivo: validação inicial do sandbox com uma única pessoa
@@ -38,6 +40,10 @@ identidade:                     # opcional (desde a v0.22.0)
   nome: ACME
   icone: https://acme.example.com/marca/hermes.png
   documentacao: https://docs.acme.example.com/hermes/
+# notificacoes:                 # opcional: avisos no Teams. Nunca coloque URL aqui
+#   teams:
+#     canal: plataforma
+#     eventos: [aprovacao_pendente, falha, hotfix, rollback]
 ```
 
 ## Campos
@@ -64,9 +70,26 @@ identidade:                     # opcional (desde a v0.22.0)
 | `governanca.modo_dev.motivo` | texto 10–200 | sim (no bloco) | — | Por que o modo está ligado |
 | `governanca.modo_dev.autoaprovacao` | bool | não | `true` | Etiqueta `hermes:aprovado` conta como aprovação |
 | `governanca.modo_dev_no_repo` | bool | não | `false` | Deixa cada repositório ligar o próprio [modo desenvolvimento](../guias/modo-dev.md) com o bloco `modo_dev` no `hermes.yml`. Com `false`, esse bloco é ignorado com o aviso `DEV004` (desde a `hermes/v0.27.0`) |
+| `governanca.permitir_pat` | bool | não | `true` | Aceita o PAT quando não há token de App. `false`: o Hermes só usa token de App. Só a org decide (desde a v0.32.0). Veja [Criar os GitHub Apps](../guias/configurar-apps.md#5-desligue-o-pat-opcional-recomendado) |
+| `governanca.linhas_de_manutencao` | bool | não | `false` | Padrão da org para as [linhas de manutenção](../guias/linha-de-manutencao.md); o `hermes.yml` sobrescreve nos dois sentidos (desde a v0.31.0) |
+| `notificacoes.teams.ligado` | bool | não | `true` | `false` desliga os avisos em **todos** os repositórios |
+| `notificacoes.teams.canal` | identificador | não | `padrao` | Nome de um canal do secret `HERMES_TEAMS_CANAIS` |
+| `notificacoes.teams.eventos` | lista | não | todos | `aprovacao_pendente`, `promovido`, `falha`, `hotfix`, `rollback`, `release`. Veja [Receber avisos no Teams](../guias/teams.md) |
 | `identidade.nome` | texto 1–60 | não | nome da org no GitHub | Nome da organização no cabeçalho e no rodapé dos textos do Hermes |
 | `identidade.icone` | URL `https://` | não | ícone do engine | Ícone (PNG ou SVG, quadrado) do cabeçalho e do rodapé |
 | `identidade.documentacao` | URL `https://` | não | sem link | Documentação do Hermes para os devs, linkada no rodapé |
+
+!!! warning "Campo novo? Primeiro os repositórios, depois a org"
+    O arquivo é lido em modo estrito: um engine antigo **recusa** um campo que não conhece, e o CI
+    daquele repositório para. Só publique `permitir_pat`, `linhas_de_manutencao` ou `notificacoes`
+    quando **todos** os repositórios usarem um engine que os conheça. Veja
+    [Atualizar e voltar a versão do engine](../operacao/versao-do-engine.md).
+
+!!! warning "O `.github` precisa ser legível pelos repositórios"
+    Desde a v0.32.0, no Actions, se o `hermes-org.yml` não puder ser lido, o Hermes **para** com o
+    código 4 (antes, seguia com os padrões). O `GITHUB_TOKEN` de um job não lê outro repositório
+    privado. O arquivo não tem segredo nenhum: deixe o `.github` legível. O App Hermes Leitura
+    cobre só o job de plano e gates; a assinatura e a entrega continuam lendo com o token do job.
 
 ## O que `hermes setup org` aplica
 
@@ -74,10 +97,16 @@ identidade:                     # opcional (desde a v0.22.0)
 |---|---|
 | Arquivo | `<org>/.github:hermes-org.yml` igual ao local |
 | Variables da org (visibilidade `all`) | `HERMES_ENGINE_REPO`, `HERMES_ENGINE_REF`, `HERMES_REGISTRY`, `HERMES_RUNNER` |
-| Secret da org | Só confere se `HERMES_PAT` existe e mostra o comando para criá-lo |
+| `<org>/.github`: workflow | `.github/workflows/hermes-governanca.yml`: roda o `setup org --apply` todo dia e a cada mudança no `hermes-org.yml` |
+| `<org>/.github`: ruleset `hermes-org` | PR obrigatório na branch padrão, sem bypass (desde a v0.32.0). Com a branch protegida, as mudanças do `setup org` saem num PR (`hermes/governanca`) |
+| Repositório do engine: ruleset `hermes-tags` | Tags `hermes/v*`: criar pode; mover e apagar, ninguém (desde a v0.32.0). Só se o engine é da mesma org |
+| PAT | Mostra se `HERMES_PAT` existe (reserva, opcional). Com `permitir_pat: false`, lembra de apagá-lo |
 | Por repositório: merge | Só squash (desliga merge commit e rebase, desde a v0.21.0), com o título e o corpo do PR como mensagem do commit (`squash_merge_commit_title=PR_TITLE` e `squash_merge_commit_message=PR_BODY`, desde a v0.23.0), auto-merge e apagar branch depois do merge |
 | Por repositório: ruleset `hermes-main` | No branch padrão: sem deleção, sem force push, histórico linear, PR com `aprovacoes_minimas`, descarta aprovações antigas a cada push, `Hermes CI` exigido, sem bypass; merge queue se `fila_de_merge` |
-| Por repositório: environments | Um GitHub Environment por ambiente do `hermes.yml` |
+| Por repositório: environments | Um GitHub Environment por ambiente do `hermes.yml`, sem revisores: quem aprova produção é o PR (`PRD001`) |
+| Por repositório: segredos | Liga secret scanning e push protection |
+| Por repositório: App Entrega | Environment `hermes-entrega` só para a branch padrão (e `release/*` com as linhas ligadas) e, quando a chave já está lá, a variable `HERMES_ENTREGA_AMBIENTE` (desde a v0.32.0). No `.github`, o mesmo com `hermes-governanca` |
+| Por repositório: ruleset `hermes-linhas` | Protege `release/**`, só com as linhas ligadas. Desligar não o remove |
 
 Repositórios inexistentes ou vazios são pulados. Sem `hermes.yml`, os environments ficam para a
 próxima execução.

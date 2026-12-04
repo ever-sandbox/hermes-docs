@@ -24,8 +24,8 @@ O hotfix encurta o caminho, mas não tira a governança: a correção passa pelo
 - funcionalidade nova (`feat`) ou mudança que quebra compatibilidade (`!`). O Hermes recusa
   (`HOT004`);
 - uma correção que pode esperar o ciclo normal. Na dúvida, use o ciclo normal;
-- corrigir só a versão que está em produção, sem levar o resto da `main`. Isso ainda não existe
-  (veja [Limitações](#limitacoes)).
+- corrigir só a versão que está em produção, sem levar o resto da `main`. Para isso existe a
+  [linha de manutenção](linha-de-manutencao.md), desligada por padrão.
 
 ## O que você precisa antes
 
@@ -34,7 +34,7 @@ O hotfix encurta o caminho, mas não tira a governança: a correção passa pelo
 - [ ] Estar na lista `declarantes` (seu usuário ou um time seu, como `acme*plantao`).
 - [ ] A chave do incidente, por exemplo `INC-123` (quando `exigir_incidente` está ligado).
 - [ ] Alguém da lista `aprovadores` disponível, que **não** seja você.
-- [ ] O engine na `hermes/v0.26.3` ou mais nova.
+- [ ] O engine na `hermes/v0.26.0` ou mais nova.
 
 ### Ligar o hotfix no `hermes.yml`
 
@@ -175,7 +175,7 @@ avisar no canal do time.
 
 **Não contam** (e ficam de fora do pedido de revisão):
 
-- o autor do PR urgente: o GitHub mostra como autor a pessoa **dona do token** `HERMES_PAT`
+- o autor do PR urgente: o App Hermes Entrega ou, com o PAT de reserva, a pessoa **dona do token**
   (veja [autor dos PRs do Hermes](../referencia/glossario.md#autor-dos-prs-do-hermes));
 - quem declarou o hotfix (você).
 
@@ -269,8 +269,7 @@ candidata nova, já com a correção.
 - **O hotfix sai da `main`.** Se a `main` já tem outra mudança ainda não liberada **no mesmo
   target**, ela vai junto para produção. Antes de declarar, confira o que entrou na `main` desde
   a última liberação daquele target.
-- **Linhas `release/X.Y` ainda não existem.** Corrigir só a versão que está em produção, sem o
-  resto da `main`, é um passo futuro do engine.
+  Se isso não serve, veja [Corrigir só a versão em produção](linha-de-manutencao.md).
 - **Ambiente congelado continua barrando.** Se a produção está em `ciclo.entrega.pausar`, o PR
   urgente é aberto com um aviso, mas o `ENV001` o reprova. Descongele num PR próprio e depois
   clique em **Update branch** no PR urgente.

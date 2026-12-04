@@ -13,8 +13,8 @@ Se o repositório ainda nem existe, comece pelo
 
 ## O que você precisa antes
 
-- [ ] **A org já está preparada.** Alguém da plataforma já rodou `hermes setup org` (veja o
-      [tutorial](../tutoriais/do-zero-ao-prod.md)). Se você não sabe, pergunte ao time da
+- [ ] **A org já está preparada.** Alguém da plataforma já rodou `hermes setup org` (veja
+      [Preparar uma org nova](preparar-org.md)). Se você não sabe, pergunte ao time da
       plataforma.
 - [ ] **Acesso ao `hermes-org.yml`.** Você vai incluir o repositório nele. Sem acesso, peça a
       quem cuida desse arquivo.
@@ -115,7 +115,7 @@ flowchart TD
 ## Como saber que deu certo
 
 - O `hermes doctor` mostra todas as verificações ok: `git`, `contratos`, `caller`, `promover`,
-  `alvos`, `padrão` e `kustomize`.
+  `teams`, `app`, `alvos`, `padrão` e `kustomize`.
 - Em **Settings** do repositório: o ruleset `hermes-main` (em **Rules**), só o squash e o
   *Allow auto-merge* ligados (em **General**) e os environments. O `doctor` não enxerga essas
   configurações do GitHub; sem elas, o `Hermes CI` não é obrigatório e o PR de dev não entra
@@ -143,6 +143,8 @@ flowchart TD
 |---|---|---|
 | `doctor`: `caller usa X e hermes.yml diz Y; alinhe` | A versão do engine no caller é diferente da de `engine.ref` no `hermes.yml` | Deixe as duas iguais |
 | `doctor`: `caller sem 'id-token: write'` | Sem essa permissão, o gate `signature` não assina as imagens | Adicione `id-token: write` em `permissions` do caller |
+| `doctor`: `caller sem 'pull-requests: write'` | Sem essa permissão o GitHub recusa iniciar o workflow (desde a v0.32.0) | Copie o bloco `permissions` do [caller de referência](../referencia/workflows.md) |
+| Código 4: `O Hermes não avalia sem a configuração da org` | O `.github` da org não existe ou não é legível | Veja [Preparar uma org nova](preparar-org.md) |
 | `doctor`: `nenhum alvo encontrado` | Nenhum marcador de stack (`.csproj`, `pom.xml`, `build.gradle`, `angular.json`) | Confira se o target está no repositório e tem o marcador |
 | `doctor`: aviso em `padrão` | Target fora de `apps/<categoria>/` ou `shared/libraries/` | Não bloqueia. Mova para o padrão quando puder |
 | `init`: `sem registry (--registry ou --org): base do Kustomize não gerada` | O `init` não sabe o prefixo das imagens | Rode com `--org hermes-org.yml` (que tem o `registry`) ou com `--registry` |

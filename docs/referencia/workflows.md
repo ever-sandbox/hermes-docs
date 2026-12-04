@@ -13,19 +13,19 @@ name: hermes
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, edited, labeled]   # edited: título; labeled: modo dev
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]   # edited: título e base
   pull_request_review:
-    types: [submitted]   # reavalia a aprovação de produção
+    types: [submitted, edited, dismissed]   # aprovação dada ou retirada
   merge_group:
   push:
-    branches: [main]
+    branches: [main]   # com linhas de manutenção: [main, 'release/**']
 
 permissions:
   contents: read
   statuses: write
   packages: write
-  pull-requests: read
-  id-token: write   # assinatura keyless das imagens (gate signature)
+  pull-requests: write   # comentário do relatório no PR
+  id-token: write        # assinatura das imagens
 
 jobs:
   hermes:
@@ -33,81 +33,94 @@ jobs:
     with:
       engine-ref: hermes/v0.32.0
     secrets:
-      hermes-token: ${{ secrets.HERMES_PAT }}
+      HERMES_ENTREGA_CHAVE: ${{ secrets.HERMES_ENTREGA_CHAVE }}   # App Hermes Entrega
+      hermes-token: ${{ secrets.HERMES_PAT }}                     # PAT de reserva
+      HERMES_LEITURA_CHAVE: ${{ secrets.HERMES_LEITURA_CHAVE }}   # opcional: aprovador por time
+      teams-webhook: ${{ secrets.HERMES_TEAMS_WEBHOOK }}          # opcional: avisos no Teams
+      teams-canais: ${{ secrets.HERMES_TEAMS_CANAIS }}            # opcional: um canal por squad
 ```
+
+Secret que não existe chega vazio: pode deixar todas as linhas. Os outros dois callers
+(`hermes-rollback.yml` e `hermes-promover.yml`) repassam os mesmos secrets, menos o
+`HERMES_LEITURA_CHAVE`.
 
 | Evento | Por quê |
 |---|---|
 | `pull_request` | Ciclo do PR |
 | `pull_request` (`edited`) | Reavalia o `CMT001` quando o título do PR muda (desde a v0.21.0) |
-| `pull_request` (`labeled`) | Reavalia a etiqueta `hermes:aprovado` no modo dev |
-| `pull_request_review` | Reavalia `PRD001`/`ACE001` quando alguém aprova |
+| `pull_request` (`labeled`, `unlabeled`) | Reavalia a etiqueta `hermes:aprovado` no modo dev, posta ou tirada |
+| `pull_request_review` | Reavalia `PRD001`/`ACE001` quando alguém aprova, muda ou retira a aprovação (`edited` e `dismissed`: desde a v0.32.0) |
 | `merge_group` | Fila de merge, quando `fila_de_merge` está ligada. Desde a v0.24.0, roda de novo as regras de PR contra a `main` atual |
 | `push` na `main` | Build, publicação, assinatura e promoção |
 
-!!! warning "Atualizando para a v0.21.0"
-    O `hermes init` nunca sobrescreve o caller. Num repositório adotado antes da v0.21.0,
-    acrescente `edited` em `pull_request.types` à mão, junto com a troca de versão. Sem isso,
-    corrigir o título do PR não reavalia o `CMT001`: seria preciso um push novo.
+!!! warning "Subir de versão é mais que trocar o número"
+    O `hermes init` **nunca sobrescreve** um caller que já existe. Compare o seu com o exemplo acima
+    (ou gere um novo numa pasta vazia) e copie as linhas que faltam, no mesmo PR da versão nova.
 
-!!! note "Atualizando para a v0.22.0 ou a v0.23.0"
-    O caller não muda: basta trocar a versão (`uses:` e `engine-ref`) junto com o `engine.ref`
-    do `hermes.yml`. O passo do comentário mora no workflow reutilizável do engine. Para o
-    squash com o título e a descrição do PR (v0.23.0), rode `hermes setup org --apply` de novo.
+    | Novidade | O que precisa estar no caller |
+    |---|---|
+    | v0.21.0: título do PR reavaliado | `edited` em `pull_request.types` |
+    | v0.29.0 e v0.30.0: Teams | `teams-webhook` e `teams-canais`, nos três callers |
+    | v0.31.0: linhas de manutenção | `'release/**'` em `push.branches`, só se for usá-las |
+    | v0.32.0: comentário e Apps | `pull-requests: write` (sem ela o GitHub **recusa iniciar** o workflow), `HERMES_ENTREGA_CHAVE`, `HERMES_LEITURA_CHAVE` e o bloco `on:` novo |
+
+    O `hermes doctor` confere a versão, as permissões e os secrets repassados. A ordem completa está
+    em [Atualizar e voltar a versão do engine](../operacao/versao-do-engine.md).
 
 ## Workflow reutilizável `ci.yml` (engine)
 
-Entradas: `engine-ref` (obrigatória, igual ao `engine.ref` do `hermes.yml`). Secret:
-`hermes-token` (opcional; sem ele não há promoção nem comentário no PR).
+Entrada: `engine-ref` (obrigatória, igual à tag do `uses:` e ao `engine.ref` do `hermes.yml`). Os
+jobs rodam o engine do **commit do próprio workflow**; um `engine-ref` diferente da tag chamada é
+recusado.
 
-| Job | Nome do check | O que faz |
-|---|---|---|
-| `plan` | `plano e gates` | `hermes ci --execute --registry $HERMES_REGISTRY`; depois `hermes comment` (só em PR); depois `hermes promote`; publica os artefatos `hermes-report` e `hermes-sbom` |
-| `hermes-ci` | `Hermes CI` | Roda sempre (`if: always()`) e publica o commit status `Hermes CI` com `hermes status` |
-
-Os passos do job `plan`, em ordem:
+| Job | Nome do check | O que faz | Permissão especial |
+|---|---|---|---|
+| `plan` | `plano e gates` | `hermes ci --execute`: plano, build e gates. É o único que roda código do PR | Nenhuma: sem token de automação e sem assinatura |
+| `comentario` | `comentário no PR` | `hermes comment`, só em PR. Nunca reprova | `pull-requests: write` |
+| `assinar` | `assinatura` | `hermes assinar`: assina os digests do relatório. Só em push que entrega | `id-token: write` |
+| `entrega` | `entrega` | `hermes promote`: abre os PRs, tags e Releases. Só em push que entrega | Environment `hermes-entrega` (App) ou PAT de reserva |
+| `hermes-ci` | `Hermes CI` | Roda sempre e publica o commit status `Hermes CI` com `hermes status` | `statuses: write` |
 
 ```mermaid
 flowchart LR
-    CI["hermes ci<br/>plano, build e gates"] --> CO["hermes comment<br/>só em pull_request"]
-    CO --> PR["hermes promote<br/>só em push na main"]
-    PR --> AR["artefatos<br/>hermes-report e hermes-sbom"]
+    P["plan<br/>hermes ci"] --> C["comentario<br/>só em PR"]
+    P --> A["assinar<br/>só em push que entrega"]
+    A --> E["entrega<br/>hermes promote"]
+    P --> H["hermes-ci<br/>publica Hermes CI"]
+    A --> H
+    E --> H
 ```
 
-### O passo de comentário
+Até a v0.31.0, tudo rodava num job só. A separação (v0.32.0) garante que o código do seu PR nunca
+fica perto da chave que assina ou da chave que entrega.
 
-Desde a v0.22.0, o job `plan` tem um passo só para o comentário do relatório no PR:
+O relatório passa de um job para o outro com a impressão digital (SHA-256) conferida. Os artefatos
+são `hermes-report` (o que o portal lê), `hermes-report-plano`, `hermes-report-assinado` e
+`hermes-sbom`. O runner vem da variable `HERMES_RUNNER` (padrão `ubuntu-latest`).
 
-```yaml
-- if: always() && (github.event_name == 'pull_request' || github.event_name == 'pull_request_review')
-  run: uvx --from "git+https://github.com/${{ vars.HERMES_ENGINE_REPO }}@${{ inputs.engine-ref }}" hermes comment --report hermes-report.json
-  env:
-    HERMES_TOKEN: ${{ secrets.hermes-token }}
-```
+### O comentário no PR
 
-- **`always()`:** roda mesmo quando o `hermes ci` reprovou. É justamente aí que o comentário
-  mais ajuda.
-- **Em `pull_request` e `pull_request_review`:** uma aprovação também atualiza o comentário
-  (desde a v0.24.0). Não comenta em push nem na fila de merge.
-- **Exige o `HERMES_TOKEN`:** sem o secret `HERMES_PAT`, o passo só avisa no log.
-- **Passo separado:** o token de escrita (`HERMES_TOKEN`) nunca fica no mesmo passo que roda o
-  código do PR.
-- **Nunca reprova:** se não conseguir comentar, o passo só avisa no log e sai com sucesso.
-- **PR de fork não recebe comentário:** o GitHub não entrega secrets a PRs de fork. O resumo do
-  job continua lá.
-- O comentário aparece com o autor do token (a conta dona do `HERMES_PAT`).
+- Aparece em `pull_request` e `pull_request_review`, mesmo quando o `hermes ci` reprovou.
+- Desde a v0.32.0, usa o `GITHUB_TOKEN` do job: o autor é o `github-actions`. Não precisa de PAT.
+- Se não conseguir comentar, só avisa no log. Num PR de fork, veja o resumo do job.
 
-O caller não muda: ele já passa o `hermes-token`. Basta trocar a versão do engine.
+### De onde vem o token da entrega
 
-O checkout usa `fetch-depth: 0`. O CLI é executado com
-`uvx --from git+https://github.com/$HERMES_ENGINE_REPO@<engine-ref> hermes ...`. O runner vem da
-variable `HERMES_RUNNER` (padrão `ubuntu-latest`).
+1. Se o App Hermes Entrega está configurado, o job emite um token do App: só deste repositório,
+   válido por no máximo uma hora e revogado no fim.
+2. Se não está, ou se a emissão falha, vale o **PAT de reserva** (`HERMES_PAT`), com um aviso `⚠` no
+   log e no relatório que diz qual dos dois aconteceu.
+3. Com `governanca.permitir_pat: false` no `hermes-org.yml`, o PAT é recusado (código 3).
 
 ## Rollback
 
-`.github/workflows/hermes-rollback.yml` (gerado por `hermes init`) é disparado manualmente com as
-entradas `ambiente` e `motivo` e chama `rollback.yml` do engine, que roda
-`hermes rollback --ambiente <ambiente> --motivo <motivo>`.
+`.github/workflows/hermes-rollback.yml` (gerado por `hermes init`) é disparado à mão com as
+entradas `ambiente` e `motivo` e chama o `rollback.yml` do engine. `hermes-promover.yml` faz o mesmo
+para a [promoção sob demanda](../guias/promover-sob-demanda.md), com `ambiente`, `target` e `motivo`.
+
+!!! warning "Só a partir da branch padrão"
+    Desde a v0.32.0, o disparo manual só vale na branch padrão. Escolher outra branch em **Run
+    workflow** termina com `✗ rode a partir da branch padrão (main)` e código 3. Nada é aberto.
 
 ## Variables e secrets
 
@@ -117,7 +130,16 @@ entradas `ambiente` e `motivo` e chama `rollback.yml` do engine, que roda
 | `HERMES_ENGINE_REF` | variable da org | `hermes setup org` | Versão padrão da org |
 | `HERMES_REGISTRY` | variable da org | `hermes setup org` | Prefixo das imagens |
 | `HERMES_RUNNER` | variable da org | `hermes setup org` | Runner dos jobs |
-| `HERMES_PAT` | secret da org | você (`gh secret set`) | Token de automação (abre os PRs do Hermes e escreve o comentário do relatório); chega ao engine como `hermes-token` / `HERMES_TOKEN` |
+| `HERMES_ENTREGA_AMBIENTE` | variable do repo | `hermes setup org`, com tudo pronto | Liga o environment `hermes-entrega` no workflow |
+| `HERMES_ENTREGA_CHAVE` | secret do environment `hermes-entrega` | você | Chave do App Hermes Entrega. Nunca na org nem no repositório |
+| `HERMES_ENTREGA_CLIENT_ID` | variable da org | você | Client ID do App |
+| `HERMES_GOVERNANCA_CHAVE` | secret do environment `hermes-governanca` do `.github` | você | Chave do App Hermes Governança, usada pelo `hermes-governanca.yml` |
+| `HERMES_GOVERNANCA_CLIENT_ID` | variable da org | você | Client ID do App |
+| `HERMES_GOVERNANCA_AMBIENTE` | variable do `.github` | `hermes setup org`, com tudo pronto | Liga o environment `hermes-governanca` |
+| `HERMES_LEITURA_CHAVE`, `HERMES_LEITURA_CLIENT_ID` | secret e variable da org | você (opcional) | App Hermes Leitura: aprovadores por time |
+| `HERMES_PAT` | secret da org | você (reserva, opcional) | Token pessoal usado só sem token de App; chega ao engine como `hermes-token` |
+| `HERMES_TEAMS_WEBHOOK`, `HERMES_TEAMS_CANAIS` | secrets da org ou do repo | você (opcional) | [Avisos no Teams](../guias/teams.md) |
+| `HERMES_SEM_ORG` | variable da org ou do repo | você (raro) | `true` = usar o Hermes **sem** `hermes-org.yml` de propósito. Só vale se o arquivo não existe |
 
 Secrets são passados explicitamente pelo caller, nunca com `secrets: inherit`.
 
@@ -126,5 +148,7 @@ Secrets são passados explicitamente pelo caller, nunca com `secrets: inherit`.
 É o **único** required check dos repositórios governados. O nome é sempre o mesmo, em todo
 repositório, porque é um commit status publicado pelo engine e não o nome de um job do caller. Um
 job pulado conta como aprovado no GitHub; por isso o job final roda sempre e decide explicitamente.
-Se o status nunca for publicado, o merge fica bloqueado. Veja o
+Se o status nunca for publicado, o merge fica bloqueado. Desde a v0.32.0, ele só é publicado em
+eventos avaliados contra a branch padrão (ou uma linha de manutenção ligada): um PR empilhado sobre
+outra branch roda os gates, mas só ganha o `Hermes CI` quando você muda a base para a `main`. Veja o
 [ADR 0006](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0006-status-hermes-ci.md).

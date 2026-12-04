@@ -10,7 +10,7 @@ Todo waiver tem dono, justificativa e validade. Ele mora no arquivo `.hermes/wai
     relatório como `info`, com "dispensado por waiver de <dono> até <data>", e o resultado do
     gate fica `waived` (🟡 no resumo). Vulnerabilidades CRITICAL e achados não dispensáveis nunca
     são dispensados. O engine também valida o waiver: formato, validade máxima, regras nunca
-    dispensáveis, PR próprio e expiração (`WAI001`, `WAI002`, `WAI003`, `GOV008`).
+    dispensáveis, PR próprio e expiração (`WAI001` a `WAI004`, `GOV008`).
 
 ## Quando usar este guia
 
@@ -91,6 +91,7 @@ flowchart LR
 
     - `justificativa`: de 20 a 500 caracteres.
     - `expira` precisa ser depois de `criado`.
+    - `criado` não pode estar no futuro, senão `WAI004` (desde a v0.32.0).
     - `expira - criado` não pode passar de `waivers.max_dias` da org (padrão 90), senão `WAI002`.
 
 3. **Valide no seu computador:**
@@ -126,6 +127,8 @@ Waiver vencido gera o aviso `WAI001` e **deixa de dispensar** o achado. Você te
 | `GOV008` | O PR tem o waiver e outras mudanças | Separe o waiver num PR só dele |
 | `WAI002` | A validade passa do máximo da org | Reduza `expira` para no máximo `waivers.max_dias` depois de `criado` |
 | `WAI003` | O gate está em `nunca_dispensaveis` (ex.: `secrets`) | Não dá para dispensar. Corrija a causa |
+| `WAI004` | `criado` está no futuro (data UTC) | Use a data de hoje |
+| Criei `.semgrepignore`, `nosemgrep`, `.trivyignore` ou `.gitleaksignore` e o achado continua | Desde a v0.32.0, esses arquivos e comentários do repositório não dispensam nada | Peça um waiver (o gate `secrets` nunca se dispensa: remova o segredo) |
 | `WAI001` | O waiver venceu | Corrija ou renove num PR próprio |
 | `CFG001` no `waivers.yml` | Campo errado ou faltando, ou justificativa curta | Compare com a [referência do waivers.yml](../referencia/waivers-yml.md) |
 | O waiver entrou, mas o gate ainda reprova | `alvo` não é o caminho exato do target, `regra` usa o ID do achado em vez do nome do gate, a vulnerabilidade é CRITICAL ou o gate é `signature` (nunca dispensável) | Use o caminho da pasta do target e o nome do gate (`sast`, não `SAS001`). CRITICAL e assinatura só se resolvem corrigindo a causa |

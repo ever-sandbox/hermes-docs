@@ -9,8 +9,9 @@ diferente. O Hermes abre os dois PRs sozinho. Você só revisa, aprova e faz o m
 | 2. Produção | `hermes: promover <prod> com a candidata <N> (<sha7>)` | `PRD001` | Quem está em `aprovadores` do ambiente de produção |
 
 !!! warning "O autor do PR não conta"
-    Nos dois PRs, a aprovação do autor não vale. O Hermes abre os PRs com o token de automação
-    (`HERMES_PAT`), então o GitHub mostra como **autor a pessoa dona desse token** (veja
+    Nos dois PRs, a aprovação do autor não vale. Com o App Hermes Entrega, o
+    autor é o App. Sem ele, o Hermes usa o PAT de reserva e o GitHub mostra como **autor a pessoa
+    dona desse token** (veja
     [autor dos PRs do Hermes](../referencia/glossario.md#autor-dos-prs-do-hermes)). Qualquer
     outra pessoa da lista pode decidir; o dono do token, não: o GitHub nem mostra o botão
     **Approve** para o autor. Num sandbox com uma pessoa só, use o
@@ -97,7 +98,7 @@ Imagens
 
 ▶ Referências completas (imagem@digest)
 ─────────────────────────────────────────────
-Hermes v0.23.0 · ACME · execução · documentação · aberto automaticamente:
+Hermes v0.32.0 · ACME · execução · documentação · aberto automaticamente:
 não edite os arquivos deste PR à mão
 ```
 
@@ -184,6 +185,12 @@ Configure no ambiente de produção do `hermes.yml`:
     vazio. A mensagem do achado mostra quem pode aprovar:
     `promoção para prod aguardando aprovação (<aprovadores>); o autor não conta.`
 
+!!! warning "Aprovador por time exige o App Hermes Leitura"
+    O CI não consegue ler quem é membro de um time com o token padrão do Actions. Sem o
+    [App Hermes Leitura](configurar-apps.md), a aprovação de alguém que está na lista só pelo time
+    (`acme*leads`) **não é reconhecida**, e o relatório mostra o aviso `APR001`. Configure o App ou
+    liste os usuários um a um.
+
 Mudar `aprovadores` ou `aceite` é mudar a governança. Vale só **depois do merge**, porque o Hermes
 lê o `hermes.yml` da branch base. Desde a v0.26.0, o `PRD001` e o `ACE001` também leem as listas
 da base: um PR que coloca alguém na lista não consegue ser aprovado por essa pessoa.
@@ -194,6 +201,8 @@ da base: um PR que coloca alguém na lista não consegue ser aprovado por essa p
 |---|---|---|
 | `ACE001` continua depois da aprovação | Quem aprovou não está em `aceite` (ou em `aprovadores`, se `aceite` está vazio), ou é o autor | Peça a revisão a alguém da lista |
 | `PRD001` continua depois da aprovação | Quem aprovou não está em `aprovadores`, ou é o autor | Peça a revisão a alguém da lista |
+| `APR001` junto do `PRD001` ou `ACE001` | O aprovador é um time e o CI não lê os membros | Configure o [App Hermes Leitura](configurar-apps.md) ou liste os usuários |
+| Aprovei, e o check voltou a ficar vermelho | A revisão foi descartada ou alguém pediu mudanças. Só comentar não anula | Aprove de novo |
 | `REL002` no PR de prod | Há um digest em prod que não está numa candidata aceita (PR editado à mão, por exemplo) | Não edite overlays de prod à mão. Deixe o Hermes abrir o PR a partir da candidata |
 | `REL001` | O PR altera ou apaga algo em `infra/releases/` | Esses arquivos são imutáveis. Desfaça a mudança |
 | A candidata sumiu (PR fechado com a etiqueta `hermes:substituido`) | Uma candidata mais nova a substituiu | Valide a candidata nova |

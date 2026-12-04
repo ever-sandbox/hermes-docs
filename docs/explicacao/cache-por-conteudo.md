@@ -65,6 +65,11 @@ target** (e das bibliotecas de que ele depende), estes arquivos ficam fora do ha
 | `mkdocs.yml` | Configuração do TechDocs |
 | `catalog-info.yaml` | Registro no catálogo do Backstage |
 
+Desde a v0.32.0, o hash também inclui o que é **compartilhado** pelo build e fica acima do target:
+`global.json`, `Directory.Build.props`, `Directory.Build.targets`, `Directory.Packages.props`,
+`nuget.config`, `package-lock.json` e os arquivos da raiz do bounded context. Ao subir para a
+v0.32.0, quem tem algum deles reconstrói as imagens uma vez.
+
 Antes da v0.23.0, isso valia só para o target na raiz (desde a v0.20.5). Num monorepo, mudar o
 `docs/` de `apps/backend/loja-api/` reconstruía a imagem da `loja-api` e gerava versão nova.
 Agora não:

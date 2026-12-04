@@ -128,6 +128,7 @@ Você não precisa disto no dia a dia, mas ajuda a entender o que aparece no Git
 | [`hermes-engine`](https://github.com/ever-sandbox/hermes-engine) | O CLI `hermes`, as regras, os workflows reutilizáveis e os templates |
 | [`hermes-portal`](https://github.com/ever-sandbox/hermes-portal) | Portal somente leitura: relatórios, ambientes, candidatas e versões |
 | `hermes-docs` (este) | Esta documentação |
+| [`hermes-politicas`](https://github.com/ever-sandbox/hermes-politicas) | As políticas de uso do GitHub em Rego e Terraform |
 | `<org>/.github` | Guarda o `hermes-org.yml`, a política da org |
 
 !!! note "Exemplos fictícios"
@@ -135,5 +136,5 @@ Você não precisa disto no dia a dia, mas ajuda a entender o que aparece no Git
     Troque pelos seus nomes.
 
 !!! info "Versão"
-    Esta documentação descreve o engine a partir da versão `hermes/v0.26.3`. Quando um
-    comportamento depende de versão, o texto diz qual.
+    Esta documentação descreve o engine na versão `hermes/v0.32.0`. Quando um comportamento
+    apareceu numa versão recente, o texto diz qual.

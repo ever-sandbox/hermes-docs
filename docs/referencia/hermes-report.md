@@ -1,8 +1,8 @@
 # hermes-report.json
 
 O relatório de cada execução do Hermes. É a única fonte do resumo do job, do portal e do CLI. O
-workflow do engine o publica como artefato `hermes-report`. O Hermes não comenta no PR: o
-resumo fica na página da execução (botão **Details** do check).
+workflow do engine o publica como artefato `hermes-report`. O mesmo conteúdo, resumido, vira o
+[comentário do Hermes no PR](../guias/diagnosticar-hermes-ci.md#como-ler-o-comentario-do-hermes-no-seu-pr).
 
 - Schema: [`schemas/hermes-report.schema.json`](https://github.com/ever-sandbox/hermes-engine/blob/main/schemas/hermes-report.schema.json)
 - Identificador: `"schema": "hermes-report/v1"`.
@@ -14,7 +14,7 @@ resumo fica na página da execução (botão **Details** do check).
 ```json
 {
   "schema": "hermes-report/v1",
-  "engine": {"version": "0.23.0", "ref": "hermes/v0.23.1"},
+  "engine": {"version": "0.32.0", "ref": "hermes/v0.32.0"},
   "run": {
     "repo": "acme/loja",
     "sha": "96783b6f3e17facc97a78d7a35bf0c23500a339b",
@@ -67,7 +67,7 @@ resumo fica na página da execução (botão **Details** do check).
 | `artifacts` | não | Imagens publicadas, sempre por digest |
 | `sbom` | não | Onde o SBOM foi publicado; `null` se não foi gerado |
 | `smoke` | não | Smoke por target e ambiente, gravado pelo `hermes promote` |
-| `delivery` | não | Ações do `hermes promote` naquele commit (PRs abertos, tags, releases) |
+| `delivery` | não | Ações do `hermes promote` naquele commit (PRs abertos, tags, releases e o aviso `⚠` de PAT de reserva) |
 
 ## Tipos
 
