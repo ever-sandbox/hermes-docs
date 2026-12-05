@@ -103,7 +103,7 @@ Imagens
 
 ▶ Referências completas (imagem@digest)
 ─────────────────────────────────────────────
-Hermes v0.36.0 · ACME · execução · documentação · aberto automaticamente:
+Hermes v0.37.0 · ACME · execução · documentação · aberto automaticamente:
 não edite os arquivos deste PR à mão
 ```
 
@@ -133,8 +133,9 @@ candidata aparece depois que uma promoção entra no ambiente anterior à produ�
 
     !!! info "Viu a caixa Versão já liberada (REL003)?"
         Desde a v0.36.0. Quer dizer que a versão não subiu porque só houve `chore:` (ou a imagem
-        foi reconstruída): a imagem é nova, mas o número de versão já tem tag e Release. Esse
-        target vai para produção **sem tag nem Release**. Não bloqueia: se era só manutenção, pode
+        foi reconstruída): a imagem é nova, mas o número de versão já tem tag e Release. Desde a
+        v0.37.0, esse target vai para produção como **reconstrução** (`X.Y.Z+build.N`), com tag e
+        Release próprios. Não bloqueia: se era só manutenção, pode
         aceitar. Se precisa de versão nova, peça um PR `fix:` ou `feat:`. Veja
         [REL003](diagnosticar-hermes-ci.md#rel003-a-versao-ja-foi-liberada).
 
@@ -165,7 +166,8 @@ Passos:
    (`REL002`): um digest que não está numa candidata aceita reprova o PR.
 
 2. **Leia os avisos.** Se a descrição traz **"Versão já liberada (REL003)"**, aquele target entra
-   em produção sem tag nem Release (a versão não subiu porque só houve `chore:`). Não bloqueia.
+   em produção como reconstrução `X.Y.Z+build.N` (a versão não subiu porque só houve `chore:`).
+   Não bloqueia.
 
 3. **Aprove o PR.** O `PRD001` passa e o `Hermes CI` fica verde.
 
@@ -179,7 +181,7 @@ Passos:
   resumo do job.
 - No PR de produção, o achado `PRD001` some e o `Hermes CI` fica verde.
 - Depois do merge de produção, aparecem a tag Git `<alvo>/vX.Y.Z` e a GitHub Release de cada
-  target liberado (menos os que vieram com o aviso `REL003`).
+  target liberado. Quem veio com o aviso `REL003` aparece como `<alvo>/vX.Y.Z+build.N`.
 - No [portal](ler-portal.md), a candidata aparece como "aceita", depois "em prod" e "liberada".
 
 ## Quem pode aprovar

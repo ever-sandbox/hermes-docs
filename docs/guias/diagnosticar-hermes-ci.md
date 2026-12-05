@@ -52,7 +52,7 @@ Um comentário de CI aprovado, com um aviso, fica assim no Markdown (no GitHub, 
 formatado, com cores e ícones):
 
 ```markdown
-<h3><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.36.0/assets/hermes-icon.png" width="26" height="26" align="top" alt="Hermes"> Hermes · ✅ CI aprovado</h3>
+<h3><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.37.0/assets/hermes-icon.png" width="26" height="26" align="top" alt="Hermes"> Hermes · ✅ CI aprovado</h3>
 <sub><b>ACME</b> · commit <code>a1b2c3d</code> · nível <b>wood</b> · modo <b>block</b></sub>
 
 <!-- hermes:relatorio -->
@@ -96,7 +96,7 @@ formatado, com cores e ícones):
 </details>
 
 ---
-<sub><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.36.0/assets/hermes-icon.png" width="14" height="14" align="top" alt="Hermes"> Hermes v0.36.0 · ACME · <a href="https://github.com/acme/loja/actions/runs/123456789">execução</a> · <a href="https://docs.acme.example.com/hermes/">documentação</a></sub>
+<sub><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.37.0/assets/hermes-icon.png" width="14" height="14" align="top" alt="Hermes"> Hermes v0.37.0 · ACME · <a href="https://github.com/acme/loja/actions/runs/123456789">execução</a> · <a href="https://docs.acme.example.com/hermes/">documentação</a></sub>
 ```
 
 Leia de cima para baixo:
@@ -272,15 +272,16 @@ de avisos do `Hermes CI`.
 
 **Em uma frase:** a imagem mudou, mas a versão não subiu, porque só entraram commits `chore:`
 (ou `docs:`, `ci:`, ou a imagem foi reconstruída sem mudança de código). A versão `1.4.0` já tem
-tag e Release, apontando para o commit antigo. Então esta entrega vai para produção **sem tag nem
-Release**: em produção roda uma imagem nova com o mesmo número de versão.
+tag e Release, apontando para o commit antigo. Então esta entrega vai para produção como uma
+**reconstrução** da mesma versão: tag `loja-api/v1.4.0+build.2` e Release próprio, desde a v0.37.0
+(antes ia sem tag nem Release).
 
 ```mermaid
 flowchart LR
     A["loja-api 1.4.0<br/>liberada (tag e Release)"] --> B["PR chore:<br/>imagem nova"]
     B --> C["versão continua 1.4.0<br/>(chore não sobe)"]
     C --> D["candidata e PR de prod<br/>avisam REL003"]
-    D --> E["prod com a imagem nova,<br/>sem tag nem Release"]
+    D --> E["prod com a imagem nova,<br/>tag e Release 1.4.0+build.2"]
 ```
 
 O que fazer:
@@ -293,7 +294,8 @@ O que fazer:
 
 !!! note "Se o GitHub não responder"
     O Hermes lê as tags na API do GitHub. Se essa leitura falhar, o PR abre sem o aviso: a
-    liberação depois de produção continua pulando o target do mesmo jeito, com o aviso `⚠` no log.
+    liberação depois de produção grava a reconstrução do mesmo jeito. Só depois de 50
+    reconstruções da mesma versão o target vai sem tag nem Release, com o aviso `⚠` no log.
 
 ## Casos comuns
 

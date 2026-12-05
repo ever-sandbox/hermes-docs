@@ -185,7 +185,7 @@ um arquivo no target: commitar um arquivo dentro do target mudaria o
 | Situação | O que acontece |
 |---|---|
 | A tag já existe no mesmo commit | Segue (a tag "já existia") |
-| A tag já existe em **outro** commit | O target é pulado, sem gravar nada. Acontece num rebuild sem mudança versionável: a versão só sobe com `feat`, `fix` ou quebra. Desde a v0.36.0, a candidata e o PR de produção já avisam antes (`REL003`, veja abaixo) |
+| A tag já existe em **outro** commit | Desde a v0.37.0, vira uma **reconstrução**: tag `<alvo>/vX.Y.Z+build.N`, etiqueta `vX.Y.Z_build.N` na imagem e Release próprio. Acontece num rebuild sem mudança versionável: a versão só sobe com `feat`, `fix` ou quebra. A candidata e o PR de produção avisam antes (`REL003`, veja abaixo). Antes da v0.37.0, o target era pulado sem gravar nada |
 | O digest não tem versão na origem | O target vai para prod, mas sem tag |
 
 ### "A versão não subiu": o aviso REL003
@@ -195,16 +195,24 @@ Desde a v0.36.0. Imagine a `loja-api` já liberada como `1.4.0`. Depois disso, e
 e ganha um **digest novo**. Mas `chore:` não sobe a versão: ela continua `1.4.0`, e a tag
 `loja-api/v1.4.0` já existe, apontando para o commit antigo.
 
-Essa imagem nova pode ir para produção normalmente. Só que o Hermes não pode gravar a mesma tag
-duas vezes, então ela entra **sem tag nem Release**. Antes da v0.36.0, você só descobria isso no log,
-depois do merge em produção. Agora a candidata e o PR de produção avisam antes, com um alerta
-**"Versão já liberada (REL003)"** na descrição e o mesmo aviso no `Hermes CI`:
+Essa imagem nova pode ir para produção normalmente. Só que o Hermes não grava a mesma tag duas
+vezes. Desde a v0.37.0, ela entra como uma **reconstrução** da mesma versão:
+
+- tag Git `loja-api/v1.4.0+build.2` (a liberação original conta como a 1; a próxima seria a 3);
+- etiqueta `v1.4.0_build.2` na imagem (etiqueta de imagem não aceita `+`);
+- Release `loja-api v1.4.0+build.2`, com as notas desde a liberação anterior.
+
+A tag `loja-api/v1.4.0` original não muda, e as tags `+build` não contam no cálculo da próxima
+versão: o próximo `fix:` gera `1.4.1`. Antes da v0.37.0, a imagem entrava sem tag nem Release.
+
+A candidata e o PR de produção avisam antes, com um alerta **"Versão já liberada (REL003)"** na
+descrição e o mesmo aviso no `Hermes CI`:
 
 ```text
-loja-api vai para produção sem tag nem Release: a versão 1.4.0 já foi liberada com outro
-conteúdo (tag loja-api/v1.4.0 em outro commit; esta imagem é do commit 9c1e7a2). Para gerar
-versão nova, use no próximo PR um título fix: (patch) ou feat: (minor); chore:, docs: e ci: não
-sobem a versão.
+loja-api vai para produção como reconstrução 1.4.0+build.2 (tag loja-api/v1.4.0+build.2 e
+Release próprio): a versão 1.4.0 já foi liberada com outro conteúdo (tag loja-api/v1.4.0 em outro
+commit; esta imagem é do commit 9c1e7a2). Para gerar versão nova, use no próximo PR um título
+fix: (patch) ou feat: (minor); chore:, docs: e ci: não sobem a versão.
 ```
 
 O aviso **nunca bloqueia**. Se a mudança era só manutenção, pode aceitar e aprovar. Se você quer

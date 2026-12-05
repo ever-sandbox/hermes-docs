@@ -168,8 +168,9 @@ autor nem tenha participado da mudança. Veja [aprovar uma produção](../guias/
 !!! warning "Versão já liberada (REL003)"
     Desde a v0.36.0, a candidata e o PR de produção avisam quando um target leva uma imagem nova com
     uma versão que **já foi liberada** (a tag `<alvo>/vX.Y.Z` existe em outro commit). Isso acontece
-    quando só entraram commits `chore:`, `docs:` ou `ci:`: a imagem mudou, a versão não. Esse target
-    vai para produção sem tag nem Release. O aviso não bloqueia; para gerar versão nova, o próximo
+    quando só entraram commits `chore:`, `docs:` ou `ci:`: a imagem mudou, a versão não. Desde a
+    v0.37.0, esse target vai para produção como reconstrução `X.Y.Z+build.N`, com tag e Release
+    próprios (antes ia sem tag nem Release). O aviso não bloqueia; para gerar versão nova, o próximo
     PR do target usa `fix:` ou `feat:`. Veja [SemVer por target](semver-por-target.md#a-versao-nao-subiu-o-aviso-rel003).
 
 !!! note "Produção congelada"
