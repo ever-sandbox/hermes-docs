@@ -42,6 +42,19 @@ repositório atrasado para.
 5. Suba o `engine.ref` do `hermes-org.yml` e rode `hermes setup org acme --config hermes-org.yml --apply`.
 6. Só então use os campos novos na org.
 
+### Subindo para a v0.37.0
+
+Nenhuma configuração nova. Os callers **não mudam**: só a versão (a tag no `uses:`, o `engine-ref`
+e o `engine.ref` do `hermes.yml`). Atualize os repositórios e o `engine.ref` da org na ordem de
+sempre. O que muda:
+
+| O que muda | O que fazer |
+|---|---|
+| Imagem reconstruída sem subir a versão (só `chore:`) agora ganha tag `<alvo>/vX.Y.Z+build.N`, etiqueta `vX.Y.Z_build.N` na imagem e Release próprio. Antes ia para produção sem tag nem Release. O aviso `REL003` passa a dizer o número da reconstrução | Nada. A tag original não muda e as tags `+build` não contam na próxima versão. Se alguma automação sua lê as tags do repositório, confira se ela aceita o `+build.N`. Veja [SemVer por target](../explicacao/semver-por-target.md#a-versao-nao-subiu-o-aviso-rel003) |
+
+Para voltar à v0.36.0, reverta o PR da atualização inteiro, como sempre. As tags e Releases
+`+build` já criados ficam.
+
 ### Subindo para a v0.36.0
 
 Nenhuma configuração nova. Os callers **não mudam**: só a versão (a tag no `uses:`, o `engine-ref`
