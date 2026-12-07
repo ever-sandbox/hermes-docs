@@ -17,6 +17,7 @@ auditável. Você cuida do código; o Hermes cuida da entrega.</p>
 
 [Comece aqui](comece-aqui/index.md){ .md-button .md-button--primary }
 [Seu primeiro dia](comece-aqui/primeiro-dia.md){ .md-button }
+[Só para devs](https://ever-sandbox.github.io/hermes-docs/dev/){ .md-button }
 
 </div>
 
@@ -26,6 +27,11 @@ auditável. Você cuida do código; o Hermes cuida da entrega.</p>
 O Hermes leva o seu código do pull request até a produção. Você escreve o código e abre o PR.
 O Hermes testa, constrói a imagem e prepara a entrega em cada ambiente. As pessoas certas só
 entram para revisar e aprovar.
+
+!!! tip "Desenvolve num monorepo e só quer o essencial?"
+    O site [Hermes para desenvolvedores](https://ever-sandbox.github.io/hermes-docs/dev/) explica
+    só o seu lado: o monorepo e os targets, o que é construído, os gates e o que fazer quando o
+    `Hermes CI` fica vermelho.
 
 Você não precisa saber DevOps para usar o Hermes. Precisa saber três coisas:
 

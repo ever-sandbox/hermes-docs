@@ -1,0 +1,50 @@
+# Hermes CI vermelho
+
+Comece pelo **comentário do Hermes** no PR: cada problema tem um código e uma dica. Esta página
+cobre os que mais aparecem para quem desenvolve.
+
+```mermaid
+flowchart TD
+    A["Hermes CI vermelho"] --> B["Abra o comentário<br/>do Hermes no PR"]
+    B --> C{"Qual código?"}
+    C -->|CMT001| D["Corrija o título do PR"]
+    C -->|TST001| E["Rode o teste do target<br/>na sua máquina"]
+    C -->|BLD001| F["docker build na raiz"]
+    C -->|SEC001| G["Tire o segredo<br/>e revogue"]
+    C -->|outro| H["Tabela abaixo"]
+```
+
+## Os mais comuns
+
+| Código | O que quer dizer | O que fazer |
+|---|---|---|
+| `CMT001` | O título do PR não segue o padrão | Edite o título: `fix(loja-api): corrige o frete`. Veja [o padrão](dia-a-dia.md#2-escreva-o-titulo-do-pr-no-padrao) |
+| `TST001` | O build ou os testes de um target falharam | Abra o log do gate `test` do target e rode o [mesmo comando](build.md#2-o-que-roda-em-cada-target) na sua máquina |
+| `TST001` num target que você não mexeu | Um push anterior não entregou esse target, e o Hermes o pegou de volta | Corrija o target. Até lá, os pushes da `main` reprovam |
+| `BLD001` | A imagem não constrói | `docker build -f <pasta do target>/Dockerfile .` na raiz |
+| `SEC001` | Há um segredo no código | Tire o segredo e **revogue a credencial**. Não tem waiver |
+| `SAS001` | O Semgrep achou um padrão inseguro | Corrija; se for falso positivo, peça um [waiver](gates.md#quando-o-gate-reclama-de-algo-que-nao-da-para-corrigir-agora) |
+| `VUL001` | Uma dependência tem vulnerabilidade grave | Suba a versão da dependência |
+| `SCA001` | Uma dependência tem licença proibida | Troque a dependência ou fale com o time de plataforma |
+| `CFG001` | O `hermes.yml` tem campo errado | Compare com a [referência](https://ever-sandbox.github.io/hermes-docs/referencia/hermes-yml/) |
+| `CFG012` | Target com `Dockerfile` sem a base do Kustomize | Crie `infra/kubernetes/kustomize/<ID>/base/` |
+| `GOV008` | Waiver no mesmo PR do código | Mande o waiver num PR separado, antes |
+| `GOV009` | O PR baixa o nível ou o modo de segurança | Não dá para baixar num PR |
+| `GOV010` | O PR afrouxa o ciclo do `hermes.yml` | Peça a revisão de um aprovador da org |
+| `INF001` | Uma ferramenta não conseguiu rodar (GitHub, registry ou rede fora) | Não é o seu código. Rode o job de novo |
+
+## Avisos que não bloqueiam
+
+| Código | O que quer dizer |
+|---|---|
+| `REL003` | A versão do target já foi liberada; esta entrega vira uma reconstrução `+build.N` |
+| `CAC001` | A imagem foi reconstruída porque não havia prova da anterior. Normal de vez em quando |
+| `ENG001` | Um gate do seu nível ainda não é executado pelo Hermes |
+
+## Ainda travado?
+
+- Rode `hermes doctor` e `hermes plan --base origin/main --why` na sua máquina.
+- A lista completa de códigos está em
+  [Regras](https://ever-sandbox.github.io/hermes-docs/referencia/regras/).
+- O guia longo de diagnóstico está em
+  [Diagnosticar o Hermes CI](https://ever-sandbox.github.io/hermes-docs/guias/diagnosticar-hermes-ci/).
