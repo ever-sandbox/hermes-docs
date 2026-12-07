@@ -89,7 +89,7 @@ privado, configure antes o App Leitura (passo 5 e passo 9).
 version: 1
 engine:
   repo: acme/hermes-engine
-  ref: hermes/v0.37.0
+  ref: hermes/v0.38.1
 registry: ghcr.io/acme
 runner: ubuntu-latest
 aprovadores_padrao: [ana, beto]     # logins; troque por um time (acme*plataforma) depois do App Leitura
@@ -122,7 +122,7 @@ governanca:
 Olhe o plano primeiro. Sem `--apply`, nada muda:
 
 ```bash
-uv tool install git+https://github.com/acme/hermes-engine@hermes/v0.37.0
+uv tool install git+https://github.com/acme/hermes-engine@hermes/v0.38.1
 export GH_TOKEN=$(gh auth token)
 hermes setup org acme --config hermes-org.yml
 hermes setup org acme --config hermes-org.yml --apply
@@ -199,7 +199,7 @@ mostra se proteção, aprovação e liberação estão certas.
 Teste também o que **não** pode passar:
 
 - `ana` aprovando a produção que ela mesma pediu: o `Hermes CI` não fica verde (`PRD001`; desde a
-  v0.38.0, ele fica pendente com `aguardando aprovação`, em vez de vermelho).
+  v0.38.1, ele fica pendente com `aguardando aprovação`, em vez de vermelho).
 - Um PR que afrouxa o `ciclo` do `hermes.yml` sem revisão de `aprovadores_padrao`: `GOV010`.
 
 Detalhes em [Aprovar uma produção](aprovar-producao.md).

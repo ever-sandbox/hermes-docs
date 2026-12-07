@@ -140,7 +140,7 @@ Como fazer: [Seu primeiro dia](primeiro-dia.md).
   no PR, atualizado a cada push, com o veredito, cada bloqueio com o **como corrigir**, os
   gates e a versão prevista. O mesmo conteúdo está no resumo do job (botão **Details**). Veja
   [como ler o comentário](../guias/diagnosticar-hermes-ci.md#como-ler-o-comentario-do-hermes-no-seu-pr).
-  Desde a v0.38.0, cada gate roda no seu próprio job, visível na lista de checks do PR
+  Desde a v0.38.1, cada gate roda no seu próprio job, visível na lista de checks do PR
   (`hermes / Segredos`, por exemplo), com o log inteiro dele. Veja
   [Entendendo o vermelho do Hermes](../guias/entender-o-vermelho.md).
 - **O que me bloqueia:** check vermelho. Veja
@@ -243,7 +243,7 @@ de `homolog`.
   - A candidata só lista os serviços cuja imagem é diferente da que está em `prod`.
   - As imagens ganham as etiquetas `rc.3` e `v1.4.0-rc.3`.
 - **O que me bloqueia:** o achado `ACE001` deixa o `Hermes CI` vermelho até alguém que pode
-  aceitar aprovar o PR (desde a v0.38.0, pendente, amarelo, com `aguardando aprovação`: nada a
+  aceitar aprovar o PR (desde a v0.38.1, pendente, amarelo, com `aguardando aprovação`: nada a
   corrigir, mas o merge continua travado). **O autor do PR não conta**, nem quem
   [participou da mudança](../guias/aprovar-producao.md#quatro-olhos-quem-conta).
 - **Como avançar:** o QA valida em `homolog`, clica em **Approve** na revisão e faz o merge.
@@ -257,7 +257,7 @@ A descrição do PR da candidata diz tudo o que o QA precisa: o caminho, as etiq
 aceite e as imagens. No Markdown, ela fica assim (no GitHub, aparece formatada):
 
 ```markdown
-<h3><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.37.0/assets/hermes-icon.png" width="26" height="26" align="top" alt="Hermes"> Hermes · Candidata 3 para prod</h3>
+<h3><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.38.1/assets/hermes-icon.png" width="26" height="26" align="top" alt="Hermes"> Hermes · Candidata 3 para prod</h3>
 <sub><b>ACME</b> · foto congelada do que vai para produção</sub>
 
 > [!IMPORTANT]
@@ -288,7 +288,7 @@ ghcr.io/acme/loja-api@sha256:e6209169297c7e74f184bab25c881fa46f381f244199499b304
 </details>
 
 ---
-<sub><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.37.0/assets/hermes-icon.png" width="14" height="14" align="top" alt="Hermes"> Hermes v0.37.0 · ACME · <a href="https://github.com/acme/loja/actions/runs/123456789">execução</a> · <a href="https://docs.acme.example.com/hermes/">documentação</a> · aberto automaticamente: não edite os arquivos deste PR à mão</sub>
+<sub><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.38.1/assets/hermes-icon.png" width="14" height="14" align="top" alt="Hermes"> Hermes v0.38.1 · ACME · <a href="https://github.com/acme/loja/actions/runs/123456789">execução</a> · <a href="https://docs.acme.example.com/hermes/">documentação</a> · aberto automaticamente: não edite os arquivos deste PR à mão</sub>
 ```
 
 O cabeçalho mostra que é o Hermes e de qual organização. A caixa **IMPORTANT** diz o que se

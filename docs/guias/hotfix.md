@@ -186,7 +186,7 @@ avisar no canal do time.
   está indo, inclusive o que já estava na `main` e ainda não tinha chegado a produção
   ([quatro olhos](aprovar-producao.md#quatro-olhos-quem-conta)). A org pode mudar o rigor.
 
-Enquanto falta a aprovação, o `Hermes CI` fica vermelho com `HOT006` (desde a v0.38.0, pendente,
+Enquanto falta a aprovação, o `Hermes CI` fica vermelho com `HOT006` (desde a v0.38.1, pendente,
 com `aguardando aprovação (HOT006)`; o merge continua travado). Depois da revisão, ele é
 reavaliado sozinho. Neste PR, a aprovação de hotfix **substitui** o `PRD001`: não é preciso
 candidata nem aceite.

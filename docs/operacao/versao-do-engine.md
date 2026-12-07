@@ -42,6 +42,20 @@ repositório atrasado para.
 5. Suba o `engine.ref` do `hermes-org.yml` e rode `hermes setup org acme --config hermes-org.yml --apply`.
 6. Só então use os campos novos na org.
 
+### Subindo para a v0.38.1
+
+Nenhuma configuração nova. Os callers **não mudam**: só a versão (a tag no `uses:`, o `engine-ref`
+e o `engine.ref` do `hermes.yml`). **Pule a v0.38.0**: a tag saiu anotada e nenhum job consegue
+baixar o engine. A v0.38.1 tem o mesmo conteúdo. O que muda:
+
+| O que muda | O que fazer |
+|---|---|
+| Cada gate roda no seu job (`hermes / Política`, `hermes / Segredos`, `hermes / Build e testes`...), com resumo, log inteiro e anotações na linha do arquivo. O job `plano e gates` não existe mais ([ADR 0032](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0032-um-job-por-gate.md)) | Nada. O check obrigatório continua `Hermes CI`. Se alguma automação sua esperava o job `plano e gates` ou o artefato só dele, use o artefato `hermes-report` (mesmo contrato). Veja [Entendendo o vermelho](../guias/entender-o-vermelho.md) |
+| O status `Hermes CI` diz o gate e a regra (`1 gate falhou: Segredos (SEC001)`) e fica *pending* quando só falta aprovação (PRD001, ACE001, HOT006, GOV010) | Nada: o merge continua bloqueado até o `success` |
+| Mais jobs por execução: cada um sobe o próprio Dagger (cerca de 30 a 60 s a mais por job, em paralelo) | Se a org usa runner próprio ou tem limite de minutos, acompanhe o consumo na primeira semana |
+
+Para voltar à v0.37.0, reverta o PR da atualização inteiro, como sempre.
+
 ### Subindo para a v0.37.0
 
 Nenhuma configuração nova. Os callers **não mudam**: só a versão (a tag no `uses:`, o `engine-ref`

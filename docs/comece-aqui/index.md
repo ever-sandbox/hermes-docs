@@ -63,11 +63,11 @@ do PR, junto com os outros checks.
 
 - **Verde:** pode fazer o merge.
 - **Vermelho:** o merge fica bloqueado. O resumo do check diz o que falhou e como corrigir.
-- **Amarelo:** ainda rodando, ou (desde a v0.38.0) esperando a aprovação de alguém. O merge
+- **Amarelo:** ainda rodando, ou (desde a v0.38.1) esperando a aprovação de alguém. O merge
   também fica bloqueado.
 
 É o **único** check obrigatório. Os outros que aparecem são detalhes; o `Hermes CI` junta tudo
-num veredito só. Desde a v0.38.0, cada verificação (gate) aparece como um check próprio, como
+num veredito só. Desde a v0.38.1, cada verificação (gate) aparece como um check próprio, como
 `hermes / Segredos`, com o log só dela. Veja
 [Entendendo o vermelho do Hermes](../guias/entender-o-vermelho.md).
 
