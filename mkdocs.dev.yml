@@ -1,0 +1,24 @@
+# Site só para desenvolvedores (GitHub Pages, em /dev/). Herda o mkdocs.site.yml (tema, extensões,
+# diagramas) e troca a pasta, o endereço e a navegação. Os arquivos de estilo e ícone em dev/ são
+# links para os de docs/.
+#
+#   mkdocs serve -f mkdocs.dev.yml
+#   mkdocs build --strict -f mkdocs.dev.yml     # gera ./site/dev
+INHERIT: mkdocs.site.yml
+
+site_name: Hermes para desenvolvedores
+site_description: O Hermes para quem desenvolve num monorepo de produto. Monorepo, build, gates e o caminho até produção.
+site_url: https://ever-sandbox.github.io/hermes-docs/dev/
+docs_dir: dev
+site_dir: site/dev
+edit_uri: edit/main/dev/
+
+nav:
+  - Início: index.md
+  - Seu monorepo: monorepo.md
+  - Seu dia a dia: dia-a-dia.md
+  - O que é construído: build.md
+  - Gates: gates.md
+  - Do merge à produção: ate-producao.md
+  - Hermes CI vermelho: ci-vermelho.md
+  - Glossário: glossario.md

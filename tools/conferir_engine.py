@@ -99,11 +99,17 @@ def pendencias(docs: Path, esperado: dict[str, Any]) -> list[str]:
             for c in campos
             if not re.search(rf"(?<![\w-]){re.escape(c)}(?![\w-])", codigo)
         ]
-    for arquivo in sorted(docs.rglob("*.md")):
+    return faltas + versoes(docs, esperado["ref"])
+
+
+def versoes(pasta: Path, ref: str) -> list[str]:
+    """Exemplos que citam outra versão do engine (``docs/`` e o site dos devs, ``dev/``)."""
+    faltas: list[str] = []
+    for arquivo in sorted(pasta.rglob("*.md")):
         usadas = set(_VERSAO_EM_USO.findall(arquivo.read_text(encoding="utf-8")))
         faltas += [
-            f"{arquivo.relative_to(docs)}: exemplo na {v}, a documentação descreve a {esperado['ref']}"
-            for v in sorted(usadas - {esperado["ref"]})
+            f"{arquivo.relative_to(pasta.parent)}: exemplo na {v}, a documentação descreve a {ref}"
+            for v in sorted(usadas - {ref})
         ]
     return faltas
 
@@ -143,7 +149,8 @@ def main(argv: list[str] | None = None) -> int:
     gravado = json.loads(INVENTARIO.read_text(encoding="utf-8")) if INVENTARIO.exists() else {}
     if args.acao == "verificar":
         return _mostrar(
-            f"documentação x engine {gravado['ref']}", pendencias(RAIZ / "docs", gravado)
+            f"documentação x engine {gravado['ref']}",
+            pendencias(RAIZ / "docs", gravado) + versoes(RAIZ / "dev", gravado["ref"]),
         )
     if args.acao == "ref":
         saida = os.environ.get("GITHUB_OUTPUT")
