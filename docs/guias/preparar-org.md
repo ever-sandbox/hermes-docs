@@ -198,7 +198,8 @@ mostra se proteção, aprovação e liberação estão certas.
 
 Teste também o que **não** pode passar:
 
-- `ana` aprovando a produção que ela mesma pediu: o `Hermes CI` fica vermelho (`PRD001`).
+- `ana` aprovando a produção que ela mesma pediu: o `Hermes CI` não fica verde (`PRD001`; desde a
+  v0.38.0, ele fica pendente com `aguardando aprovação`, em vez de vermelho).
 - Um PR que afrouxa o `ciclo` do `hermes.yml` sem revisão de `aprovadores_padrao`: `GOV010`.
 
 Detalhes em [Aprovar uma produção](aprovar-producao.md).

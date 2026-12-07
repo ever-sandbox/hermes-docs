@@ -275,6 +275,12 @@ muda. Veja
 O único [check](#check) obrigatório para fazer merge. Fica verde só se tudo o que o plano exigia
 rodou e passou. Se não aparecer, o merge continua travado. Ninguém tem bypass.
 
+Desde a v0.38.0, cada gate roda num job próprio (`hermes / Segredos`, `hermes / Build e testes`...),
+que aparece na lista de checks do PR, mas o merge depende só do `Hermes CI`. A descrição dele diz o
+gate e a regra que falharam (`1 gate falhou: Segredos (SEC001)`) e fica amarela (pendente), não
+vermelha, quando só falta uma aprovação. Veja
+[Entendendo o vermelho do Hermes](../guias/entender-o-vermelho.md).
+
 ## HERMES_PAT
 
 O secret da org com o token pessoal que o Hermes usa como **reserva** para abrir PRs, criar tags e

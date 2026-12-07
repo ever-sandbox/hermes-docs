@@ -61,6 +61,9 @@ Em todo PR, o Hermes deixa **um comentário** e o check **`Hermes CI`**. O comen
 - o resultado de cada [gate](gates.md);
 - os problemas, cada um com um código (`TST001`, `CMT001`...) e o que fazer.
 
+Cada gate também aparece como um check próprio na lista do PR (`hermes / Segredos`, por exemplo),
+com o log inteiro dele. Veja [Hermes CI vermelho](ci-vermelho.md#onde-olhar).
+
 O `Hermes CI` é o **único check obrigatório**. Sem ele verde, o merge não acontece, nem para admin.
 
 ## 4. Peça a revisão e faça o merge

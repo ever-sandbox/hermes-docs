@@ -153,6 +153,7 @@ PR com o resultado. A cada push, ele atualiza o mesmo comentário (não enche o 
 flowchart TD
     A["Check Hermes CI"] --> B{"Cor?"}
     B -- "amarelo (rodando)" --> W["Espere terminar"]
+    B -- "amarelo (aguardando aprovação)" --> AP["Peça a aprovação:<br/>nada a corrigir"]
     B -- "verde" --> OK["Pode fazer o merge"]
     B -- "vermelho" --> R["Leia o comentário do Hermes<br/>no PR"]
     R --> S["Tabela de bloqueios:<br/>o que falhou e como corrigir"]
@@ -194,7 +195,14 @@ O que cada parte diz:
 O mesmo conteúdo está no resumo do check (clique em **Details**). Os detalhes estão em
 [como ler o comentário do Hermes](../guias/diagnosticar-hermes-ci.md#como-ler-o-comentario-do-hermes-no-seu-pr).
 
-Ficou vermelho? Siga [Diagnosticar o Hermes CI vermelho](../guias/diagnosticar-hermes-ci.md).
+Desde a v0.38.0, cada gate também aparece como um check próprio na lista do PR (`hermes / Política`,
+`hermes / Segredos`, `hermes / Build e testes`...). O que falhou fica com ❌, e a descrição do
+`Hermes CI` já diz qual gate e qual regra, por exemplo `1 gate falhou: Segredos (SEC001)`.
+
+Ficou vermelho? Comece por [Entendendo o vermelho do Hermes](../guias/entender-o-vermelho.md): ele
+mostra onde clicar e como saber se o problema é do seu código, da infraestrutura ou só espera de
+alguém. A lista completa de códigos está em
+[Diagnosticar o Hermes CI vermelho](../guias/diagnosticar-hermes-ci.md).
 
 !!! tip "Não precisa abrir outro PR"
     Para corrigir, faça um novo commit na mesma branch e dê push. O check roda de novo

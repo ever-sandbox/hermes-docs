@@ -17,7 +17,8 @@ hermes --version
 | `hermes plan` | Diz quais targets rodam, em que ordem e por quê |
 | `hermes init` | Cria os arquivos do Hermes no repositório, sem sobrescrever nada |
 | `hermes doctor` | Checklist local: git, contratos, caller, targets, padrão, kustomize |
-| `hermes ci` | Ciclo completo de uma execução de CI; grava `hermes-report.json` e o resumo |
+| `hermes ci` | Ciclo completo de uma execução de CI; grava `hermes-report.json` e o resumo. Com `--gate`, só as regras ou um gate (desde a v0.38.0) |
+| `hermes relatorio juntar` | No job Relatório: junta as partes de cada job de gate num `hermes-report.json` (desde a v0.38.0) |
 | `hermes leitura` | No CI, com `.github` privado ou aprovador por time: lê o `hermes-org.yml` e os times com o App Leitura, antes do código do PR, e revoga o token (desde a v0.34.0) |
 | `hermes assinar` | Assina as imagens do relatório, num job próprio (desde a v0.32.0) |
 | `hermes promote` | Abre o PR de promoção/candidata/produção, roda o smoke e libera versões; com `--ambiente`, abre sob demanda |
@@ -130,7 +131,7 @@ Sai com 2 se alguma verificação bloqueante falhar.
 
 ```
 hermes ci [--report F] [--engine-ref R] [--org hermes-org.yml] [--execute] [--registry R]
-          [--repo DIR] [--base REV] [--head REV]
+          [--gate G] [--repo DIR] [--base REV] [--head REV]
 ```
 
 | Flag | Padrão | Descrição |
@@ -140,6 +141,7 @@ hermes ci [--report F] [--engine-ref R] [--org hermes-org.yml] [--execute] [--re
 | `--org` | — | `hermes-org.yml` local. No CI, sem a flag, lê `<org>/.github:hermes-org.yml` |
 | `--execute` | — | Roda testes e scans em contêiner (Dagger) |
 | `--registry` | — | Prefixo das imagens. Só publica em push confiável no branch padrão |
+| `--gate` | — | Desde a v0.38.0. `politica`: avalia só as regras, o plano e as versões, e grava a saída `gates` (os jobs de gate que rodam). `secrets`, `sast`, `vulnerability`, `sca`, `sbom`, `test`, `signature` ou `build`: roda só esse gate, com o log inteiro em grupos e anotações na linha. Sem a flag, tudo num processo só, como antes |
 | `--base`, `--head` | — | Só local: base e head da comparação |
 
 No CI, lê o evento das variáveis `GITHUB_*`. Grava o resumo em `GITHUB_STEP_SUMMARY` (ou na saída
@@ -162,11 +164,23 @@ PR, ou feche e reabra.
 hermes leitura
 ```
 
-Desde a v0.34.0. Só no CI, no job de plano e gates, **antes** do checkout do código do PR: lê o
+Desde a v0.34.0. Só no CI, no job de plano e gates (desde a v0.38.0, na Política e em cada job de gate), **antes** do checkout do código do PR: lê o
 `hermes-org.yml` e os membros dos times com o token do App Hermes Leitura (`HERMES_TOKEN_LEITURA`),
 grava o resultado num arquivo da execução e revoga o token. O `hermes ci` lê esse arquivo e nunca
 recebe o token nem a chave. Você não roda este comando à mão: o workflow `ci.yml` já o chama. Veja
 [`.github` privado](../guias/configurar-apps.md#github-privado).
+
+## `hermes relatorio juntar`
+
+```
+hermes relatorio juntar [--partes DIR] [--report F]
+```
+
+Desde a v0.38.0. Só no CI, no job **Relatório**: junta os `hermes-report-<job>.json` que cada job de
+gate deixou na pasta num `hermes-report.json`, com o contrato de sempre. Cada gate leva os achados
+dele e a duração (`seconds`). A variável `HERMES_GATES` diz quais gates eram esperados: um gate sem
+parte (job cancelado ou morto) vira `INF001`, nunca aprovação. Sai com o código do relatório
+juntado. Não roda código do PR. Você não roda este comando à mão.
 
 ## `hermes promote`
 
@@ -279,6 +293,12 @@ Lê `NEEDS_JSON` (o `toJSON(needs)` do Actions) e publica o commit status de con
 `assinar` e `entrega` num evento que não entrega nada (um PR, por exemplo), que precisam estar
 pulados. Desde a v0.32.0, um PR para uma branch que não é a padrão roda os gates, mas não publica o
 `Hermes CI`. Em linha de manutenção ligada, publica também `Hermes Linha`.
+
+Desde a v0.38.0, com o relatório da execução, a descrição diz o gate e a regra, por exemplo
+`1 gate falhou: Segredos (SEC001)`, e começa com `infraestrutura, rode de novo:` quando a falha é de
+infraestrutura. Quando o único motivo é esperar alguém (`PRD001`, `ACE001`, `HOT006`, `GOV010`), o
+estado fica `pending` com `aguardando aprovação`, e não `failure`. Veja
+[Entendendo o vermelho do Hermes](../guias/entender-o-vermelho.md).
 
 ## `hermes comment`
 

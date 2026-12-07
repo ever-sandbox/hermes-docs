@@ -140,6 +140,9 @@ Como fazer: [Seu primeiro dia](primeiro-dia.md).
   no PR, atualizado a cada push, com o veredito, cada bloqueio com o **como corrigir**, os
   gates e a versão prevista. O mesmo conteúdo está no resumo do job (botão **Details**). Veja
   [como ler o comentário](../guias/diagnosticar-hermes-ci.md#como-ler-o-comentario-do-hermes-no-seu-pr).
+  Desde a v0.38.0, cada gate roda no seu próprio job, visível na lista de checks do PR
+  (`hermes / Segredos`, por exemplo), com o log inteiro dele. Veja
+  [Entendendo o vermelho do Hermes](../guias/entender-o-vermelho.md).
 - **O que me bloqueia:** check vermelho. Veja
   [Diagnosticar o Hermes CI vermelho](../guias/diagnosticar-hermes-ci.md). Se for o `CMT001`,
   basta editar o título do PR: o check roda de novo sozinho. Se for o `BLD001`, o build da
@@ -240,7 +243,8 @@ de `homolog`.
   - A candidata só lista os serviços cuja imagem é diferente da que está em `prod`.
   - As imagens ganham as etiquetas `rc.3` e `v1.4.0-rc.3`.
 - **O que me bloqueia:** o achado `ACE001` deixa o `Hermes CI` vermelho até alguém que pode
-  aceitar aprovar o PR. **O autor do PR não conta**, nem quem
+  aceitar aprovar o PR (desde a v0.38.0, pendente, amarelo, com `aguardando aprovação`: nada a
+  corrigir, mas o merge continua travado). **O autor do PR não conta**, nem quem
   [participou da mudança](../guias/aprovar-producao.md#quatro-olhos-quem-conta).
 - **Como avançar:** o QA valida em `homolog`, clica em **Approve** na revisão e faz o merge.
 - **Um aviso que pode aparecer:** a caixa **"Versão já liberada (REL003)"**, desde a v0.36.0. Quer

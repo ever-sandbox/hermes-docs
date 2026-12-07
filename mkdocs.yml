@@ -65,6 +65,7 @@ nav:
       - Corrigir só a versão em produção: guias/linha-de-manutencao.md
       - Ver o deploy num cluster local: guias/cluster-local.md
       - Pedir um waiver: guias/waivers.md
+      - Entendendo o vermelho do Hermes: guias/entender-o-vermelho.md
       - Diagnosticar o Hermes CI vermelho: guias/diagnosticar-hermes-ci.md
       - Ler o portal: guias/ler-portal.md
       - Receber avisos no Teams: guias/teams.md

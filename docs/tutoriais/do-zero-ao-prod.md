@@ -463,6 +463,9 @@ O caller dispara o workflow do engine, que roda `hermes ci`.
     No PR você vê:
 
     - o check **`Hermes CI`**, o único que importa para o merge;
+    - desde a v0.38.0, um check por gate (`hermes / Política`, `hermes / Segredos`...), cada um
+      com o resumo e o log inteiro dele. Eles ajudam a achar um erro, mas o merge depende só do
+      `Hermes CI` (veja [Entendendo o vermelho do Hermes](../guias/entender-o-vermelho.md));
     - o **comentário do Hermes** no PR (o mesmo conteúdo do resumo do job) com o veredito, os
       gates, o plano e os achados, cada um com "como corrigir";
     - o achado informativo `GOV001`: a base ainda não tem `hermes.yml`, então vale o do PR. Isso só
@@ -670,8 +673,9 @@ changes → Approve**). O caller escuta `pull_request_review`, então o `Hermes 
 sozinho e fica verde. Faça o merge.
 
 !!! success "✅ Checkpoint"
-    Antes da aprovação, o `Hermes CI` do PR da candidata está vermelho com `ACE001`. Depois da
-    aprovação, fica verde sem você rodar nada.
+    Antes da aprovação, o `Hermes CI` do PR da candidata está vermelho com `ACE001` (desde a
+    v0.38.0, fica pendente, amarelo, com `aguardando aprovação (ACE001)`: nada a corrigir, só
+    falta a aprovação). Depois da aprovação, fica verde sem você rodar nada.
 
 !!! info "Fechar é reprovar"
     Fechar o PR da candidata sem merge é reprovar a candidata. Se uma candidata nova chegar antes
