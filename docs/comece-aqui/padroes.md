@@ -75,7 +75,7 @@ PRs). Ninguém precisa lembrar de "subir a versão" à mão, e ninguém erra o n
 | `style` | Formatação, sem mudar lógica | **PATCH**, se mudou arquivo do target |
 | `revert` | Desfaz um commit anterior | **PATCH**, se mudou arquivo do target |
 
-!!! info "Mudou arquivo do target, a versão sobe (desde a v0.39.0)"
+!!! info "Mudou arquivo do target, a versão sobe (desde a v0.40.0)"
     **Uma versão é um conteúdo só.** Se um arquivo do target mudou, a versão sobe pelo menos
     PATCH, seja qual for o tipo. Um `chore(loja-api): atualiza a imagem base` muda a imagem, então
     gera a `1.4.1`. Só a documentação do target (`docs/`, `mkdocs.yml` e `catalog-info.yaml` no
@@ -119,7 +119,7 @@ Quando um commit toca mais de um target, o Hermes decide **target por target**, 
 3. Se não há escopo (ou o escopo não é um target, como `fix(deps)`), o tipo vale para todos.
 4. Um target tocado, mas fora dos escopos, ganha `patch`.
 
-Desde a v0.39.0, um target cujo arquivo mudou sobe **pelo menos `patch`**, mesmo com
+Desde a v0.40.0, um target cujo arquivo mudou sobe **pelo menos `patch`**, mesmo com
 `Versao: <alvo>=nenhuma`. O rodapé serve para pedir **mais** que isso.
 
 Exemplo: você criou o cupom na `loja-api` e, para isso, acrescentou uma função nova na
@@ -408,7 +408,7 @@ Regras práticas:
   [hash de conteúdo](../explicacao/cache-por-conteudo.md): mudar só esses arquivos pode testar o
   target de novo, mas a imagem vem do cache e a versão **não sobe**. O resto da pasta do target,
   inclusive o `README.md` e um `docs/` dentro de `src/`, continua contando: mudar um desses
-  arquivos gera uma imagem nova e, desde a v0.39.0, sobe a versão pelo menos PATCH, mesmo num
+  arquivos gera uma imagem nova e, desde a v0.40.0, sobe a versão pelo menos PATCH, mesmo num
   commit `docs`.
 
 ### Se eu não seguir
@@ -459,7 +459,7 @@ alvos:
     loja-api: {porta: 8080, caminho: /health, contem: ok}
 
 engine:
-  ref: hermes/v0.39.0         # sempre uma versão fixa
+  ref: hermes/v0.40.0         # sempre uma versão fixa
 ```
 
 ### O que você pode e o que não pode mudar

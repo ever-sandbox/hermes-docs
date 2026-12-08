@@ -117,7 +117,7 @@ ACME · PR #210 · commit a1b2c3d
   Próximo passo: merge manual do PR #212 (qualquer pessoa com acesso
   de escrita).
 ─────────────────────────────────────────────
-Hermes v0.39.0 · ACME · execução · documentação · atualizado pelo
+Hermes v0.40.0 · ACME · execução · documentação · atualizado pelo
 Hermes a cada etapa da entrega
 ```
 
@@ -217,7 +217,7 @@ flowchart LR
 | Merge do PR de prod | `v1.4.0` | "Esta é a versão 1.4.0, liberada em produção" |
 
 Para uma pessoa, só duas etiquetas importam: `v1.4.0-rc.3` (candidata) e `v1.4.0` (liberada).
-Desde a v0.39.0, o Hermes não grava mais `1.4.0-build...` nem `rc.3` sozinho.
+Desde a v0.40.0, o Hermes não grava mais `1.4.0-build...` nem `rc.3` sozinho.
 
 Três regras resumem tudo:
 
@@ -259,7 +259,7 @@ Como fazer: [Seu primeiro dia](primeiro-dia.md).
   no PR, atualizado a cada push, com o veredito, cada bloqueio com o **como corrigir**, os
   gates e a versão prevista. O mesmo conteúdo está no resumo do job (botão **Details**). Veja
   [como ler o comentário](../guias/diagnosticar-hermes-ci.md#como-ler-o-comentario-do-hermes-no-seu-pr).
-  Desde a v0.39.0, cada gate roda no seu próprio job, visível na lista de checks do PR
+  Desde a v0.40.0, cada gate roda no seu próprio job, visível na lista de checks do PR
   (`hermes / Segredos`, por exemplo), com o log inteiro dele. Veja
   [Entendendo o vermelho do Hermes](../guias/entender-o-vermelho.md).
 - **O que me bloqueia:** check vermelho. Veja
@@ -376,12 +376,12 @@ de `homolog`.
   - A candidata só lista os serviços cuja imagem é diferente da que está em `prod`.
   - As imagens ganham a etiqueta `v1.4.0-rc.3`.
 - **O que me bloqueia:** o achado `ACE001` deixa o `Hermes CI` vermelho até alguém que pode
-  aceitar aprovar o PR (desde a v0.39.0, pendente, amarelo, com `aguardando aprovação`: nada a
+  aceitar aprovar o PR (desde a v0.40.0, pendente, amarelo, com `aguardando aprovação`: nada a
   corrigir, mas o merge continua travado). **O autor do PR não conta**, nem quem
   [participou da mudança](../guias/aprovar-producao.md#quatro-olhos-quem-conta).
 - **Como avançar:** o QA valida em `homolog`, clica em **Approve** na revisão e faz o merge.
 - **Uma caixa que pode aparecer:** **"Versão já liberada (REL003)"**. Quer dizer que a versão do
-  serviço já tem tag em outro commit. Desde a v0.39.0, o Hermes compara o conteúdo. Se é o
+  serviço já tem tag em outro commit. Desde a v0.40.0, o Hermes compara o conteúdo. Se é o
   **mesmo** (a imagem só foi reconstruída), a caixa diz que ele vai como imagem reconstruída da
   mesma versão, sem tag nem Release novos. Se é **outro**, vem o aviso `REL003`: na liberação, o
   serviço recebe a **próxima versão livre** (por exemplo `1.4.1`). Nenhum dos dois bloqueia
@@ -393,7 +393,7 @@ que vai entrar) e, no fim, **O que acontece**: quem aceita, o que vem depois do 
 reprovar. No Markdown, ela fica assim (no GitHub, aparece formatada):
 
 ```markdown
-<h3><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.39.0/assets/hermes-icon.png" width="26" height="26" align="top" alt="Hermes"> Hermes · Candidata 3 para prod</h3>
+<h3><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.40.0/assets/hermes-icon.png" width="26" height="26" align="top" alt="Hermes"> Hermes · Candidata 3 para prod</h3>
 <sub><b>ACME</b> · foto congelada do que vai para produção</sub>
 
 > [!IMPORTANT]
@@ -434,7 +434,7 @@ ghcr.io/acme/loja-api@sha256:e6209169297c7e74f184bab25c881fa46f381f244199499b304
 | Para voltar atrás | feche o PR para reprovar: nada muda em `prod` |
 
 ---
-<sub><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.39.0/assets/hermes-icon.png" width="14" height="14" align="top" alt="Hermes"> Hermes v0.39.0 · ACME · <a href="https://github.com/acme/loja/actions/runs/123456789">execução</a> · <a href="https://docs.acme.example.com/hermes/">documentação</a> · aberto automaticamente: não edite os arquivos deste PR à mão</sub>
+<sub><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.40.0/assets/hermes-icon.png" width="14" height="14" align="top" alt="Hermes"> Hermes v0.40.0 · ACME · <a href="https://github.com/acme/loja/actions/runs/123456789">execução</a> · <a href="https://docs.acme.example.com/hermes/">documentação</a> · aberto automaticamente: não edite os arquivos deste PR à mão</sub>
 ```
 
 O cabeçalho mostra que é o Hermes e de qual organização. A caixa **IMPORTANT** diz o que se
@@ -492,7 +492,7 @@ Como aprovar: [Aprovar uma produção](../guias/aprovar-producao.md).
   - a etiqueta `v1.4.0` na imagem, no mesmo digest;
   - um **GitHub Release** `loja-api v1.4.0`, com as notas desde a versão anterior, separadas em
     quebras, novidades e correções.
-- **O que você vê:** a versão nova na página **Releases** do repositório. Desde a v0.39.0, um
+- **O que você vê:** a versão nova na página **Releases** do repositório. Desde a v0.40.0, um
   serviço que chegou com o aviso `REL003` (outro conteúdo com a mesma versão) ganha a **próxima
   versão livre**, por exemplo `loja-api/v1.4.1`, e as notas dizem que a `1.4.0` já era de outro
   conteúdo. Uma imagem só reconstruída, com o mesmo conteúdo, não ganha tag nem Release novos:
@@ -501,7 +501,7 @@ Como aprovar: [Aprovar uma produção](../guias/aprovar-producao.md).
 !!! note "De onde vem o número da versão"
     O Hermes calcula a versão a partir das mensagens dos commits da `main`, que são os títulos
     e as descrições dos PRs: `feat` sobe a versão do meio, `fix` sobe a última, `!` ou `BREAKING CHANGE` sobe a
-    primeira. Desde a v0.39.0, qualquer outro commit que muda arquivo do serviço (um `chore:`, por
+    primeira. Desde a v0.40.0, qualquer outro commit que muda arquivo do serviço (um `chore:`, por
     exemplo) também sobe a última. Por isso o título do PR segue o padrão (e o `CMT001` cobra). Veja [SemVer por target](../explicacao/semver-por-target.md).
 
 ## Os estados de uma imagem

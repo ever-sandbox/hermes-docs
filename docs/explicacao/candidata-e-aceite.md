@@ -168,7 +168,7 @@ autor nem tenha participado da mudança. Veja [aprovar uma produção](../guias/
 !!! note "Versão já liberada (REL003)"
     A candidata e o PR de produção têm uma caixa **"Versão já liberada (REL003)"** quando um
     target leva uma imagem nova com uma versão que **já foi liberada** (a tag `<alvo>/vX.Y.Z`
-    existe em outro commit). Desde a v0.39.0, o Hermes compara o conteúdo do target:
+    existe em outro commit). Desde a v0.40.0, o Hermes compara o conteúdo do target:
 
     - **mesmo conteúdo** (a imagem só foi reconstruída): uma linha diz que ele "vai para produção
       como imagem reconstruída da versão X, com o mesmo conteúdo": sem tag nem Release novos. Não

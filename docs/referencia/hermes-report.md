@@ -14,7 +14,7 @@ workflow do engine o publica como artefato `hermes-report`. O mesmo conteúdo, r
 ```json
 {
   "schema": "hermes-report/v1",
-  "engine": {"version": "0.38.1", "ref": "hermes/v0.39.0"},
+  "engine": {"version": "0.38.1", "ref": "hermes/v0.40.0"},
   "run": {
     "repo": "acme/loja",
     "sha": "96783b6f3e17facc97a78d7a35bf0c23500a339b",
@@ -64,7 +64,7 @@ workflow do engine o publica como artefato `hermes-report`. O mesmo conteúdo, r
 | `verdict` | sim | Estado geral (mesmos valores de `CheckStatus`) |
 | `exit_code` | sim | 0 a 4 (veja [códigos de saída](codigos-de-saida.md)) |
 | `plan` | sim | Plano determinístico: `hash`, `targets` e `waves` |
-| `gates` | sim | Resultado de cada gate, opcionalmente por target. Desde a v0.39.0, `seconds` traz a duração do gate (ou `null`), mostrada na coluna **Tempo** do comentário; o arquivo é juntado pelo job **Relatório** a partir das partes de cada job de gate, com o mesmo contrato |
+| `gates` | sim | Resultado de cada gate, opcionalmente por target. Desde a v0.40.0, `seconds` traz a duração do gate (ou `null`), mostrada na coluna **Tempo** do comentário; o arquivo é juntado pelo job **Relatório** a partir das partes de cada job de gate, com o mesmo contrato |
 | `findings` | não | Achados do repositório (fora de um gate) |
 | `security` | não | Nível e modo **efetivos** (depois do piso da org) |
 | `versions` | não | Versão SemVer calculada por target (no PR, a prevista) |

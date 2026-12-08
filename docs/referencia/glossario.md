@@ -283,7 +283,7 @@ muda. Veja
 O único [check](#check) obrigatório para fazer merge. Fica verde só se tudo o que o plano exigia
 rodou e passou. Se não aparecer, o merge continua travado. Ninguém tem bypass.
 
-Desde a v0.39.0, cada gate roda num job próprio (`hermes / Segredos`, `hermes / Build e testes`...),
+Desde a v0.40.0, cada gate roda num job próprio (`hermes / Segredos`, `hermes / Build e testes`...),
 que aparece na lista de checks do PR, mas o merge depende só do `Hermes CI`. A descrição dele diz o
 gate e a regra que falharam (`1 gate falhou: Segredos (SEC001)`) e fica amarela (pendente), não
 vermelha, quando só falta uma aprovação. Veja
@@ -615,7 +615,7 @@ trabalha em branches curtas e PRs pequenos que voltam rápido para ela. Não exi
 ## Versão já liberada
 
 Quando a versão que um target leva para produção já tem tag Git e Release em outro commit. Desde a
-v0.39.0, o Hermes compara o conteúdo do target nos dois commits. Se é o **mesmo** (a imagem só foi
+v0.40.0, o Hermes compara o conteúdo do target nos dois commits. Se é o **mesmo** (a imagem só foi
 reconstruída), a versão continua a mesma, sem tag nem Release novos. Se é **outro**, a candidata e
 o PR de produção avisam com o `REL003`, e na liberação o target recebe a **próxima versão livre**.
 Veja

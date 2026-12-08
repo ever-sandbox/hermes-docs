@@ -53,7 +53,7 @@ uma imagem com a etiqueta `hash-<esse valor>`?"
 Por isso, mexer só em `hermes.yml`, `infra/` ou na documentação **não gera imagem nova**. Desde
 a v0.23.0, isso vale para a documentação de **qualquer** target: o `docs/`, o `mkdocs.yml` e o
 `catalog-info.yaml` no topo da pasta dele ficam fora do hash, e a versão também não sobe. O resto
-da pasta do target (código, `README.md`, um `docs/` dentro de `src/`) conta. Desde a v0.39.0,
+da pasta do target (código, `README.md`, um `docs/` dentro de `src/`) conta. Desde a v0.40.0,
 mudar qualquer arquivo que conta sobe a versão pelo menos PATCH, mesmo num commit `chore:`. Os
 detalhes estão em [cache por conteúdo](cache-por-conteudo.md) e em
 [SemVer por target](semver-por-target.md).
@@ -80,7 +80,7 @@ timeline
                             : GitHub Release loja-api v1.3.0
 ```
 
-Desde a v0.39.0, as pessoas só precisam olhar duas etiquetas: `vX.Y.Z-rc.N` (candidata) e
+Desde a v0.40.0, as pessoas só precisam olhar duas etiquetas: `vX.Y.Z-rc.N` (candidata) e
 `vX.Y.Z` (liberada). `hash-` e `sha-` são internas do Hermes.
 
 | Etiqueta | Exemplo | Quando aparece | Para quê |
@@ -95,7 +95,7 @@ Desde a v0.39.0, as pessoas só precisam olhar duas etiquetas: `vX.Y.Z-rc.N` (ca
     do commit novo. O digest continua o mesmo. Uma imagem pode ter várias etiquetas `sha-` ao
     mesmo tempo.
 
-!!! info "Etiquetas que saíram na v0.39.0"
+!!! info "Etiquetas que saíram na v0.40.0"
     Até a v0.38, a imagem também ganhava `X.Y.Z-build.<execução>.<sha7>` no build e `rc.N` na
     candidata, mesmo com versão. As antigas continuam no registry, mas o Hermes não cria mais.
 
@@ -407,7 +407,7 @@ aprovadores_padrao: [acme*plataforma]   # obrigatório (ao menos um); vale para 
     digest já está no ambiente. A exceção é a subida para a v0.33.0: cada target é reconstruído uma
     vez, e o digest pode mudar ([por quê](cache-por-conteudo.md#a-prova)). Se uma imagem
     reconstruída com o mesmo conteúdo chega a prod, a versão continua a mesma: sem tag nem Release
-    novos, só o digest novo no `hermes-origem.yaml` (desde a v0.39.0).
+    novos, só o digest novo no `hermes-origem.yaml` (desde a v0.40.0).
 
 ??? question "E se a produção quebrar?"
     Faça um [rollback](../guias/rollback.md). Ele também é um PR, volta a um digest que já esteve lá e,

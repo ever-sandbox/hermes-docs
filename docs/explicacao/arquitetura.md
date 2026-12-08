@@ -173,7 +173,7 @@ e aparece o achado `POL001`, que não pode ser dispensado.
 
 1. **Um único check obrigatório: `Hermes CI`.** O veredito vem do plano: check ausente, pulado
    sem motivo ou com zero testes reprova. O job que publica esse status roda **sempre**, porque
-   no GitHub um job pulado conta como aprovado. Desde a v0.39.0, cada gate roda no seu job (ADR
+   no GitHub um job pulado conta como aprovado. Desde a v0.40.0, cada gate roda no seu job (ADR
    0032): a **Política** decide quais rodam, e o **Relatório** junta as partes e reprova se um
    gate esperado não entregou a dele.
 2. **As regras vêm da branch base.** Um PR não afrouxa a própria prova. Veja

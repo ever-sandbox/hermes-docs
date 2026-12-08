@@ -17,7 +17,7 @@ antes do merge da candidata (veja a tabela).
 
 ## Tags de imagem
 
-Desde a v0.39.0, uma pessoa só precisa olhar duas etiquetas: `vX.Y.Z-rc.N` (a candidata) e
+Desde a v0.40.0, uma pessoa só precisa olhar duas etiquetas: `vX.Y.Z-rc.N` (a candidata) e
 `vX.Y.Z` (a versão liberada). As outras duas são internas: o Hermes as usa para rastrear o commit
 e para o cache.
 
@@ -33,7 +33,7 @@ As tags `vX.Y.Z-rc.N`, `rc.N` e `vX.Y.Z` são gravadas com `crane tag` no mesmo 
 baixado nem reconstruído. Uma falha ao etiquetar aparece nas ações do relatório e não desfaz a
 candidata nem a liberação.
 
-!!! note "Etiquetas que saíram na v0.39.0"
+!!! note "Etiquetas que saíram na v0.40.0"
     Até a v0.38, a imagem também ganhava `X.Y.Z-build.<execução>.<sha7>` no build, `rc.N` em
     todo target com versão e `vX.Y.Z_build.N` numa reconstrução. O Hermes não cria mais essas
     etiquetas. As que já existem continuam no registry. Se um script seu usa alguma delas, troque
@@ -50,7 +50,7 @@ candidata nem a liberação.
 
 - A versão parte da última tag **estável** do target. Pré-releases e as tags antigas
   `+build.N` não contam.
-- **Uma versão é um conteúdo só** (desde a v0.39.0). Se a tag já existe em outro commit, o
+- **Uma versão é um conteúdo só** (desde a v0.40.0). Se a tag já existe em outro commit, o
   Hermes compara o conteúdo do target nos dois commits:
     - **mesmo conteúdo** (a imagem só foi reconstruída, por exemplo com imagem base nova): nada
       de tag, etiqueta ou Release novos. A versão continua a mesma, e o digest novo fica no
