@@ -281,36 +281,65 @@ esperar de novo.
 
 ## REL003: a versão já foi liberada
 
-Desde a v0.36.0. É um **aviso**: não deixa o check vermelho e não precisa de waiver. Aparece no PR da
-candidata e no PR de produção, numa caixa **"Versão já liberada (REL003)"** na descrição e na lista
-de avisos do `Hermes CI`.
+Desde a v0.36.0, e com o comportamento abaixo desde a v0.39.0. É um **aviso**: não deixa o check
+vermelho e não precisa de waiver. Aparece no PR da candidata e no PR de produção, numa caixa
+**"Versão já liberada (REL003)"** na descrição e na lista de avisos do `Hermes CI`.
 
-**Em uma frase:** a imagem mudou, mas a versão não subiu, porque só entraram commits `chore:`
-(ou `docs:`, `ci:`, ou a imagem foi reconstruída sem mudança de código). A versão `1.4.0` já tem
-tag e Release, apontando para o commit antigo. Então esta entrega vai para produção como uma
-**reconstrução** da mesma versão: tag `loja-api/v1.4.0+build.2` e Release próprio, desde a v0.37.0
-(antes ia sem tag nem Release).
+**Em uma frase:** a versão que este target leva já foi liberada com **outro conteúdo**, então na
+liberação ele recebe a **próxima versão livre**.
+
+Como isso acontece? A versão é calculada no build. Se dois PRs `fix:` da `loja-api` entram na
+`main` antes da liberação, os dois calculam `1.4.1`. O primeiro vai para produção e leva a tag
+`loja-api/v1.4.1`. Quando o segundo chega à candidata, a `1.4.1` já é de outro conteúdo:
+
+```text
+loja-api leva conteúdo novo com a versão 1.4.1, que já foi liberada (a tag loja-api/v1.4.1 já é
+do commit 3f2a9c1; esta imagem é do 9c1e7a2): na liberação ele recebe a próxima versão livre.
+```
 
 ```mermaid
 flowchart LR
-    A["loja-api 1.4.0<br/>liberada (tag e Release)"] --> B["PR chore:<br/>imagem nova"]
-    B --> C["versão continua 1.4.0<br/>(chore não sobe)"]
-    C --> D["candidata e PR de prod<br/>avisam REL003"]
-    D --> E["prod com a imagem nova,<br/>tag e Release 1.4.0+build.2"]
+    A["loja-api 1.4.1<br/>liberada (tag e Release)"] --> B["outro PR fix:<br/>também calculou 1.4.1"]
+    B --> C["candidata e PR de prod<br/>avisam REL003"]
+    C --> D["merge em prod"]
+    D --> E["liberação com a próxima<br/>versão livre: 1.4.2"]
 ```
+
+A próxima versão livre é o nível dos commits desde a maior versão liberada, nunca menos que
+PATCH. Ela ganha tag, etiqueta `vX.Y.Z` na imagem e Release próprios, e as notas dizem qual versão
+já era de outro conteúdo. A candidata continua com a etiqueta antiga (`v1.4.1-rc.N`): a versão
+final aparece no Release.
+
+!!! note "Mesmo conteúdo não é aviso"
+    Se a imagem só foi **reconstruída** (imagem base nova, cache perdido) e o conteúdo do target é
+    o mesmo da versão liberada, a caixa mostra só uma linha, sem aviso no `Hermes CI`:
+
+    ```text
+    loja-api vai para produção como imagem reconstruída da versão 1.4.0, com o mesmo conteúdo (a
+    tag loja-api/v1.4.0 já é do commit 3f2a9c1; esta imagem é do 9c1e7a2): sem tag nem Release novos.
+    ```
+
+    A versão continua a mesma. O digest novo fica no `hermes-origem.yaml` do ambiente.
 
 O que fazer:
 
 | Situação | O que fazer |
 |---|---|
-| A mudança era só manutenção (imagem base, dependência de build, ajuste sem efeito para quem usa) | Nada. Aceite e aprove normalmente. A próxima mudança `fix:` ou `feat:` gera a versão nova |
-| Você quer uma versão nova, com Release e notas | Faça o próximo PR que toca o target com título `fix:` (sobe o patch: `1.4.1`) ou `feat:` (sobe o minor: `1.5.0`). Ele gera uma candidata nova, que substitui esta |
-| O PR anterior deveria ter sido `fix:` ou `feat:` | O título já virou o commit na `main` e não muda mais. Abra um PR novo com o título certo (veja [O título do PR importa](../comece-aqui/padroes.md#o-titulo-do-pr-importa)) |
+| Aviso `REL003` (outro conteúdo) | Nada. Aceite e aprove normalmente. Avise o QA e quem acompanha a versão: o número final será o do Release, não o da candidata |
+| Linha "imagem reconstruída da versão X, com o mesmo conteúdo" | Nada. Não é aviso. A versão em produção continua a mesma |
+| Você quer escolher a versão antes da liberação | Faça o próximo PR que toca o target com o título certo (`fix:`, `feat:` ou `!`). Ele gera uma candidata nova, que substitui esta |
 
 !!! note "Se o GitHub não responder"
-    O Hermes lê as tags na API do GitHub. Se essa leitura falhar, o PR abre sem o aviso: a
-    liberação depois de produção grava a reconstrução do mesmo jeito. Só depois de 50
-    reconstruções da mesma versão o target vai sem tag nem Release, com o aviso `⚠` no log.
+    O Hermes lê as tags na API do GitHub. Se essa leitura falhar, o PR abre sem a caixa. A
+    liberação depois de produção compara o conteúdo de novo. Se o commit da tag não está no clone
+    e não dá para comparar, o target vai para produção sem tag nem Release, com um aviso `⚠` no
+    log.
+
+!!! info "Como era antes da v0.39.0"
+    O `REL003` aparecia quando a imagem mudava só com `chore:`, `docs:` ou `ci:`, que não subiam a
+    versão. Da v0.37.0 à v0.38, essa entrega virava uma reconstrução `X.Y.Z+build.N`, com tag e
+    Release próprios. Desde a v0.39.0, mudar arquivo do target sempre sobe a versão, e o Hermes
+    não cria mais tags `+build`.
 
 ## Casos comuns
 
@@ -347,7 +376,7 @@ O que fazer:
 | `HOT001` a `HOT009` | Regras do hotfix: hotfix desligado, quem declara, título, pós-mortem vencido, aprovação do PR urgente, registro alterado | Veja [Corrigir produção com hotfix](hotfix.md#problemas-comuns) |
 | `ENV001` | O PR muda o overlay, a candidata ou o aceite de um ambiente que está em `ciclo.entrega.pausar` no `hermes.yml` da `main` (ambiente congelado). Vale até para PR aberto antes do congelamento | Espere o time descongelar. Para descongelar, tire o ambiente de `pausar` num PR **só com essa mudança** (no próprio PR não adianta: a regra lê a `main`). Depois do merge, atualize a branch do PR. Rollback pelo Hermes passa. Não é dispensável. Veja a [regra](../referencia/regras.md#env001-ambiente-congelado) |
 | `REL001`, `REL002` | Arquivo de `infra/releases/` alterado, ou digest de prod fora de candidata aceita | Veja [Aprovar uma produção](aprovar-producao.md#problemas-comuns) |
-| `REL003` (aviso) na candidata ou no PR de prod | A versão do target já foi liberada com outro conteúdo: a imagem mudou só com `chore:` (desde a v0.36.0) | Não bloqueia. Para versão nova, próximo PR com título `fix:` ou `feat:`. Veja [acima](#rel003-a-versao-ja-foi-liberada) |
+| `REL003` (aviso) na candidata ou no PR de prod | A versão do target já foi liberada com outro conteúdo; na liberação ele recebe a próxima versão livre (desde a v0.39.0) | Não bloqueia. Siga normalmente. Veja [acima](#rel003-a-versao-ja-foi-liberada) |
 | `WAI001` a `WAI004` | Waiver vencido, longo demais, para regra que nunca se dispensa ou com `criado` no futuro | Veja [Pedir um waiver](waivers.md#problemas-comuns) |
 | `DEV001` (aviso) | O [modo desenvolvimento](modo-dev.md) está ativo. Na org: "MODO DESENVOLVIMENTO ATIVO até <data>". Só no repositório (desde a `hermes/v0.27.0`): "MODO DESENVOLVIMENTO DESTE REPOSITÓRIO ATIVO até <data>: o autor pode aprovar a própria promoção." | Não trava nada. Para sair do modo do repositório, apague o bloco `modo_dev` do `hermes.yml` num PR. O da org, a plataforma desliga no `hermes-org.yml` |
 | `DEV002`, `DEV003` (aviso) | O modo desenvolvimento expirou, ou `expira` está mais de 90 dias à frente: ele é ignorado | Renove a data (até 90 dias) ou apague o bloco `modo_dev`. Veja [Modo desenvolvimento](modo-dev.md#problemas-comuns) |

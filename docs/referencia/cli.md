@@ -148,7 +148,8 @@ No CI, lê o evento das variáveis `GITHUB_*`. Grava o resumo em `GITHUB_STEP_SU
 padrão, localmente). Em PRs, também avalia `CMT001` (título do PR, desde a v0.21.0), `PRD001`,
 `ACE001`, `REL001`, `REL002`, `ENV001` (ambiente congelado, desde a v0.23.0) e, desde a v0.33.0,
 `GOV010`, `QUA001` a `QUA003` e o render de produção. Desde a v0.36.0, também o aviso `REL003`
-(versão já liberada com outro conteúdo). Desde a v0.24.0,
+(versão já liberada com outro conteúdo; desde a v0.39.0, o target recebe a próxima versão livre na
+liberação). Desde a v0.24.0,
 na fila de merge (`merge_group`), descobre o PR pela branch `gh-readonly-queue/<base>/pr-<N>-<sha>`
 e roda essas mesmas regras contra a `main` atual.
 
@@ -199,10 +200,10 @@ na `main`:
 |---|---|
 | Build com digests novos | Abre `hermes: promover <1º ambiente> (<sha7>)`. Desde a v0.33.0, leva também o que um push anterior não entregou |
 | Merge de uma promoção para X | Roda o smoke de X (se `smoke: true`); abre a promoção do ambiente seguinte com o mesmo digest |
-| Merge de promoção para o ambiente anterior à produção | Abre `hermes: candidata <N> para <prod> (<sha7>)`, só com os targets cujo digest difere do de produção, e grava `rc.<N>` e `vX.Y.Z-rc.<N>`. Se nada difere: "nada a liberar" |
+| Merge de promoção para o ambiente anterior à produção | Abre `hermes: candidata <N> para <prod> (<sha7>)`, só com os targets cujo digest difere do de produção, e grava `vX.Y.Z-rc.<N>` (desde a v0.39.0; target sem versão ganha `rc.<N>`). Se nada difere: "nada a liberar" |
 | Merge de uma candidata | Abre `hermes: promover <prod> com a candidata <N> (<sha7>)` |
 | Ambiente de destino em `ciclo.entrega.pausar` | Não abre promoção, candidata nem PR de produção (desde a v0.21.0, nem para uma candidata aberta antes do congelamento); a cadeia para ali |
-| Merge do PR de produção | Libera: tag Git, tag `vX.Y.Z` na imagem e GitHub Release. Desde a v0.34.0, a marca de "liberado" é o **Release**: se a execução morre entre a tag e o Release, o push seguinte termina |
+| Merge do PR de produção | Libera: tag Git, tag `vX.Y.Z` na imagem e GitHub Release. Desde a v0.39.0, se a versão já tem tag em outro commit, compara o conteúdo: igual, vai sem tag nem Release novos; diferente, usa a próxima versão livre. Desde a v0.34.0, a marca de "liberado" é o **Release**: se a execução morre entre a tag e o Release, o push seguinte termina |
 | Smoke falhou | Abre o PR de rollback só dos targets que falharam e não abre a etapa seguinte deles. Desde a v0.34.0, o smoke testa só o que a promoção mudou (e o que ficou sem teste) |
 | Merge de um rollback | Suspende a cadeia até o próximo build e roda o smoke dos targets que voltaram (desde a v0.33.0; falha só avisa) |
 | Merge de promoção ou rollback com [`implantacao.confirmar`](hermes-yml.md#cicloimplantacao) | **Antes** do smoke, do próximo passo e da Release, espera o GitHub Deployment `success` que o CD posta (consulta a cada 15 s, até `prazo_minutos` contados do merge). Sem ele: `DPL001`, sai com 1 e nada segue, sem rollback automático (desde a v0.35.0) |

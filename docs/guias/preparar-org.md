@@ -261,4 +261,5 @@ Cada versão nova do engine entra numa ordem fixa. O passo a passo está em
 | `GOV002` | O repositório não está em `governanca.repositorios` | Inclua e rode o `setup org` |
 | `PRD001` mesmo com uma aprovação | Quem aprovou pediu a promoção ou empurrou commit no PR | Peça a outra pessoa de `aprovadores_padrao` |
 | PR fechado sem merge logo depois de `gh pr merge --squash --delete-branch` | Com fila de merge, apagar a branch tira o PR da fila | Use `gh pr merge --squash` sem `--delete-branch`. Se já aconteceu, recrie a branch no mesmo commit e reabra o PR |
-| Produção sem tag nova, com `REL003` | A versão não subiu (só `chore:`) | Normal: vira uma reconstrução `vX.Y.Z+build.N`. Veja [REL003](diagnosticar-hermes-ci.md#rel003-a-versao-ja-foi-liberada) |
+| Produção sem tag nova, com a linha "imagem reconstruída da versão X" | A imagem foi só reconstruída, com o mesmo conteúdo da versão liberada | Normal desde a v0.39.0: a versão continua a mesma, sem tag nem Release novos |
+| Release com versão acima da candidata, depois de um `REL003` | A versão da candidata já era de outro conteúdo | Normal desde a v0.39.0: ele recebe a próxima versão livre. Veja [REL003](diagnosticar-hermes-ci.md#rel003-a-versao-ja-foi-liberada) |

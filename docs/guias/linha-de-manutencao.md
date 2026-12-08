@@ -46,7 +46,7 @@ flowchart LR
     M["1. PR na main<br/>fix/login"] --> C["2. PR na linha<br/>cherry-pick"]
     T["tag api/v1.2.3"] --> L["release/api/1.2"]
     L --> C
-    C --> I["imagem 1.2.4-build..."]
+    C --> I["imagem nova<br/>(digest, versão 1.2.4)"]
     I --> U["3. PR urgente na main<br/>hermes: hotfix N para prod"]
     U --> P["prod e tag api/v1.2.4"]
 ```
@@ -84,7 +84,8 @@ flowchart LR
 
     O PR precisa de dois checks verdes: `Hermes CI` e `Hermes Linha`.
 
-5. **Faça o merge.** O Hermes publica a imagem `1.2.4-build...` e abre, **para a `main`**, o PR
+5. **Faça o merge.** O Hermes publica a imagem (pelo digest, com a etiqueta `sha-<12>`; a versão
+   `1.2.4` vai no registro) e abre, **para a `main`**, o PR
    `hermes: hotfix <N> para prod`.
 
 6. **Aprove e faça o merge do PR urgente**, igual a um [hotfix](hotfix.md#5-peca-a-aprovacao). O

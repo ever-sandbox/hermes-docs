@@ -42,6 +42,24 @@ repositório atrasado para.
 5. Suba o `engine.ref` do `hermes-org.yml` e rode `hermes setup org acme --config hermes-org.yml --apply`.
 6. Só então use os campos novos na org.
 
+### Subindo para a v0.39.0
+
+Nenhuma configuração nova. Os callers **não mudam**: só a versão (a tag no `uses:`, o `engine-ref`
+e o `engine.ref` do `hermes.yml`). Atualize os repositórios e o `engine.ref` da org na ordem de
+sempre. A regra nova é **versão é conteúdo, imagem é digest**
+([ADR 0033](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0033-versao-e-conteudo.md)).
+O que muda:
+
+| O que muda | O que fazer |
+|---|---|
+| Mudou arquivo do target (fora a documentação), a versão sobe **pelo menos PATCH**, mesmo com `chore:`, `build:` ou `ci:`. O rodapé `Versao: <alvo>=nenhuma` não segura mais a versão de um target cujo arquivo mudou | Nada no repositório. Avise os times: um `chore:` no `Dockerfile` agora gera versão nova e Release. Veja [SemVer por target](../explicacao/semver-por-target.md) |
+| Imagem reconstruída com o **mesmo conteúdo** (imagem base nova, cache perdido) vai para produção com a mesma versão, sem tag nem Release novos. O digest novo fica no `hermes-origem.yaml`. Não há mais tag `<alvo>/vX.Y.Z+build.N` nem Release de reconstrução | Nada. As tags e Releases `+build` já criados ficam |
+| Conteúdo novo com uma versão já liberada recebe, na liberação, a **próxima versão livre**, com tag e Release próprios. O aviso `REL003` passa a aparecer só nesse caso; o mesmo conteúdo vira uma linha informativa no PR | Nada. Avise QA e aprovadores: a versão final pode ser maior que a da candidata. Veja [REL003](../guias/diagnosticar-hermes-ci.md#rel003-a-versao-ja-foi-liberada) |
+| Menos etiquetas na imagem. Para pessoas: `vX.Y.Z-rc.N` (candidata) e `vX.Y.Z` (liberada). Internas: `sha-<12>` e `hash-<40>`. Saem `X.Y.Z-build.<execução>.<sha7>`, `rc.N` sozinho (fica só em target sem versão) e `vX.Y.Z_build.N` | Se algum script seu usa `X.Y.Z-build...`, `rc.N` ou `_build.N`, troque pelo digest, por `sha-<12>` ou por `vX.Y.Z-rc.N`. As etiquetas antigas continuam no registry. Veja [tags de imagem e Git](../referencia/tags.md) |
+
+Para voltar à v0.38.2, reverta o PR da atualização inteiro, como sempre. As tags criadas pela
+v0.39.0 são tags de versão normais (`<alvo>/vX.Y.Z`) e continuam valendo.
+
 ### Subindo para a v0.38.2
 
 Nenhuma configuração nova. Os callers **não mudam**: só a versão (a tag no `uses:`, o `engine-ref`
@@ -64,7 +82,7 @@ sempre. O que muda:
 
 | O que muda | O que fazer |
 |---|---|
-| Imagem reconstruída sem subir a versão (só `chore:`) agora ganha tag `<alvo>/vX.Y.Z+build.N`, etiqueta `vX.Y.Z_build.N` na imagem e Release próprio. Antes ia para produção sem tag nem Release. O aviso `REL003` passa a dizer o número da reconstrução | Nada. A tag original não muda e as tags `+build` não contam na próxima versão. Se alguma automação sua lê as tags do repositório, confira se ela aceita o `+build.N`. Veja [SemVer por target](../explicacao/semver-por-target.md#a-versao-nao-subiu-o-aviso-rel003) |
+| Imagem reconstruída sem subir a versão (só `chore:`) agora ganha tag `<alvo>/vX.Y.Z+build.N`, etiqueta `vX.Y.Z_build.N` na imagem e Release próprio. Antes ia para produção sem tag nem Release. O aviso `REL003` passa a dizer o número da reconstrução | Nada. A tag original não muda e as tags `+build` não contam na próxima versão. Se alguma automação sua lê as tags do repositório, confira se ela aceita o `+build.N`. Veja [SemVer por target](../explicacao/semver-por-target.md#a-versao-ja-existe-o-aviso-rel003) |
 
 Para voltar à v0.36.0, reverta o PR da atualização inteiro, como sempre. As tags e Releases
 `+build` já criados ficam.

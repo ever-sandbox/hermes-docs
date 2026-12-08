@@ -123,7 +123,7 @@ como um PR `hermes: candidata 1 para prod (a1b2c3d)`.
 ninguém mexe nela.
 
 Quem testa (o QA, ou quem o time definir) valida em `homolog` e aprova o PR da candidata. Isso é
-o **aceite**, também chamado de UAT. As imagens da candidata ganham a etiqueta `rc.1`
+o **aceite**, também chamado de UAT. As imagens da candidata ganham a etiqueta `v1.4.0-rc.1`
 ("release candidate"), só para facilitar a leitura.
 
 ### 7. Aprovação de produção

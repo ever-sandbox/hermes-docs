@@ -50,7 +50,7 @@ sequenceDiagram
 2. Entre no monorepo › **Ambientes** (na barra lateral ou nas abas do topo). O endereço é
    `/monorepos/<repo>/ambientes`.
 3. Veja o quadro **Versões por ambiente**: cada linha é um target e cada coluna um ambiente,
-   com a versão (`v1.4.0`, `rc.3`...) e o digest.
+   com a versão (`v1.4.0`, `v1.5.0-rc.3`...) e o digest.
 4. Desça até **Pode receber**. Para cada ambiente, ele lista o que está na origem
    (`promove_de`) e ainda não chegou ali, com a versão de hoje e a que vai entrar.
 5. Clique em **Promover todos** ou em **Só este**, ao lado de um target.

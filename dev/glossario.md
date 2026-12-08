@@ -32,8 +32,9 @@ roda naquele ambiente. Quem escreve é o Hermes, pelos PRs de promoção.
 
 **Promoção.** Levar uma imagem de um ambiente para o próximo, por um PR.
 
-**Reconstrução (`+build.N`).** Uma imagem nova com a mesma versão, porque só entrou `chore:`. Ganha
-tag e Release `vX.Y.Z+build.N`.
+**Reconstrução.** Uma imagem construída de novo com o **mesmo conteúdo** (imagem base nova, cache
+perdido). Fica com a mesma versão, sem tag nem Release novos. Até a v0.38, ganhava a tag
+`vX.Y.Z+build.N`; o Hermes não cria mais essa tag.
 
 **Release.** A página da versão no GitHub, com as notas, criada quando a versão chega a produção.
 

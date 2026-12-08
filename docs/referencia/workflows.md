@@ -68,8 +68,9 @@ também repassam o `HERMES_LEITURA_CHAVE`, usado só com o `.github` privado.
     | v0.34.0: `.github` privado | `HERMES_LEITURA_CHAVE` no `hermes-promover.yml` e no `hermes-rollback.yml`, só se o `.github` é privado. A descrição nova do `target` do rollback (vazio = os da última promoção; `*` = todos) é opcional |
     | v0.35.0: implantação confirmada | `deployments: read` em `permissions` do caller de CI (`hermes.yml`). **Obrigatória**: sem ela o GitHub **recusa iniciar** o workflow, mesmo com a confirmação desligada. Nos outros dois callers, nada |
     | v0.36.0: aviso `REL003`, faxina de branches e actions em Node 24 | Nada: só a versão |
-    | v0.37.0: Release de reconstrução (`+build.N`) | Nada: só a versão |
+    | v0.37.0: Release de reconstrução (`+build.N`, saiu na v0.39.0) | Nada: só a versão |
     | v0.38.2: um job por gate | Nada: só a versão |
+    | v0.39.0: versão é conteúdo, menos etiquetas na imagem, sem `+build.N` | Nada: só a versão |
 
     O `hermes doctor` confere a versão, as permissões e os secrets repassados. A ordem completa está
     em [Atualizar e voltar a versão do engine](../operacao/versao-do-engine.md).

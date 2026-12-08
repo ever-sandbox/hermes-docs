@@ -41,7 +41,7 @@ workflow do engine o publica como artefato `hermes-report`. O mesmo conteúdo, r
   "versions": [{"target": "loja-api", "version": "0.2.0", "previous": "0.1.0", "level": "minor"}],
   "artifacts": [{
     "target": "loja-api", "image": "ghcr.io/acme/loja-api",
-    "digest": "sha256:…", "tags": ["hash-…", "sha-96783b6f3e17", "0.2.0-build.42.96783b6"],
+    "digest": "sha256:…", "tags": ["hash-…", "sha-96783b6f3e17"],
     "signed": true, "version": "0.2.0", "content_hash": "3f2a…"
   }],
   "sbom": {"artifact": "hermes-sbom", "path": "hermes-sbom.cdx.json"},

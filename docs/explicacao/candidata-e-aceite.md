@@ -63,9 +63,9 @@ para: prod
 - **O que entra:** cada target cujo digest em homolog é diferente do digest em prod, com a versão.
   Se nada difere, não há candidata.
 - **Numeração:** sequencial (1, 2, 3...).
-- **Etiquetas no registry:** depois de abrir o PR, o Hermes grava `rc.N` e, quando o target tem
-  versão, `vX.Y.Z-rc.N` em cada imagem, **no mesmo digest**. São só rótulos: o deploy segue por
-  digest. Se gravar a etiqueta falhar, a candidata continua valendo e a falha aparece no
+- **Etiqueta no registry:** depois de abrir o PR, o Hermes grava `vX.Y.Z-rc.N` em cada imagem,
+  **no mesmo digest** (target sem versão ganha só `rc.N`). É só um rótulo: o deploy segue por
+  digest. Até a v0.38, todo target ganhava também `rc.N`. Se gravar a etiqueta falhar, a candidata continua valendo e a falha aparece no
   relatório.
 
 ### Candidata substituída
@@ -78,12 +78,12 @@ sequenceDiagram
     participant H as Hermes
     participant A as PR candidata 7 (antigo)
     participant B as PR candidata 7 (novo)
-    H->>A: abre, rc.7 aponta para as imagens de então
+    H->>A: abre, v1.3.0-rc.7 aponta para as imagens de então
     Note over A: esperando aceite
     Note over H: outro PR de homolog entrou
     H->>B: abre com o conteúdo atual de homolog
     H->>A: fecha com o comentário e a etiqueta hermes:substituido
-    H->>H: rc.7 passa a apontar para as imagens novas
+    H->>H: v1.3.0-rc.7 passa a apontar para as imagens novas
 ```
 
 - A candidata nova **leva os targets** da que substitui e os do PR de produção aberto (desde a v0.33.0).
@@ -91,8 +91,8 @@ sequenceDiagram
   a aberta já tem o mesmo conjunto, é mantida.
 - O PR antigo recebe o comentário "Candidata substituída pela candidata N por #PR." e a etiqueta
   **`hermes:substituido`**.
-- Antes do merge, a substituta **reaproveita o número** e as etiquetas `rc.N` acompanham as
-  imagens novas.
+- Antes do merge, a substituta **reaproveita o número** e as etiquetas `vX.Y.Z-rc.N` acompanham
+  as imagens novas.
 - Depois do merge, o número **nunca mais é usado**.
 - Candidata fechada **sem** `hermes:substituido` foi **reprovada** por uma pessoa.
 
@@ -165,13 +165,18 @@ candidata aceita, com um registro de aceite por candidata.
 Esse PR ainda exige a aprovação de produção (`PRD001`): APPROVED de um aprovador que não seja o
 autor nem tenha participado da mudança. Veja [aprovar uma produção](../guias/aprovar-producao.md).
 
-!!! warning "Versão já liberada (REL003)"
-    Desde a v0.36.0, a candidata e o PR de produção avisam quando um target leva uma imagem nova com
-    uma versão que **já foi liberada** (a tag `<alvo>/vX.Y.Z` existe em outro commit). Isso acontece
-    quando só entraram commits `chore:`, `docs:` ou `ci:`: a imagem mudou, a versão não. Desde a
-    v0.37.0, esse target vai para produção como reconstrução `X.Y.Z+build.N`, com tag e Release
-    próprios (antes ia sem tag nem Release). O aviso não bloqueia; para gerar versão nova, o próximo
-    PR do target usa `fix:` ou `feat:`. Veja [SemVer por target](semver-por-target.md#a-versao-nao-subiu-o-aviso-rel003).
+!!! note "Versão já liberada (REL003)"
+    A candidata e o PR de produção têm uma caixa **"Versão já liberada (REL003)"** quando um
+    target leva uma imagem nova com uma versão que **já foi liberada** (a tag `<alvo>/vX.Y.Z`
+    existe em outro commit). Desde a v0.39.0, o Hermes compara o conteúdo do target:
+
+    - **mesmo conteúdo** (a imagem só foi reconstruída): uma linha diz que ele "vai para produção
+      como imagem reconstruída da versão X, com o mesmo conteúdo": sem tag nem Release novos. Não
+      é aviso;
+    - **outro conteúdo**: aviso `REL003`. Na liberação, ele recebe a **próxima versão livre**,
+      com tag e Release próprios.
+
+    Nenhum dos dois bloqueia. Veja [SemVer por target](semver-por-target.md#a-versao-ja-existe-o-aviso-rel003).
 
 !!! note "Produção congelada"
     Se prod está em `ciclo.entrega.pausar`, o Hermes não abre candidata nova. E, desde a

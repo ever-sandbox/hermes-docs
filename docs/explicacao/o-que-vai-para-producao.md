@@ -53,8 +53,10 @@ uma imagem com a etiqueta `hash-<esse valor>`?"
 Por isso, mexer só em `hermes.yml`, `infra/` ou na documentação **não gera imagem nova**. Desde
 a v0.23.0, isso vale para a documentação de **qualquer** target: o `docs/`, o `mkdocs.yml` e o
 `catalog-info.yaml` no topo da pasta dele ficam fora do hash, e a versão também não sobe. O resto
-da pasta do target (código, `README.md`, um `docs/` dentro de `src/`) conta. Os detalhes estão
-em [cache por conteúdo](cache-por-conteudo.md).
+da pasta do target (código, `README.md`, um `docs/` dentro de `src/`) conta. Desde a v0.39.0,
+mudar qualquer arquivo que conta sobe a versão pelo menos PATCH, mesmo num commit `chore:`. Os
+detalhes estão em [cache por conteúdo](cache-por-conteudo.md) e em
+[SemVer por target](semver-por-target.md).
 
 ### As etiquetas que a mesma imagem ganha ao longo da vida
 
@@ -67,32 +69,35 @@ timeline
     section Merge na main
         Build unico : hash-3f2a9c... (identidade do conteudo)
                     : sha-96783b6f3e17 (commit do build)
-                    : 1.3.0-build.42.96783b6 (versao legivel do build)
     section Dev e homolog
         PRs de promocao : nenhuma etiqueta nova
                         : o overlay do ambiente aponta para o digest
     section Candidata 7
-        PR da candidata aberto : rc.7
-                               : v1.3.0-rc.7
+        PR da candidata aberto : v1.3.0-rc.7
     section Producao
         Merge do PR de prod : v1.3.0 na imagem
                             : tag Git loja-api/v1.3.0
                             : GitHub Release loja-api v1.3.0
 ```
 
+Desde a v0.39.0, as pessoas só precisam olhar duas etiquetas: `vX.Y.Z-rc.N` (candidata) e
+`vX.Y.Z` (liberada). `hash-` e `sha-` são internas do Hermes.
+
 | Etiqueta | Exemplo | Quando aparece | Para quê |
 |---|---|---|---|
-| `hash-<40>` | `hash-3f2a9c...` | Build na `main` | Achar a imagem pelo conteúdo e reaproveitar |
-| `sha-<12>` | `sha-96783b6f3e17` | Build na `main` | Saber de qual commit veio |
-| `X.Y.Z-build.<execução>.<sha7>` | `1.3.0-build.42.96783b6` | Build na `main` | Versão legível (o `+` do SemVer não vale em tags OCI) |
-| `rc.N` | `rc.7` | Abertura do PR da candidata N | Achar as imagens da candidata |
-| `vX.Y.Z-rc.N` | `v1.3.0-rc.7` | Abertura do PR da candidata N | O mesmo, com a versão |
-| `vX.Y.Z` | `v1.3.0` | Merge do PR de produção | A versão liberada |
+| `hash-<40>` | `hash-3f2a9c...` | Build na `main` | Interna: achar a imagem pelo conteúdo e reaproveitar |
+| `sha-<12>` | `sha-96783b6f3e17` | Build na `main` | Interna: saber de qual commit veio |
+| `vX.Y.Z-rc.N` | `v1.3.0-rc.7` | Abertura do PR da candidata N | Achar as imagens da candidata (target sem versão ganha só `rc.N`) |
+| `vX.Y.Z` | `v1.3.0` | Liberação, depois do merge do PR de produção | A versão liberada |
 
 !!! note "Imagem reaproveitada também ganha etiquetas"
     Quando um build novo reaproveita a imagem pelo hash, a imagem antiga ganha mais um `sha-<12>`
-    e mais um `X.Y.Z-build...` do commit novo. O digest continua o mesmo. Uma imagem pode ter
-    várias etiquetas `sha-` ao mesmo tempo.
+    do commit novo. O digest continua o mesmo. Uma imagem pode ter várias etiquetas `sha-` ao
+    mesmo tempo.
+
+!!! info "Etiquetas que saíram na v0.39.0"
+    Até a v0.38, a imagem também ganhava `X.Y.Z-build.<execução>.<sha7>` no build e `rc.N` na
+    candidata, mesmo com versão. As antigas continuam no registry, mas o Hermes não cria mais.
 
 Em push confiável, a imagem também é [assinada](assinatura.md). A lista completa das tags está na
 [referência de tags](../referencia/tags.md).
@@ -119,7 +124,7 @@ sequenceDiagram
     Dev->>Main: merge do PR de homolog
     H->>H: smoke em homolog
     H->>Main: PR "candidata 7 para prod"
-    Note over H: grava rc.7 e v1.3.0-rc.7 nas imagens
+    Note over H: grava v1.3.0-rc.7 nas imagens
     Rev->>Main: aprova (aceite) e faz merge
     H->>Main: PR "promover prod com a candidata 7"
     Apr->>Main: aprova e faz merge
@@ -156,12 +161,12 @@ Depois do merge, esse arquivo nunca mais muda nem some (regra `REL001`).
 
 - O número é sequencial: 1, 2, 3...
 - Uma candidata nova que chega **antes do merge** da anterior **substitui** a anterior e
-  **reaproveita o mesmo número**. As etiquetas `rc.N` (e `vX.Y.Z-rc.N`, quando a versão é a
-  mesma) passam a apontar para as imagens novas.
+  **reaproveita o mesmo número**. As etiquetas `vX.Y.Z-rc.N` (quando a versão é a mesma) passam
+  a apontar para as imagens novas.
 - Depois do merge, aquele número **nunca mais é usado**, e as etiquetas dele param de mudar.
 
 !!! warning "Confie no digest, não na etiqueta"
-    `rc.N` e `vX.Y.Z-rc.N` são rótulos para humanos acharem as imagens. Antes do merge eles podem
+    `vX.Y.Z-rc.N` é um rótulo para humanos acharem as imagens. Antes do merge ele pode
     mudar de lugar. O que vale é o digest escrito no manifesto da candidata.
 
 ### Candidata substituída
@@ -400,7 +405,9 @@ aprovadores_padrao: [acme*plataforma]   # obrigatório (ao menos um); vale para 
 ??? question "Um rebuild sem mudança de código muda prod?"
     Não. O hash de conteúdo é o mesmo, o digest é o mesmo, e a promoção não abre PR quando o
     digest já está no ambiente. A exceção é a subida para a v0.33.0: cada target é reconstruído uma
-    vez, e o digest pode mudar ([por quê](cache-por-conteudo.md#a-prova)).
+    vez, e o digest pode mudar ([por quê](cache-por-conteudo.md#a-prova)). Se uma imagem
+    reconstruída com o mesmo conteúdo chega a prod, a versão continua a mesma: sem tag nem Release
+    novos, só o digest novo no `hermes-origem.yaml` (desde a v0.39.0).
 
 ??? question "E se a produção quebrar?"
     Faça um [rollback](../guias/rollback.md). Ele também é um PR, volta a um digest que já esteve lá e,

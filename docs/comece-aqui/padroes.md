@@ -65,15 +65,21 @@ PRs). Ninguém precisa lembrar de "subir a versão" à mão, e ninguém erra o n
 |---|---|---|
 | `feat` | Funcionalidade nova para quem usa | sobe **MINOR** (1.4.0 → 1.5.0) |
 | `fix` | Correção de defeito | sobe **PATCH** (1.4.0 → 1.4.1) |
-| `refactor` | Mudou o código, não mudou o comportamento | nenhum |
-| `perf` | Melhoria de desempenho | nenhum |
-| `test` | Só testes | nenhum |
-| `docs` | Só documentação | nenhum |
-| `build` | Build, dependências, Dockerfile | nenhum |
-| `ci` | Pipeline e workflows | nenhum |
-| `chore` | Tarefas de manutenção | nenhum |
-| `style` | Formatação, sem mudar lógica | nenhum |
-| `revert` | Desfaz um commit anterior | nenhum |
+| `refactor` | Mudou o código, não mudou o comportamento | **PATCH**, se mudou arquivo do target |
+| `perf` | Melhoria de desempenho | **PATCH**, se mudou arquivo do target |
+| `test` | Só testes | **PATCH**, se mudou arquivo do target |
+| `docs` | Só documentação | nenhum, se mudou só a documentação do target |
+| `build` | Build, dependências, Dockerfile | **PATCH**, se mudou arquivo do target |
+| `ci` | Pipeline e workflows | **PATCH**, se mudou arquivo do target |
+| `chore` | Tarefas de manutenção | **PATCH**, se mudou arquivo do target |
+| `style` | Formatação, sem mudar lógica | **PATCH**, se mudou arquivo do target |
+| `revert` | Desfaz um commit anterior | **PATCH**, se mudou arquivo do target |
+
+!!! info "Mudou arquivo do target, a versão sobe (desde a v0.39.0)"
+    **Uma versão é um conteúdo só.** Se um arquivo do target mudou, a versão sobe pelo menos
+    PATCH, seja qual for o tipo. Um `chore(loja-api): atualiza a imagem base` muda a imagem, então
+    gera a `1.4.1`. Só a documentação do target (`docs/`, `mkdocs.yml` e `catalog-info.yaml` no
+    topo da pasta dele) fica de fora. Até a v0.38, esses tipos não subiam nada.
 
 Qualquer tipo vira **MAJOR** (1.4.0 → 2.0.0) quando a mudança **quebra compatibilidade**. Há
 duas formas de dizer isso:
@@ -111,23 +117,24 @@ Quando um commit toca mais de um target, o Hermes decide **target por target**, 
    `minor`, `patch` ou `nenhuma`.
 2. Se o escopo nomeia o target, vale o tipo do commit.
 3. Se não há escopo (ou o escopo não é um target, como `fix(deps)`), o tipo vale para todos.
-4. Um target tocado, mas fora dos escopos, ganha `patch` quando o commit é `feat`, `fix` ou
-   quebra.
+4. Um target tocado, mas fora dos escopos, ganha `patch`.
 
-Exemplo: você criou o cupom na `loja-api` e precisou mexer numa linha da biblioteca
-`loja-core`, sem mudar nada para quem a usa. O título do PR e a última linha da descrição do PR
-ficam assim:
+Desde a v0.39.0, um target cujo arquivo mudou sobe **pelo menos `patch`**, mesmo com
+`Versao: <alvo>=nenhuma`. O rodapé serve para pedir **mais** que isso.
+
+Exemplo: você criou o cupom na `loja-api` e, para isso, acrescentou uma função nova na
+biblioteca `loja-core`. O título do PR e a última linha da descrição do PR ficam assim:
 
 ```text
 feat(loja-api): desconto por cupom          ← título do PR
 
 Cupom de desconto no carrinho.              ← descrição do PR
                                               (vira o corpo do commit)
-Versao: loja-core=nenhuma
+Versao: loja-core=minor
 ```
 
-Resultado: `loja-api` sobe MINOR e `loja-core` não sobe. Sem o rodapé, `loja-core` subiria
-`patch` pela regra 4.
+Resultado: `loja-api` sobe MINOR e `loja-core` também sobe MINOR. Sem o rodapé, `loja-core`
+subiria `patch` pela regra 4.
 
 !!! note "`Versao:` ou `Versão:`"
     Desde a v0.21.0, o rodapé vale com ou sem acento: `Versao:` e `Versão:` funcionam igual.
@@ -142,7 +149,7 @@ Resultado: `loja-api` sobe MINOR e `loja-core` não sobe. Sem o rodapé, `loja-c
 ```mermaid
 flowchart LR
     T["Título do PR<br/>feat(loja-api): cupom"] --> SQ["Commit do squash<br/>na main"]
-    D["Descrição do PR<br/>Versao: loja-core=nenhuma"] --> SQ
+    D["Descrição do PR<br/>Versao: loja-core=minor"] --> SQ
     B["Commits da branch<br/>wip, ajusta teste"] -. "não entram" .-> X["descartados"]
     SQ --> H["Hermes calcula<br/>a versão"]
 ```
@@ -151,7 +158,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    C["Commit na main<br/>feat(loja-api): cupom"] --> T{"Toca o caminho<br/>do target?"}
+    C["Commit na main<br/>feat(loja-api): cupom"] --> T{"Muda arquivo do target?<br/>fora a documentação"}
     T -- "não" --> N["Versão do target<br/>não muda"]
     T -- "sim" --> R{"Rodapé Versao:<br/>para o target?"}
     R -- "sim" --> L["Usa o nível<br/>do rodapé"]
@@ -159,7 +166,7 @@ flowchart LR
     K -- "feat" --> MI["MINOR<br/>1.4.0 para 1.5.0"]
     K -- "fix" --> PA["PATCH<br/>1.4.0 para 1.4.1"]
     K -- "! ou BREAKING CHANGE" --> MA["MAJOR<br/>1.4.0 para 2.0.0"]
-    K -- "docs, chore, ci..." --> N
+    K -- "chore, build, ci..." --> PA
     L --> V["Maior nível entre os commits<br/>desde a última versão"]
     MI --> V
     PA --> V
@@ -401,7 +408,8 @@ Regras práticas:
   [hash de conteúdo](../explicacao/cache-por-conteudo.md): mudar só esses arquivos pode testar o
   target de novo, mas a imagem vem do cache e a versão **não sobe**. O resto da pasta do target,
   inclusive o `README.md` e um `docs/` dentro de `src/`, continua contando: mudar um desses
-  arquivos gera uma imagem nova (com a mesma versão, se o commit for `docs`).
+  arquivos gera uma imagem nova e, desde a v0.39.0, sobe a versão pelo menos PATCH, mesmo num
+  commit `docs`.
 
 ### Se eu não seguir
 
@@ -751,7 +759,7 @@ images:
     newTag: latest
 ```
 
-!!! note "E as tags `rc.3`, `v1.5.0`?"
+!!! note "E as tags `v1.5.0-rc.3`, `v1.5.0`?"
     Elas existem, mas são só **rótulos para pessoas**, gravados no mesmo digest. O deploy nunca
     usa tag. Veja [tags de imagem e Git](../referencia/tags.md).
 
@@ -786,7 +794,7 @@ flowchart TD
 
 1. **Candidata.** Quando algo novo chega em homolog, o Hermes **congela** num arquivo
    (`candidata-<N>.yaml`) exatamente quais digests vão para produção. Cada imagem ganha o rótulo
-   `rc.N` (de *release candidate*).
+   `vX.Y.Z-rc.N` (de *release candidate*).
 2. **Aceite (UAT).** Alguém da lista `aceite` testa e aprova o PR da candidata.
 3. **Aprovação de produção.** O merge da candidata abre o PR de prod. Alguém da lista
    `aprovadores` aprova.

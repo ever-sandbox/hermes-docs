@@ -52,10 +52,18 @@ cria:
 
 ### E se só entrou `chore:`?
 
-A imagem mudou, mas a versão não. A candidata e o PR de produção mostram o aviso **`REL003`**, que
-não bloqueia. Em produção, a entrega vira uma **reconstrução** da mesma versão: tag
-`loja-api/v1.4.0+build.2` e Release próprio. Quer uma versão nova de verdade? O próximo PR do
-target usa `fix:` ou `feat:`.
+Mudou arquivo do serviço, então a versão sobe pelo menos PATCH: um `chore(loja-api): ...` depois
+da `1.4.0` gera a `1.4.1`. Uma versão é um conteúdo só.
+
+E se a imagem foi só **reconstruída**, sem mudar nenhum arquivo (imagem base nova, por exemplo)?
+Então a versão continua a mesma, sem tag nem Release novos. O PR de produção diz isso numa linha.
+
+### O aviso `REL003`
+
+Às vezes a versão que a candidata leva já foi liberada com **outro conteúdo** (por exemplo, dois
+PRs `fix:` calcularam a mesma versão). A candidata e o PR de produção mostram o aviso **`REL003`**,
+que não bloqueia. Na liberação, o serviço recebe a **próxima versão livre**, com tag e Release
+próprios.
 
 ## Quando algo dá errado em produção
 

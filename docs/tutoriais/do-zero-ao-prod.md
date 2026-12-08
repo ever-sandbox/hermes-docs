@@ -554,13 +554,15 @@ Cada imagem recebe, no mesmo digest:
 |---|---|---|
 | `hash-<40>` | `hash-3f2a...` | Cache por conteúdo: o próximo build com o mesmo conteúdo reaproveita esta imagem |
 | `sha-<12>` | `sha-96783b6f3e17` | Commit que gerou o build |
-| `X.Y.Z-build.N.sha7` | `0.1.0-build.42.96783b6` | Versão legível (o `+` do SemVer não é aceito em tags OCI) |
+
+As duas são internas: o Hermes as usa para achar e reaproveitar a imagem. A versão (`0.1.0`) vai
+no relatório e, mais adiante, na etiqueta da candidata e na da liberação.
 
 Em push confiável, a imagem também é assinada com cosign keyless (gate `signature`). Todas as tags
 estão na [referência de tags](../referencia/tags.md).
 
 !!! success "✅ Checkpoint"
-    Em **Packages** da org aparece `loja-api` com as três tags no mesmo digest.
+    Em **Packages** da org aparece `loja-api` com as duas tags no mesmo digest.
 
 !!! note "A imagem nasce privada"
     No GHCR, um pacote novo é criado **privado**: só quem tem acesso à org consegue baixar. Isso
@@ -641,7 +643,7 @@ para: prod
 ```
 
 A candidata **congela** o que vai para produção: só os digests que diferem de prod, com a versão
-de cada target. O Hermes também grava as etiquetas `rc.1` e `v0.1.0-rc.1` nas imagens, no mesmo
+de cada target. O Hermes também grava a etiqueta `v0.1.0-rc.1` nas imagens, no mesmo
 digest.
 
 O PR fica bloqueado pelo achado **`ACE001`** até alguém que pode aceitar aprovar:
@@ -727,9 +729,9 @@ gh release list
     `git tag --list` mostra `loja-api/v0.1.0` e `gh release list` mostra `loja-api v0.1.0`.
 
 Cada target tem a própria versão. Para um target na raiz do repositório (ID `root`), a tag seria
-só `v0.1.0`. Se a versão já existe (a tag já está em outro commit), a liberação daquele target é
-pulada sem gravar nada: não sai tag nem Release nova. Reexecutar é
-seguro. Veja [SemVer por target](../explicacao/semver-por-target.md).
+só `v0.1.0`. Se a versão já existe (a tag já está em outro commit), o Hermes compara o
+conteúdo: se é o mesmo, não sai tag nem Release novos; se é outro, o target recebe a próxima
+versão livre (desde a v0.39.0). Reexecutar é seguro. Veja [SemVer por target](../explicacao/semver-por-target.md).
 
 ## 12. Rollback
 

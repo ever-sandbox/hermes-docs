@@ -103,7 +103,9 @@ git commit -m "feat(loja-api): frete grátis acima de 200 reais"
 
 !!! warning "O tipo decide a versão"
     `feat` sobe a versão do meio (1.**4**.0), `fix` sobe a última (1.4.**1**) e `!` ou
-    `BREAKING CHANGE` sobe a primeira (**2**.0.0). Os outros tipos não sobem a versão.
+    `BREAKING CHANGE` sobe a primeira (**2**.0.0). Desde a v0.39.0, os outros tipos
+    (`chore`, `refactor`...) sobem a última quando mudam arquivo do serviço. Só mexer na
+    documentação do serviço não sobe a versão.
 
     De onde o Hermes tira o tipo:
 

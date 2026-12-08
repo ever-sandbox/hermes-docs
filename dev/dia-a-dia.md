@@ -39,7 +39,8 @@ que sai a **versão** do serviço. Por isso o título é cobrado (`CMT001`).
 | `feat` | Algo novo para quem usa | `1.5.0` |
 | `fix` | Correção de defeito | `1.4.1` |
 | `feat!` ou `fix!` | Quebra quem usa (campo removido, rota mudou) | `2.0.0` |
-| `refactor`, `perf`, `test`, `docs`, `build`, `ci`, `chore`, `style`, `revert` | O resto | não muda |
+| `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `style`, `revert` | O resto | `1.4.1`, se mudou arquivo do serviço |
+| `docs` | Só a documentação do serviço (`docs/`, `mkdocs.yml`) | não muda |
 
 Exemplos:
 

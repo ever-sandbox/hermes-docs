@@ -60,7 +60,7 @@ O passo a passo completo está em
 
 | Código | O que quer dizer |
 |---|---|
-| `REL003` | A versão do target já foi liberada; esta entrega vira uma reconstrução `+build.N` |
+| `REL003` | A versão do target já foi liberada com outro conteúdo; na liberação ele recebe a próxima versão livre |
 | `CAC001` | A imagem foi reconstruída porque não havia prova da anterior. Normal de vez em quando |
 | `ENG001` | Um gate do seu nível ainda não é executado pelo Hermes |
 
