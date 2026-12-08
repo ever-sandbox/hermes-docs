@@ -142,6 +142,10 @@ Veja [Liberar um digest em quarentena](../guias/liberar-quarentena.md). Schema:
 | `hermes: promover <prod> com a candidata <N> (<sha7>)` | `hermes/promover-<ambiente>-<sha7>` |
 | `hermes: rollback <ambiente> (<sha7>)` | `hermes/rollback-<ambiente>-<sha7>` |
 
+Desde a v0.40.0, os títulos de promoção, candidata e produção continuam com a etapa e as
+versões: `hermes: promover homolog (abc1234) · etapa 3/5 · loja-api 1.3.2 → 1.4.0` (até dois
+targets, depois `+N`). O começo é o da tabela e não muda: para achar um PR, compare só o começo.
+
 Como as branches começam com `hermes/`, esses PRs ficam fora do `CMT001` (título em
 Conventional Commits).
 

@@ -21,15 +21,54 @@ sequenceDiagram
     H->>H: tag, Release e avisos
 ```
 
-| Ambiente | Quem decide | O que você vê |
+Do seu PR até produção são **5 PRs**. Cada um é uma etapa:
+
+| Etapa | Quem decide | O que você vê |
 |---|---|---|
-| `dev` | ninguém: entra sozinho, por auto-merge | o PR `hermes: promover dev`. Se a org exige revisão em todo PR, ele espera um aprovador |
-| `homolog` | QA ou o time | o PR `hermes: promover homolog` |
-| candidata | QA aceita o pacote para produção | o PR `hermes: candidata N para prod` |
-| `prod` | um aprovador que **não** participou da mudança | o PR `hermes: promover prod com a candidata N` |
+| 1/5 código | você e um colega | o seu PR |
+| 2/5 `dev` | ninguém: entra sozinho, por auto-merge | o PR `hermes: promover dev`. Se a org exige revisão em todo PR, ele espera um aprovador |
+| 3/5 `homolog` | QA ou o time | o PR `hermes: promover homolog` |
+| 4/5 candidata | QA aceita o pacote para produção | o PR `hermes: candidata N para prod` |
+| 5/5 `prod` | um aprovador que **não** participou da mudança | o PR `hermes: promover prod com a candidata N` |
+
+O título de cada PR do Hermes diz a etapa e as versões (a de hoje no ambiente e a que vai entrar):
+
+```text
+hermes: promover homolog (a1b2c3d) · etapa 3/5 · loja-api 1.3.2 → 1.4.0
+```
+
+Dentro do PR, a seção **O que acontece** diz quem aprova, o que vem depois do merge e como voltar
+atrás.
 
 Cada ambiente pode rodar um **smoke** depois da promoção: uma chamada HTTP de saúde no serviço
 (`/health`, por exemplo). Ele é declarado no `hermes.yml`, em `alvos.smoke`.
+
+## Onde está a minha mudança?
+
+Você não precisa caçar os PRs do Hermes. Depois do merge, o Hermes deixa no **seu** PR um
+comentário **Caminho até produção** e o atualiza a cada etapa:
+
+```text
+[ícone] Hermes · Caminho até produção
+ACME · PR #210 · commit a1b2c3d
+
+  código ✅ → dev ✅ → homolog ⏳ → candidata ○ → prod ○
+
+  Target     Versão
+  loja-api   1.4.0
+
+  Próximo passo: merge manual do PR #212 (qualquer pessoa com acesso
+  de escrita).
+```
+
+- **✅** já tem a sua mudança; **⏳** espera alguém agora; **○** ainda não chegou.
+- **Próximo passo** diz o número do PR e quem precisa agir. No fim: **Chegou a produção.** ✅
+- O comentário só aparece se o seu PR mudou um serviço com imagem (que tem `Dockerfile`). Uma
+  mudança só de documentação não tem caminho.
+
+No terminal, `hermes ambientes` mostra a versão de cada serviço em cada ambiente e, com um token
+do GitHub, os PRs que esperam alguém. Veja
+[`hermes ambientes`](https://ever-sandbox.github.io/hermes-docs/referencia/cli/#hermes-ambientes).
 
 ## A versão do seu serviço
 

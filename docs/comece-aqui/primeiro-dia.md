@@ -35,6 +35,7 @@ sequenceDiagram
     GH->>GH: auto-merge do PR de dev
     H->>H: smoke em dev, se ligado (o serviço subiu?)
     H->>GH: abre o PR "hermes: promover homolog"
+    H-->>GH: atualiza o comentário "Caminho até produção" no seu PR
     Note over Dev,GH: Sua mudança está em dev
 ```
 
@@ -224,16 +225,23 @@ A partir daqui você só observa. O Hermes:
 
 1. **Constrói a imagem** do serviço que mudou. Se o conteúdo é igual a um build anterior, ele
    reaproveita a imagem pronta.
-2. **Abre o PR** `hermes: promover dev (<sha7>)`. O `<sha7>` são os 7 primeiros caracteres do
-   commit, por exemplo `a1b2c3d`. A descrição desse PR tem o cabeçalho do Hermes, um aviso
-   dizendo se ele entra sozinho, o ambiente, a origem e a tabela de imagens (veja o exemplo
-   abaixo).
+2. **Abre o PR** `hermes: promover dev (<sha7>) · etapa 2/5 · loja-api 1.4.0 → 1.5.0`. O
+   `<sha7>` são os 7 primeiros caracteres do commit, por exemplo `a1b2c3d`. `etapa 2/5` diz que
+   este é o segundo dos 5 PRs até produção (o primeiro é o seu). `1.4.0 → 1.5.0` é a versão que
+   `dev` tem hoje e a que vai entrar. A descrição desse PR tem o cabeçalho do Hermes, um aviso
+   dizendo se ele entra sozinho, o caminho, o ambiente, a origem, a tabela de imagens e o que
+   acontece depois (veja o exemplo abaixo).
 3. Esse PR também passa pelo `Hermes CI` e **entra sozinho** (auto-merge), porque `dev` é um
    ambiente automático.
 4. Depois do merge, se `dev` tem `smoke: true` no `hermes.yml`, o Hermes faz o **smoke**:
    chama o endereço de saúde do serviço (por exemplo, `/health`) e confere se ele responde.
-5. Smoke ok (ou desligado): abre o próximo PR, `hermes: promover homolog (<sha7>)`. Sua
-   mudança está em `dev`.
+5. Smoke ok (ou desligado): abre o próximo PR,
+   `hermes: promover homolog (<sha7>) · etapa 3/5 · ...`. Sua mudança está em `dev`.
+6. **Atualiza o comentário Caminho até produção no seu PR.** Desde a v0.40.0, o seu PR (já
+   mergeado) ganha um comentário que mostra onde a mudança está, por exemplo
+   `código ✅ → dev ✅ → homolog ⏳ → candidata ○ → prod ○`, e o próximo passo, com o número do
+   PR e quem precisa agir. Ele muda sozinho a cada etapa, até **Chegou a produção.** ✅. Veja
+   [o comentário no ciclo](o-ciclo.md#o-comentario-caminho-ate-producao).
 
 O PR de dev aparece mais ou menos assim:
 
@@ -241,16 +249,25 @@ O PR de dev aparece mais ou menos assim:
 [ícone] Hermes · Promoção para dev
 ACME · mesma imagem do build, sem reconstruir
 
-  ℹ️ Auto-merge ligado. Entra sozinho quando o Hermes CI passar.
+  ℹ️ Auto-merge pedido. Entra sozinho quando o Hermes CI passar.
+
+  Caminho (etapa 2/5): código ✅ → dev ⏳ → homolog ○ → candidata ○ → prod ○
 
   Ambiente   Origem       Commit
   dev        build novo   a1b2c3d
 
 Imagens
-  Target     Versão   Digest
-  loja-api   1.5.0    e6209169297c
+  Target     Versão           Digest
+  loja-api   1.4.0 → 1.5.0    e6209169297c
 
 ▶ Referências completas (imagem@digest)
+
+O que acontece
+  Quem aprova         ninguém: entra sozinho com o Hermes CI verde
+  Depois do merge     dev passa a usar estes digests, o smoke roda e o
+                      Hermes abre a próxima etapa (homolog)
+  Para voltar atrás   rode o workflow hermes-rollback para dev (volta
+                      ao digest anterior)
 ─────────────────────────────────────────────
 Hermes v0.39.0 · ACME · execução · documentação · aberto automaticamente:
 não edite os arquivos deste PR à mão
@@ -262,6 +279,7 @@ Onde olhar no GitHub:
 |---|---|
 | O build e a promoção rodando | Aba **Actions**, na execução do commit do seu merge |
 | O PR de dev | Aba **Pull requests**, título começando com `hermes: promover dev` |
+| Onde a sua mudança está agora | O comentário **Caminho até produção** no seu PR, ou `hermes ambientes` no terminal |
 | Qual imagem está em dev | `infra/kubernetes/kustomize/loja-api/overlays/dev/hermes-origem.yaml` |
 | Tudo junto, com histórico | O [portal do Hermes](../guias/ler-portal.md) |
 

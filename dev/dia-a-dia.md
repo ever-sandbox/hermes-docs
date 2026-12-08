@@ -72,8 +72,15 @@ O `Hermes CI` é o **único check obrigatório**. Sem ele verde, o merge não ac
 Um colega revisa e aprova. O autor nunca aprova o próprio PR. Com aprovação e `Hermes CI` verde,
 faça o merge.
 
-Depois do merge você não faz mais nada: o Hermes constrói a imagem e leva até `dev`. O caminho até
-produção está em [Do merge à produção](ate-producao.md).
+Depois do merge você não faz mais nada: o Hermes constrói a imagem e leva até `dev`. Para saber
+onde a mudança está, olhe o comentário **Caminho até produção** que o Hermes deixa no seu PR:
+
+```text
+código ✅ → dev ✅ → homolog ⏳ → candidata ○ → prod ○
+Próximo passo: merge manual do PR #212 (qualquer pessoa com acesso de escrita).
+```
+
+O caminho até produção está em [Do merge à produção](ate-producao.md#onde-esta-a-minha-mudanca).
 
 ## Antes de abrir o PR
 

@@ -68,6 +68,7 @@ As ADRs do Hermes ficam no engine, em
 | [0031](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0031-implantacao-confirmada.md) | Implantação confirmada pelo GitHub Deployments | Ligada, o Hermes espera o CD avisar que aplicou a promoção antes do smoke, do próximo passo e da Release. Sem o aviso, para com `DPL001`, sem rollback automático. Desligada por padrão. |
 | [0032](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0032-um-job-por-gate.md) | Um job por gate, com saída completa e status que diz o gate | Desde a v0.39.0. Cada gate roda no seu job, com resumo, log inteiro e anotações próprios. A Política avalia as regras em segundos, o Relatório junta tudo e o `Hermes CI` diz o gate e a regra que falharam; esperar aprovação fica `pending`, não `failure`. |
 | [0033](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0033-versao-e-conteudo.md) | Versão é conteúdo, imagem é digest | Desde a v0.39.0. Mudou arquivo do target, a versão sobe pelo menos PATCH, mesmo com `chore:`. Imagem só reconstruída fica com a mesma versão, sem tag nem Release novos; conteúdo novo com versão já liberada recebe a próxima versão livre. As pessoas veem só `vX.Y.Z-rc.N` e `vX.Y.Z`. |
+| [0034](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0034-promocao-legivel.md) | Promoção legível, com os 5 PRs | Desde a v0.40.0. Os 5 PRs (código, dev, homolog, candidata, prod) ficam, e cada um se explica: o PR de código ganha o comentário **Caminho até produção**, o título dos PRs do Hermes ganha a etapa e as versões, o corpo diz quem aprova, o que vem depois e como voltar atrás, e o `hermes ambientes` mostra o que roda em cada ambiente. |
 
 ## Onde cada ADR é explicada aqui
 
@@ -95,6 +96,7 @@ As ADRs do Hermes ficam no engine, em
 | 0030 | [Aprovar uma produção](../guias/aprovar-producao.md#quatro-olhos-quem-conta), [Governança lida da base](governanca-da-base.md#afrouxar-o-ciclo-pede-a-org) e [Modo desenvolvimento](../guias/modo-dev.md#renovar-e-o-total-acumulado) |
 | 0031 | [Promoção por PR](promocao-por-pr.md#como-o-hermes-sabe-que-o-cluster-aplicou) e [Ver o deploy num cluster local](../guias/cluster-local.md#avisar-o-hermes-que-a-promocao-foi-implantada) |
 | 0032 | [Entendendo o vermelho do Hermes](../guias/entender-o-vermelho.md) e [Workflows e caller](../referencia/workflows.md) |
+| 0034 | [O ciclo do Hermes](../comece-aqui/o-ciclo.md#onde-esta-a-minha-mudanca), [Promoção por PR](promocao-por-pr.md#o-caminho-no-pr-de-codigo) e [CLI](../referencia/cli.md#hermes-ambientes) |
 | 0023 | [Auditar as políticas da organização](../guias/politicas-da-org.md) |
 
 ## Quero propor uma decisão

@@ -588,7 +588,9 @@ O ambiente `dev` é `automatico`, então o PR já nasce com auto-merge e entra s
 `Hermes CI` passa. Se você usa Argo CD, ele aplica o overlay depois do merge.
 
 !!! success "✅ Checkpoint"
-    O PR `hermes: promover dev (...)` aparece, fica verde e é mergeado sozinho.
+    O PR `hermes: promover dev (...)` aparece, fica verde e é mergeado sozinho. Desde a v0.40.0,
+    o título termina com a etapa e a versão (`· etapa 2/5 · loja-api ...`), e o PR de código que
+    você mergeou ganha o comentário **Caminho até produção**, com `código ✅ → dev ⏳ → ...`.
 
 !!! warning "O PR de dev ficou verde e não entrou sozinho?"
     Confira **Settings → General → Allow auto-merge** no repositório. Desligado, o GitHub não

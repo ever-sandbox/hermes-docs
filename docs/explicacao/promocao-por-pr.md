@@ -73,6 +73,17 @@ sequenceDiagram
 O código entre parênteses no título é o commit que disparou aquele PR. O PR de homolog cita o
 merge do PR de dev, e assim por diante.
 
+Desde a v0.40.0 ([ADR 0034](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0034-promocao-legivel.md)),
+o título ganha um fim com a etapa e as versões. O começo não muda:
+
+```text
+hermes: promover homolog (0d6e9bb) · etapa 3/5 · loja-api 1.3.2 → 1.4.0
+```
+
+`etapa 3/5` é a posição no caminho `código → dev → homolog → candidata → prod`. `1.3.2 → 1.4.0` é
+a versão que o ambiente tem hoje e a que vai entrar. Com mais de dois targets, aparecem os dois
+primeiros e `+N`.
+
 No histórico da `main`, a cadeia fica assim:
 
 ```mermaid
@@ -125,15 +136,49 @@ execução e da documentação. O PR de promoção traz:
 
 | Parte | Conteúdo |
 |---|---|
+| Título | `hermes: promover homolog (<sha7>)`, a etapa e as versões (desde a v0.40.0) |
 | Cabeçalho | "Hermes · Promoção para homolog" e, abaixo, "ACME · mesma imagem do build, sem reconstruir" |
-| Alerta | `NOTE` "Auto-merge ligado" (ambiente automático), `NOTE` "Promoção manual. Faça o merge para promover." ou, em produção, `IMPORTANT` com a exigência de aprovação |
+| Alerta | `NOTE` "Auto-merge pedido" (ambiente automático), `NOTE` "Promoção manual. Faça o merge para promover." ou, em produção, `IMPORTANT` com a exigência de aprovação |
+| Caminho | **Caminho (etapa 3/5):** `código ✅ → dev ✅ → homolog ⏳ → candidata ○ → prod ○` (desde a v0.40.0) |
 | Resumo | Ambiente, origem (`build novo` ou `promoção de dev`) e commit |
-| Imagens | Target, versão e digest curto; as referências `imagem@digest` completas ficam recolhidas |
+| Imagens | Target, versão e digest curto; as referências `imagem@digest` completas ficam recolhidas. Desde a v0.40.0, a versão mostra a de antes e a de agora: `1.3.2 → 1.4.0` |
+| O que acontece | Desde a v0.40.0: quem aprova, o que acontece depois do merge e como voltar atrás (workflow `hermes-rollback`) |
 | Rodapé | Versão do Hermes, organização, execução, documentação e o lembrete "aberto automaticamente: não edite os arquivos deste PR à mão" |
 
 O nome da organização, o ícone e o link da documentação vêm do bloco
 [`identidade`](../referencia/hermes-org-yml.md#identidade-como-o-hermes-se-apresenta) do
 `hermes-org.yml`.
+
+A tabela **O que acontece** muda conforme o ambiente:
+
+| Ambiente | Quem aprova | Depois do merge |
+|---|---|---|
+| Automático (`dev`) | ninguém: entra sozinho com o `Hermes CI` verde | o ambiente passa a usar os digests, o smoke roda (se ligado) e o Hermes abre a próxima etapa |
+| Manual (`homolog`) | qualquer pessoa com acesso de escrita faz o merge | o mesmo; antes da produção, a próxima etapa é a candidata |
+| Produção | os aprovadores (nunca o autor do PR) | o Hermes grava a tag de versão e o Release de cada target |
+
+Para voltar atrás, em todos: o workflow **hermes-rollback** para aquele ambiente. A candidata não
+tem essa tabela: o passo a passo dela (**Como dar o aceite**) já diz que fechar o PR é reprovar.
+
+### O caminho no PR de código
+
+Desde a v0.40.0, o dev não precisa abrir os PRs do Hermes para saber onde a mudança dele está. A
+entrega mantém um comentário **Caminho até produção** no PR de código, com as etapas
+(`código ✅ → dev ✅ → homolog ⏳ → candidata ○ → prod ○`), a versão de cada target e o próximo
+passo: o número do PR e quem precisa agir. Veja um
+[exemplo no ciclo](../comece-aqui/o-ciclo.md#o-comentario-caminho-ate-producao).
+
+Como o Hermes sabe onde a mudança está? Só pelo Git. Um ambiente tem a mudança quando a origem
+(`hermes-origem.yaml`) de cada target que o PR mudou é o commit do PR ou um mais novo.
+
+- A cada push na `main`, a entrega olha os 30 commits mais recentes e só escreve nos PRs que
+  mudaram de etapa naquele push.
+- Só entram PRs que entraram por squash com `(#N)` no fim do título do commit e que mudaram um
+  target com imagem.
+- Falha ao escrever vira um aviso no log. O comentário **nunca** para a entrega.
+
+O mesmo cálculo está no comando [`hermes ambientes`](../referencia/cli.md#hermes-ambientes): a
+matriz de targets por ambiente e, com token, os PRs que esperam alguém.
 
 ### Um commit por PR
 

@@ -8,6 +8,10 @@ diferente. O Hermes abre os dois PRs sozinho. Você só revisa, aprova e faz o m
 | 1. Candidata | `hermes: candidata <N> para <prod> (<sha7>)` | `ACE001` | Quem está em `aceite` do ambiente de produção (vazio: `aprovadores`) |
 | 2. Produção | `hermes: promover <prod> com a candidata <N> (<sha7>)` | `PRD001` | Quem está em `aprovadores` do ambiente de produção |
 
+Desde a v0.40.0, o título continua com a etapa e as versões, por exemplo
+`hermes: candidata 3 para prod (a1b2c3d) · etapa 4/5 · loja-api 1.3.2 → 1.4.0`. São as etapas 4 e
+5 de 5 no ciclo padrão: o PR de código, `dev` e `homolog` vieram antes.
+
 !!! warning "Quem participou da mudança não aprova"
     Desde a v0.33.0, vale a regra dos **quatro olhos**: quem pediu, quem empurrou commit no PR e quem
     escreveu o código entregue não contam. Veja [Quatro olhos](#quatro-olhos-quem-conta).
@@ -35,7 +39,10 @@ Um time no formato `org*time` (`acme*qa`) vira um pedido de revisão para o time
 `@acme/qa`. O autor do PR fica de fora, porque não pode aprovar. Se o GitHub recusar o pedido
 (por exemplo, um time sem acesso ao repositório), o Hermes só registra um aviso no log da
 execução: avise os aprovadores por outro canal. O [portal](ler-portal.md) também mostra o que
-está esperando aprovação.
+está esperando aprovação. Desde a v0.40.0, o mesmo aparece no terminal com
+[`hermes ambientes`](../referencia/cli.md#hermes-ambientes) (com um token do GitHub), e quem
+escreveu a mudança vê no próprio PR, no comentário **Caminho até produção**, de quem é a vez:
+`aprovação de produção no PR #214: @maria-ops`.
 
 ## Quando usar este guia
 
@@ -81,10 +88,12 @@ espera de você, tabelas curtas e um rodapé com a versão do Hermes e o link da
 | PR | Caixa no começo | Tabela de resumo |
 |---|---|---|
 | Candidata | **IMPORTANT:** "Aceite (UAT) necessário. Só o que está aqui vai para prod." | Candidata, caminho (`homolog` → `prod`), etiquetas e commit. Depois, "Como dar o aceite" em quatro passos, com quem pode aceitar |
-| Produção | **IMPORTANT:** "Produção. O `Hermes CI` só passa com a aprovação de um aprovador permitido que não seja o autor. Depois do merge, o Hermes grava as tags de versão e o Release." | Ambiente, candidata e aceite (quem aceitou e em qual PR) |
+| Produção | **IMPORTANT:** "Produção. O `Hermes CI` só passa com a aprovação de um aprovador permitido que não seja o autor. Depois do merge, o Hermes grava as tags de versão e o Release." | Ambiente, candidata e aceite (quem aceitou e em qual PR). No fim, a seção **O que acontece**: quem aprova, o que vem depois do merge e como voltar atrás |
 
-Nos dois, a seção **Imagens** lista cada target com a versão e o digest curto, e as referências
-completas (`imagem@digest`) ficam recolhidas logo abaixo. O PR de produção fica assim no GitHub:
+Desde a v0.40.0, logo abaixo da caixa vem a linha **Caminho (etapa N/5)**, que mostra em que
+ponto a mudança está. Nos dois, a seção **Imagens** lista cada target com a versão (a de `prod`
+hoje e a que vai entrar: `1.3.2 → 1.4.0`) e o digest curto, e as referências completas
+(`imagem@digest`) ficam recolhidas logo abaixo. O PR de produção fica assim no GitHub:
 
 ```text
 [ícone] Hermes · Promoção para prod com a candidata 3
@@ -94,14 +103,23 @@ ACME · liberação para produção
      permitido que não seja o autor. Depois do merge, o Hermes grava
      as tags de versão e o Release.
 
+  Caminho (etapa 5/5): código ✅ → dev ✅ → homolog ✅ → candidata ✅ → prod ⏳
+
   Ambiente   Candidata   Aceite
   prod       3           ana-qa no PR #43
 
 Imagens
-  Target     Versão   Digest
-  loja-api   1.4.0    e6209169297c
+  Target     Versão           Digest
+  loja-api   1.3.2 → 1.4.0    e6209169297c
 
 ▶ Referências completas (imagem@digest)
+
+O que acontece
+  Quem aprova         @maria-ops (nunca o autor do PR)
+  Depois do merge     prod passa a usar estes digests; o Hermes grava
+                      a tag de versão e o Release de cada target
+  Para voltar atrás   rode o workflow hermes-rollback para prod (volta
+                      ao digest anterior)
 ─────────────────────────────────────────────
 Hermes v0.39.0 · ACME · execução · documentação · aberto automaticamente:
 não edite os arquivos deste PR à mão

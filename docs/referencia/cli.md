@@ -24,6 +24,7 @@ hermes --version
 | `hermes promote` | Abre o PR de promoção/candidata/produção, roda o smoke e libera versões; com `--ambiente`, abre sob demanda |
 | `hermes rollback` | Abre o PR que devolve um ambiente ao último digest não rejeitado, ou ao digest pedido |
 | `hermes quarentena` | Lista os digests rejeitados por rollback e o arquivo que libera cada um (desde a v0.33.0) |
+| `hermes ambientes` | Mostra o que roda em cada ambiente (versão e digest de cada target) e, com token, o que espera alguém (desde a v0.40.0) |
 | `hermes status` | Publica o commit status `Hermes CI` |
 | `hermes comment` | Cria ou atualiza o comentário do Hermes no PR com o relatório |
 | `hermes apps criar` | Cria os três GitHub Apps do Hermes pelo navegador (desde a v0.32.0) |
@@ -199,6 +200,7 @@ na `main`:
 | O que entrou | O que o `promote` faz |
 |---|---|
 | Build com digests novos | Abre `hermes: promover <1º ambiente> (<sha7>)`. Desde a v0.33.0, leva também o que um push anterior não entregou |
+| Push com o merge de um PR de código, ou que muda a etapa de um PR de código recente | Atualiza o comentário **Caminho até produção** desse PR (desde a v0.40.0; veja abaixo) |
 | Merge de uma promoção para X | Roda o smoke de X (se `smoke: true`); abre a promoção do ambiente seguinte com o mesmo digest |
 | Merge de promoção para o ambiente anterior à produção | Abre `hermes: candidata <N> para <prod> (<sha7>)`, só com os targets cujo digest difere do de produção, e grava `vX.Y.Z-rc.<N>` (desde a v0.39.0; target sem versão ganha `rc.<N>`). Se nada difere: "nada a liberar" |
 | Merge de uma candidata | Abre `hermes: promover <prod> com a candidata <N> (<sha7>)` |
@@ -221,6 +223,22 @@ Desde a v0.33.0 ([ADR 0028](https://github.com/ever-sandbox/hermes-engine/blob/m
 
 Grava `smoke` e `delivery` no relatório. Se o smoke não puder rodar (infraestrutura), nada é
 promovido e sai com 4.
+
+Desde a v0.40.0 ([ADR 0034](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0034-promocao-legivel.md)):
+
+- **Títulos.** O começo não muda (`hermes: promover <env> (<sha7>)`,
+  `hermes: candidata <N> para <env> (<sha7>)`); o fim ganha a etapa e as versões:
+  `hermes: promover homolog (abc1234) · etapa 3/5 · loja-api 1.3.2 → 1.4.0`. Até dois targets;
+  depois, `+N`.
+- **Corpo.** A linha **Caminho (etapa N/M)**, a versão de antes e a de agora de cada target
+  (`1.3.2 → 1.4.0`) e, na promoção e na produção, a tabela **O que acontece**: quem aprova, o
+  que acontece depois do merge e como voltar atrás (workflow `hermes-rollback`).
+- **Caminho no PR de código.** A cada push na branch padrão, olha os 30 commits mais recentes e
+  atualiza o comentário **Caminho até produção** dos PRs de código que mudaram de etapa: as
+  etapas (`código ✅ → dev ✅ → homolog ⏳ → candidata ○ → prod ○`), a versão de cada target e o
+  próximo passo, com o número do PR e quem precisa agir. Só PRs que entraram por squash com
+  `(#N)` no fim do assunto e que mudaram um target com imagem. Falha ao escrever vira um aviso
+  no log (`⚠ caminho do PR #N não atualizado: ...`); nunca para a entrega.
 
 ### Sob demanda: `hermes promote --ambiente`
 
@@ -272,6 +290,52 @@ Desde a v0.33.0. Só lê o Git: lista cada digest rejeitado por rollback (ambien
 rollback) e o arquivo pronto para liberá-lo. Rode na `main` atualizada, com histórico completo. Sem
 nada, diz `nenhum digest em quarentena`. Veja
 [Liberar um digest em quarentena](../guias/liberar-quarentena.md).
+
+## `hermes ambientes`
+
+```
+hermes ambientes [--repo DIR] [--json]
+```
+
+Desde a v0.40.0. Mostra a matriz de targets por ambiente: a versão e o começo do digest de cada
+um, lidos dos overlays e do `hermes-origem.yaml` do clone (`--repo`, padrão: a pasta atual). Rode
+na branch padrão atualizada. Os ambientes saem na ordem do ciclo.
+
+```text
+| Target | dev | homolog | prod |
+|---|---|---|---|
+| `loja-api` | 1.4.0 · `e6209169297c` | 1.3.2 · `9b1f0c2d4e5a` | 1.3.2 · `9b1f0c2d4e5a` |
+
+Esperando alguém:
+
+- **homolog**: merge manual do PR #212 (qualquer pessoa com acesso de escrita)
+```
+
+`—` quer dizer que o target não está naquele ambiente. Com um token (`GITHUB_TOKEN` ou
+`HERMES_TOKEN`), lista também **Esperando alguém**: o PR aberto do Hermes de cada etapa e quem
+aprova ou faz o merge. Sem PR aberto, diz `Nada esperando aprovação ou merge.` Sem token (ou se
+a API falhar), a lista some e a matriz sai do mesmo jeito.
+
+Com `--json`, a mesma informação para scripts:
+
+```json
+{
+  "ambientes": ["dev", "homolog", "prod"],
+  "alvos": {
+    "loja-api": {
+      "dev": {"versao": "1.4.0", "digest": "sha256:e620..."},
+      "homolog": {"versao": "1.3.2", "digest": "sha256:9b1f..."},
+      "prod": {"versao": "1.3.2", "digest": "sha256:9b1f..."}
+    }
+  },
+  "esperando": [
+    {"etapa": "homolog", "pr": 212, "o_que": "merge manual do PR #212 (qualquer pessoa com acesso de escrita)"}
+  ]
+}
+```
+
+`versao` é `null` quando não se sabe a versão do target ali (sem `hermes-origem.yaml` ou sem versão nele). A `etapa` da
+candidata aparece como `candidata para prod`. Sem `hermes.yml` (ou com ele inválido), sai com 2.
 
 ## `hermes assinar`
 
@@ -411,8 +475,8 @@ Gera os JSON Schemas a partir dos modelos, confere se estão em dia e valida arq
 
 | Variável | Usada por | Para quê |
 |---|---|---|
-| `GITHUB_TOKEN` | `ci`, `assinar`, `promote`, `status`, `comment` | API do GitHub, registry (publicar e etiquetar imagens) e o comentário do PR |
-| `HERMES_TOKEN` | `promote`, `rollback` | Abrir PRs que disparam o CI: token do App Hermes Entrega ou, na falta dele, o secret `HERMES_PAT` |
+| `GITHUB_TOKEN` | `ci`, `assinar`, `promote`, `status`, `comment`, `ambientes` | API do GitHub, registry (publicar e etiquetar imagens) e o comentário do PR. No `ambientes`, só lê os PRs abertos |
+| `HERMES_TOKEN` | `promote`, `rollback`, `ambientes` | Abrir PRs que disparam o CI: token do App Hermes Entrega ou, na falta dele, o secret `HERMES_PAT`. No `ambientes`, só lê os PRs abertos |
 | `HERMES_TOKEN_LEITURA` | `leitura`, `comment`, `assinar`, `promote`, `rollback`, `status` | Token do App Hermes Leitura: membros de time e `hermes-org.yml`. Desde a v0.34.0, o `ci` não o recebe: lê o arquivo do `hermes leitura` |
 | `HERMES_SEM_ORG` | `ci`, `assinar`, `promote`, `rollback`, `status` | `true` = usar o Hermes sem org de propósito. Só vale se o `hermes-org.yml` não existir (404); erro de acesso continua parando |
 | `HERMES_RELATORIO_SHA256` | `assinar`, `promote` | Impressão digital do relatório passado entre os jobs |

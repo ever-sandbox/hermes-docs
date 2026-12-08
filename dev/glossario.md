@@ -6,6 +6,10 @@ Não é um target.
 **Candidata.** O pacote de imagens que vai para produção, congelado num arquivo. O QA aceita a
 candidata antes de alguém aprovar produção.
 
+**Caminho até produção.** O comentário que o Hermes mantém no seu PR depois do merge. Mostra em
+que etapa a mudança está (`código ✅ → dev ✅ → homolog ⏳ → candidata ○ → prod ○`) e quem precisa
+agir. Veja [Do merge à produção](ate-producao.md#onde-esta-a-minha-mudanca).
+
 **Digest.** A impressão digital de uma imagem (`sha256:...`). Os ambientes apontam sempre para o
 digest, nunca para uma etiqueta.
 

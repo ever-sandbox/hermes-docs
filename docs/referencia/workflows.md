@@ -71,6 +71,7 @@ também repassam o `HERMES_LEITURA_CHAVE`, usado só com o `.github` privado.
     | v0.37.0: Release de reconstrução (`+build.N`, saiu na v0.39.0) | Nada: só a versão |
     | v0.39.0: um job por gate | Nada: só a versão |
     | v0.39.0: versão é conteúdo, menos etiquetas na imagem, sem `+build.N` | Nada: só a versão |
+    | v0.40.0: caminho até produção no PR de código, etapa no título dos PRs, `hermes ambientes` | Nada: só a versão |
 
     O `hermes doctor` confere a versão, as permissões e os secrets repassados. A ordem completa está
     em [Atualizar e voltar a versão do engine](../operacao/versao-do-engine.md).

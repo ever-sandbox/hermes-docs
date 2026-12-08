@@ -75,6 +75,122 @@ sequenceDiagram
     "Aprovador" é quem está em `aprovadores` (ou, se vazio, os aprovadores padrão da org).
     Pode ser a mesma pessoa nos dois papéis. O que nunca vale é aprovar o próprio PR.
 
+## Onde está a minha mudança?
+
+Desde a v0.40.0. Do seu PR até produção são **5 PRs**, sempre na mesma ordem. Cada PR é uma
+**etapa**:
+
+```mermaid
+flowchart LR
+    E1["1/5 código<br/>o seu PR"] --> E2["2/5 dev<br/>entra sozinho"]
+    E2 --> E3["3/5 homolog<br/>merge de alguém do time"]
+    E3 --> E4["4/5 candidata<br/>aceite do QA"]
+    E4 --> E5["5/5 prod<br/>aprovação de outra pessoa"]
+```
+
+| Etapa | PR | Quem age |
+|---|---|---|
+| 1/5 código | o seu PR | você e quem revisa |
+| 2/5 dev | `hermes: promover dev (...)` | ninguém: entra sozinho |
+| 3/5 homolog | `hermes: promover homolog (...)` | qualquer pessoa com acesso de escrita faz o merge |
+| 4/5 candidata | `hermes: candidata N para prod (...)` | o QA (quem está em `aceite`) aprova |
+| 5/5 prod | `hermes: promover prod com a candidata N (...)` | um aprovador que não é o autor |
+
+São 5 no ciclo padrão (`dev`, `homolog` e `prod`). Com outros ambientes no `hermes.yml`, o número
+muda, mas a ideia é a mesma.
+
+### O comentário "Caminho até produção"
+
+Você não precisa abrir os PRs do Hermes para saber onde a sua mudança está. O Hermes deixa um
+comentário **Caminho até produção** no **seu** PR, depois do merge, e o atualiza a cada etapa. No
+GitHub, ele aparece mais ou menos assim:
+
+```text
+[ícone] Hermes · Caminho até produção
+ACME · PR #210 · commit a1b2c3d
+
+  código ✅ → dev ✅ → homolog ⏳ → candidata ○ → prod ○
+
+  Target     Versão
+  loja-api   1.4.0
+
+  Próximo passo: merge manual do PR #212 (qualquer pessoa com acesso
+  de escrita).
+─────────────────────────────────────────────
+Hermes v0.39.0 · ACME · execução · documentação · atualizado pelo
+Hermes a cada etapa da entrega
+```
+
+Como ler:
+
+- **✅** a etapa já tem a sua mudança; **⏳** a etapa que espera alguém agora; **○** ainda não
+  chegou lá.
+- **Versão:** a versão de cada serviço que você mudou, no ambiente mais adiantado que já tem a
+  mudança. `—` quer dizer que ela ainda não chegou a nenhum ambiente.
+- **Próximo passo:** o número do PR e quem precisa agir.
+
+| O "Próximo passo" diz | O que quer dizer |
+|---|---|
+| o PR #211 entra sozinho quando o `Hermes CI` passar | `dev`: ninguém precisa fazer nada |
+| merge manual do PR #212 (qualquer pessoa com acesso de escrita) | `homolog`: alguém do time faz o merge |
+| aceite (UAT) no PR #213: @acme/qa | a candidata espera o aceite do QA |
+| aprovação de produção no PR #214: @ana | produção espera a aprovação de um aprovador |
+| a promoção para homolog abre quando a etapa anterior recebe a mudança | o PR dessa etapa ainda não existe: espere a etapa anterior |
+| **Chegou a produção.** ✅ | Fim do caminho |
+
+O comentário só aparece quando:
+
+- o seu PR entrou por **squash** com `(#N)` no fim do título do commit (o GitHub põe isso
+  sozinho no squash);
+- o seu PR mudou um serviço **com imagem** (que tem `Dockerfile`). Uma mudança só de
+  documentação ou de configuração não gera imagem, então não tem caminho.
+
+O comentário nunca segura a entrega. Se o Hermes não consegue escrevê-lo, ele só deixa um aviso
+no log.
+
+### O título dos PRs do Hermes
+
+O título de cada PR de promoção diz a etapa e as versões:
+
+```text
+hermes: promover homolog (a1b2c3d) · etapa 3/5 · loja-api 1.3.2 → 1.4.0
+```
+
+| Parte | O que diz |
+|---|---|
+| `hermes: promover homolog (a1b2c3d)` | O que o PR faz e o commit que o disparou. Este começo não muda |
+| `etapa 3/5` | Em que ponto do caminho ele está |
+| `loja-api 1.3.2 → 1.4.0` | A versão que o ambiente tem hoje e a que vai entrar. Com mais de dois serviços, aparecem os dois primeiros e `+N` |
+
+A candidata e a produção seguem o mesmo jeito:
+
+```text
+hermes: candidata 3 para prod (a1b2c3d) · etapa 4/5 · loja-api 1.3.2 → 1.4.0
+hermes: promover prod com a candidata 3 (a1b2c3d) · etapa 5/5 · loja-api 1.3.2 → 1.4.0
+```
+
+### Pelo terminal: `hermes ambientes`
+
+Quer ver tudo de uma vez? Na `main` atualizada, rode:
+
+```bash
+hermes ambientes
+```
+
+```text
+| Target | dev | homolog | prod |
+|---|---|---|---|
+| `loja-api` | 1.4.0 · `e6209169297c` | 1.3.2 · `9b1f0c2d4e5a` | 1.3.2 · `9b1f0c2d4e5a` |
+
+Esperando alguém:
+
+- **homolog**: merge manual do PR #212 (qualquer pessoa com acesso de escrita)
+```
+
+Cada célula é a versão e o começo do digest que roda naquele ambiente. A lista **Esperando
+alguém** só aparece com um token do GitHub (`GITHUB_TOKEN` ou `HERMES_TOKEN`). Veja
+[`hermes ambientes`](../referencia/cli.md#hermes-ambientes).
+
 ## A imagem: construída uma vez, etiquetada a cada etapa
 
 Este é o ponto mais importante do ciclo. Leia com calma.
@@ -171,7 +287,9 @@ Como fazer: [Seu primeiro dia](primeiro-dia.md).
 - **O que acontece:** o PR entra na `main` como um commit só (squash). A mensagem desse
   commit é o **título do PR** seguido da **descrição do PR**, e é dela que sai a versão. Os
   commits intermediários da branch não entram.
-- **O que você vê:** o PR como **Merged** e uma execução nova na aba **Actions**.
+- **O que você vê:** o PR como **Merged** e uma execução nova na aba **Actions**. Desde a
+  v0.40.0, se o PR mudou um serviço com imagem, aparece nele o comentário
+  [Caminho até produção](#o-comentario-caminho-ate-producao), atualizado a cada etapa.
 
 ### 4. Build único da imagem
 
@@ -190,7 +308,8 @@ Saiba mais: [Cache por conteúdo](../explicacao/cache-por-conteudo.md).
 ### 5. PR "promover dev" (entra sozinho)
 
 - **Quem age:** o Hermes abre. O GitHub faz o merge sozinho (auto-merge).
-- **O que acontece:** o Hermes abre o PR `hermes: promover dev (a1b2c3d)`. Ele muda o arquivo
+- **O que acontece:** o Hermes abre o PR
+  `hermes: promover dev (a1b2c3d) · etapa 2/5 · loja-api 1.3.2 → 1.4.0`. Ele muda o arquivo
   do ambiente `dev` para apontar para o digest novo. O PR também passa pelo `Hermes CI` e entra
   sozinho quando fica verde.
 - **O que você vê:** um PR aberto pelo Hermes, que logo vira **Merged**.
@@ -226,11 +345,21 @@ Hermes só muda o arquivo no Git.
 ### 7. PR "promover homolog" (merge humano)
 
 - **Quem age:** o Hermes abre. Uma pessoa do time revisa e faz o merge.
-- **O que acontece:** o PR `hermes: promover homolog (a1b2c3d)` leva para `homolog` **o mesmo
-  digest** que está em `dev`. Nada é reconstruído.
+- **O que acontece:** o PR
+  `hermes: promover homolog (a1b2c3d) · etapa 3/5 · loja-api 1.3.2 → 1.4.0` leva para `homolog`
+  **o mesmo digest** que está em `dev`. Nada é reconstruído.
 - **O que você vê:** o PR esperando merge. A descrição do PR tem o cabeçalho do Hermes, o
-  aviso **Promoção manual. Faça o merge para promover.**, o ambiente, a origem
-  (`promoção de dev`) e a tabela de serviços, versões e digests.
+  aviso **Promoção manual. Faça o merge para promover.**, a linha
+  **Caminho (etapa 3/5):** `código ✅ → dev ✅ → homolog ⏳ → candidata ○ → prod ○`, o
+  ambiente, a origem (`promoção de dev`) e a tabela de serviços, versões (`1.3.2 → 1.4.0`) e
+  digests. No fim, a seção **O que acontece** diz quem aprova, o que vem depois do merge e como
+  voltar atrás:
+
+| | |
+|---|---|
+| Quem aprova | qualquer pessoa com acesso de escrita faz o merge |
+| Depois do merge | `homolog` passa a usar estes digests, o smoke roda e o Hermes abre a próxima etapa (**candidata**) |
+| Para voltar atrás | rode o workflow **hermes-rollback** para `homolog` (volta ao digest anterior) |
 
 ### 8. Smoke em homolog
 
@@ -242,7 +371,8 @@ de `homolog`.
 - **Quem age:** o Hermes abre. O **QA** (quem está em `aceite`) testa e aprova.
 - **O que acontece:** como o próximo ambiente é produção, o Hermes **não** abre a promoção
   direto. Ele tira a foto congelada do que está em `homolog` e abre o PR
-  `hermes: candidata 3 para prod (a1b2c3d)`, com o arquivo `infra/releases/candidata-3.yaml`.
+  `hermes: candidata 3 para prod (a1b2c3d) · etapa 4/5 · loja-api 1.3.2 → 1.4.0`, com o arquivo
+  `infra/releases/candidata-3.yaml`.
   - A candidata só lista os serviços cuja imagem é diferente da que está em `prod`.
   - As imagens ganham a etiqueta `v1.4.0-rc.3`.
 - **O que me bloqueia:** o achado `ACE001` deixa o `Hermes CI` vermelho até alguém que pode
@@ -257,8 +387,9 @@ de `homolog`.
   serviço recebe a **próxima versão livre** (por exemplo `1.4.1`). Nenhum dos dois bloqueia
   ([o que fazer](../guias/diagnosticar-hermes-ci.md#rel003-a-versao-ja-foi-liberada)).
 
-A descrição do PR da candidata diz tudo o que o QA precisa: o caminho, as etiquetas, como dar o
-aceite e as imagens. No Markdown, ela fica assim (no GitHub, aparece formatada):
+A descrição do PR da candidata diz tudo o que o QA precisa: em que etapa ela está, o caminho
+entre os ambientes, as etiquetas, como dar o aceite e as imagens (com a versão de `prod` hoje e a
+que vai entrar). No Markdown, ela fica assim (no GitHub, aparece formatada):
 
 ```markdown
 <h3><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.39.0/assets/hermes-icon.png" width="26" height="26" align="top" alt="Hermes"> Hermes · Candidata 3 para prod</h3>
@@ -266,6 +397,8 @@ aceite e as imagens. No Markdown, ela fica assim (no GitHub, aparece formatada):
 
 > [!IMPORTANT]
 > **Aceite (UAT) necessário.** Só o que está aqui vai para prod.
+
+**Caminho (etapa 4/5):** código ✅ → dev ✅ → homolog ✅ → candidata ⏳ → prod ○
 
 | Candidata | Caminho | Etiqueta | Commit |
 |---|---|---|---|
@@ -282,7 +415,7 @@ aceite e as imagens. No Markdown, ela fica assim (no GitHub, aparece formatada):
 
 | Target | Versão | Digest |
 |---|---|---|
-| `loja-api` | 1.4.0 | `e6209169297c` |
+| `loja-api` | 1.3.2 → 1.4.0 | `e6209169297c` |
 
 <details>
 <summary>Referências completas (imagem@digest)</summary>
@@ -312,7 +445,8 @@ Saiba mais: [Candidata e aceite](../explicacao/candidata-e-aceite.md).
 
 - **Quem age:** o Hermes abre. Um **aprovador** que não é o autor aprova. Alguém faz o merge.
 - **O que acontece:** o merge da candidata abre o PR
-  `hermes: promover prod com a candidata 3 (a1b2c3d)`. Ele leva:
+  `hermes: promover prod com a candidata 3 (a1b2c3d) · etapa 5/5 · loja-api 1.3.2 → 1.4.0`. Ele
+  leva:
   - os arquivos de `prod` com os digests da candidata;
   - o registro do aceite (`infra/releases/aceite-candidata-3.yaml`): quem aceitou e em qual PR.
 - **O que me bloqueia:** dois achados deixam o check vermelho até tudo estar certo:
@@ -325,8 +459,11 @@ Saiba mais: [Candidata e aceite](../explicacao/candidata-e-aceite.md).
 - **Como avançar:** peça a aprovação. O `Hermes CI` é reavaliado sozinho depois da revisão.
   Verde, faça o merge.
 - **O que você vê:** a descrição do PR traz a caixa **IMPORTANT** "Produção. O `Hermes CI` só
-  passa com a aprovação de um aprovador permitido que não seja o autor", uma linha com o
-  ambiente, a candidata e quem deu o aceite (em qual PR), e a tabela de imagens.
+  passa com a aprovação de um aprovador permitido que não seja o autor", a linha
+  **Caminho (etapa 5/5)**, uma linha com o ambiente, a candidata e quem deu o aceite (em qual
+  PR), a tabela de imagens e a seção **O que acontece**: quem aprova (nunca o autor do PR), que
+  depois do merge o Hermes grava a tag de versão e o Release, e que para voltar atrás é o
+  workflow **hermes-rollback** para `prod`.
 
 Como aprovar: [Aprovar uma produção](../guias/aprovar-producao.md).
 
@@ -503,18 +640,20 @@ uma ideia da ordem de grandeza.
 | Hermes CI no PR | Minutos | Hermes | Check `Hermes CI` e o comentário do Hermes no seu PR |
 | Merge | Quando você quiser | Você | PR **Merged** |
 | Build | Minutos (menos, se reaproveitar a imagem) | Hermes | Execução na aba **Actions** |
-| Promover dev | Minutos, sem ninguém | Hermes | PR `hermes: promover dev (<sha7>)` que entra sozinho |
+| Promover dev | Minutos, sem ninguém | Hermes | PR `hermes: promover dev (<sha7>) · etapa 2/5 · ...` que entra sozinho |
 | Smoke | Segundos a poucos minutos | Hermes | Resultado no resumo da execução |
-| Promover homolog | Até alguém fazer o merge | Revisor | PR `hermes: promover homolog (<sha7>)` aberto |
-| Candidata | Até o QA terminar o teste | QA | PR `hermes: candidata N para prod (<sha7>)` com `ACE001` |
-| Promover prod | Até o aprovador aprovar | Aprovador | PR `hermes: promover prod com a candidata N (<sha7>)` com `PRD001` |
+| Promover homolog | Até alguém fazer o merge | Revisor | PR `hermes: promover homolog (<sha7>) · etapa 3/5 · ...` aberto |
+| Candidata | Até o QA terminar o teste | QA | PR `hermes: candidata N para prod (<sha7>) · etapa 4/5 · ...` com `ACE001` |
+| Promover prod | Até o aprovador aprovar | Aprovador | PR `hermes: promover prod com a candidata N (<sha7>) · etapa 5/5 · ...` com `PRD001` |
 | Liberação | Minutos depois do merge de prod | Hermes | Tag `loja-api/vX.Y.Z` e página **Releases** |
 | Rollback | Minutos depois do merge do PR | Hermes + quem faz o merge | PR `hermes: rollback <ambiente> (<sha7>)` |
 | Hotfix | Minutos depois do merge do PR `hotfix/` | Hermes + aprovador de hotfix | PR `hermes: hotfix <N> para prod (<sha7>)` com `HOT006` |
 
 !!! tip "Filtre os PRs do Hermes"
     Na aba **Pull requests**, busque por `hermes:` no título para ver só os PRs de entrega. O
-    [portal do Hermes](../guias/ler-portal.md) mostra o mesmo, organizado por ambiente.
+    [portal do Hermes](../guias/ler-portal.md) mostra o mesmo, organizado por ambiente. No
+    terminal, o [`hermes ambientes`](#pelo-terminal-hermes-ambientes) mostra o que roda em cada
+    ambiente e quem precisa agir.
 
 ## Por que tudo é PR?
 

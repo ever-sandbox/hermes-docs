@@ -113,6 +113,14 @@ inglês *call* (chamar): ele só "chama" o
 [workflow reutilizável](#workflow-reutilizavel) do engine. É como um interruptor: a fiação toda
 está no engine.
 
+## Caminho até produção
+
+O comentário que o Hermes mantém no seu PR de código depois do merge (desde a v0.40.0). Mostra
+em que **etapa** a mudança está (`código ✅ → dev ✅ → homolog ⏳ → candidata ○ → prod ○`), a
+versão de cada target e o próximo passo: o número do PR e quem precisa agir. No ciclo padrão são
+5 etapas, uma por PR; os PRs do Hermes trazem a etapa no título (`· etapa 3/5 ·`). Nunca segura a
+entrega. Veja [onde está a minha mudança](../comece-aqui/o-ciclo.md#onde-esta-a-minha-mudanca).
+
 ## Candidata
 
 O conjunto congelado de [digests](#digest) que vai para produção, gravado em
