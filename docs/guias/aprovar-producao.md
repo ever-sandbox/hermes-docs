@@ -103,13 +103,13 @@ Imagens
 
 ▶ Referências completas (imagem@digest)
 ─────────────────────────────────────────────
-Hermes v0.38.1 · ACME · execução · documentação · aberto automaticamente:
+Hermes v0.38.2 · ACME · execução · documentação · aberto automaticamente:
 não edite os arquivos deste PR à mão
 ```
 
 Além da descrição, o Hermes deixa no PR o **comentário do relatório** do CI. Enquanto falta a
 decisão, ele mostra o `ACE001` ou o `PRD001` na tabela de bloqueios, com quem pode aprovar.
-Desde a v0.38.1, a linha começa com `⏸️ aguardando alguém`, o veredito diz "Nada a corrigir: o PR
+Desde a v0.38.2, a linha começa com `⏸️ aguardando alguém`, o veredito diz "Nada a corrigir: o PR
 aguarda aprovação" e o `Hermes CI` fica **pendente** (amarelo), com `aguardando aprovação`, em vez
 de vermelho. O merge continua travado até a aprovação.
 Veja [como ler o comentário](diagnosticar-hermes-ci.md#como-ler-o-comentario-do-hermes-no-seu-pr).

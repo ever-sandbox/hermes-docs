@@ -42,11 +42,11 @@ repositório atrasado para.
 5. Suba o `engine.ref` do `hermes-org.yml` e rode `hermes setup org acme --config hermes-org.yml --apply`.
 6. Só então use os campos novos na org.
 
-### Subindo para a v0.38.1
+### Subindo para a v0.38.2
 
 Nenhuma configuração nova. Os callers **não mudam**: só a versão (a tag no `uses:`, o `engine-ref`
 e o `engine.ref` do `hermes.yml`). **Pule a v0.38.0**: a tag saiu anotada e nenhum job consegue
-baixar o engine. A v0.38.1 tem o mesmo conteúdo. O que muda:
+baixar o engine. Pule também a v0.38.1: no nível `wood`, o push da `main` não entregava (assinatura e entrega eram puladas porque o nível pula SAST, SCA e SBOM). Use a v0.38.2. O que muda:
 
 | O que muda | O que fazer |
 |---|---|

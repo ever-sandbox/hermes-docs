@@ -30,9 +30,9 @@ permissions:
 
 jobs:
   hermes:
-    uses: acme/hermes-engine/.github/workflows/ci.yml@hermes/v0.38.1
+    uses: acme/hermes-engine/.github/workflows/ci.yml@hermes/v0.38.2
     with:
-      engine-ref: hermes/v0.38.1
+      engine-ref: hermes/v0.38.2
     secrets:
       HERMES_ENTREGA_CHAVE: ${{ secrets.HERMES_ENTREGA_CHAVE }}   # App Hermes Entrega
       hermes-token: ${{ secrets.HERMES_PAT }}                     # PAT de reserva
@@ -69,7 +69,7 @@ também repassam o `HERMES_LEITURA_CHAVE`, usado só com o `.github` privado.
     | v0.35.0: implantação confirmada | `deployments: read` em `permissions` do caller de CI (`hermes.yml`). **Obrigatória**: sem ela o GitHub **recusa iniciar** o workflow, mesmo com a confirmação desligada. Nos outros dois callers, nada |
     | v0.36.0: aviso `REL003`, faxina de branches e actions em Node 24 | Nada: só a versão |
     | v0.37.0: Release de reconstrução (`+build.N`) | Nada: só a versão |
-    | v0.38.1: um job por gate | Nada: só a versão |
+    | v0.38.2: um job por gate | Nada: só a versão |
 
     O `hermes doctor` confere a versão, as permissões e os secrets repassados. A ordem completa está
     em [Atualizar e voltar a versão do engine](../operacao/versao-do-engine.md).
@@ -111,7 +111,7 @@ Até a v0.31.0, tudo rodava num job só. A separação (v0.32.0) garante que o c
 fica perto da chave que assina ou da chave que entrega.
 
 Até a v0.37.0, o plano e todos os gates rodavam num job só, `plano e gates` (`plan`), e um vermelho
-dizia só `plan: failure`. Desde a v0.38.1, cada gate tem o seu job (ADR 0032). Os jobs de gate
+dizia só `plan: failure`. Desde a v0.38.2, cada gate tem o seu job (ADR 0032). Os jobs de gate
 aparecem na lista de checks do PR com o nome do job do caller na frente, como `hermes / Segredos`,
 mas o único check obrigatório continua o `Hermes CI`: o ruleset não depende desses nomes. O caller
 não muda, só o `engine-ref`. Cada job sobe o próprio Dagger, então o consumo de minutos do Actions
@@ -120,7 +120,7 @@ cresce, mas o tempo total do PR quase não muda. Veja
 
 O relatório passa de um job para o outro com a impressão digital (SHA-256) conferida. Os artefatos
 são `hermes-report` (o que o portal lê), `hermes-report-plano`, `hermes-report-assinado` e
-`hermes-sbom`. Desde a v0.38.1, cada job de gate sobe também a sua parte, `hermes-parte-<gate>`,
+`hermes-sbom`. Desde a v0.38.2, cada job de gate sobe também a sua parte, `hermes-parte-<gate>`,
 que o job `relatorio` junta; o SHA-256 conferido pelo `assinar` vem do `relatorio`. O runner vem da variable `HERMES_RUNNER` (padrão `ubuntu-latest`).
 
 ### O comentário no PR
@@ -179,7 +179,7 @@ eventos avaliados contra a branch padrão (ou uma linha de manutenção ligada):
 outra branch roda os gates, mas só ganha o `Hermes CI` quando você muda a base para a `main`. Veja o
 [ADR 0006](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0006-status-hermes-ci.md).
 
-Desde a v0.38.1, a descrição do status diz o gate e a regra que falharam:
+Desde a v0.38.2, a descrição do status diz o gate e a regra que falharam:
 
 | Estado | Descrição de exemplo | Quando |
 |---|---|---|

@@ -2,7 +2,7 @@
 
 ## Quando usar
 
-O `Hermes CI` mostra `INF001` ou código 4, jobs não iniciam, ou imagens não baixam. Desde a v0.38.1,
+O `Hermes CI` mostra `INF001` ou código 4, jobs não iniciam, ou imagens não baixam. Desde a v0.38.2,
 a descrição do `Hermes CI` começa com `infraestrutura, rode de novo` e o comentário do PR marca o
 bloqueio com `🔧 infraestrutura, não é o seu código`.
 
@@ -23,7 +23,7 @@ bloqueio com `🔧 infraestrutura, não é o seu código`.
 | GitHub inteiro | Nem PR, nem merge. O Argo CD não lê mudanças | Espere |
 | Registry | Build não publica (`INF001`); um pod novo pode não conseguir baixar a imagem. Pods no ar seguem | Evite reiniciar pods. Espere e reexecute |
 | Sigstore (assinatura) | `SIG001` ao assinar ou `SIG002` ao conferir | Espere e reexecute |
-| Só um scanner ou download | `INF001` naquele gate (desde a v0.38.1, no job daquele gate, como `hermes / Vulnerabilidades`) | Reexecute o job (**Re-run failed jobs**) |
+| Só um scanner ou download | `INF001` naquele gate (desde a v0.38.2, no job daquele gate, como `hermes / Vulnerabilidades`) | Reexecute o job (**Re-run failed jobs**) |
 | Limite de taxa da API do GitHub | Desde a v0.35.0, o Hermes espera o que o GitHub pede (até 2 minutos por vez) e repete, inclusive escritas: o job só demora mais. Se o GitHub pede mais que isso, falha na hora | Reexecute depois do horário que o erro indica |
 | O CD (Argo CD) parado | Com a [confirmação da implantação](../explicacao/promocao-por-pr.md#como-o-hermes-sabe-que-o-cluster-aplicou) ligada, as promoções param com `DPL001` no prazo. Nada volta sozinho | Conserte o CD; o próximo push na `main` reavalia |
 

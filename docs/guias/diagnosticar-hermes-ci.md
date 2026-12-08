@@ -7,7 +7,7 @@ sucesso.
 Este guia mostra onde olhar, como ler o que aparece e como resolver os casos mais comuns. Na
 maioria das vezes, a resposta já está no **comentário do Hermes** no próprio PR.
 
-!!! tip "Desde a v0.38.1: um job por gate"
+!!! tip "Desde a v0.38.2: um job por gate"
     Cada gate roda no seu próprio job (`hermes / Segredos`, `hermes / Build e testes`...), com
     resumo, log inteiro e anotações na linha só dele. A descrição do `Hermes CI` diz o gate e a
     regra que falharam, por exemplo `1 gate falhou: Segredos (SEC001)`. Para o passo a passo de
@@ -59,7 +59,7 @@ Um comentário de CI aprovado, com um aviso, fica assim no Markdown (no GitHub, 
 formatado, com cores e ícones):
 
 ```markdown
-<h3><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.38.1/assets/hermes-icon.png" width="26" height="26" align="top" alt="Hermes"> Hermes · ✅ CI aprovado</h3>
+<h3><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.38.2/assets/hermes-icon.png" width="26" height="26" align="top" alt="Hermes"> Hermes · ✅ CI aprovado</h3>
 <sub><b>ACME</b> · commit <code>a1b2c3d</code> · nível <b>wood</b> · modo <b>block</b></sub>
 
 <!-- hermes:relatorio -->
@@ -103,7 +103,7 @@ formatado, com cores e ícones):
 </details>
 
 ---
-<sub><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.38.1/assets/hermes-icon.png" width="14" height="14" align="top" alt="Hermes"> Hermes v0.38.1 · ACME · <a href="https://github.com/acme/loja/actions/runs/123456789">execução</a> · <a href="https://docs.acme.example.com/hermes/">documentação</a></sub>
+<sub><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.38.2/assets/hermes-icon.png" width="14" height="14" align="top" alt="Hermes"> Hermes v0.38.2 · ACME · <a href="https://github.com/acme/loja/actions/runs/123456789">execução</a> · <a href="https://docs.acme.example.com/hermes/">documentação</a></sub>
 ```
 
 Leia de cima para baixo:
@@ -112,9 +112,9 @@ Leia de cima para baixo:
 |---|---|---|
 | **Cabeçalho** | ✅ CI aprovado ou ❌ CI reprovado, a organização, o commit avaliado e o nível e o modo de segurança | Confira se o commit é o último que você enviou |
 | **Veredito** (caixa colorida) | Verde (`TIP`): pode seguir para revisão e merge. Vermelho (`CAUTION`): quantos bloqueios impedem o merge | Se estiver vermelho, vá para a tabela de bloqueios |
-| **⛔ Bloqueios** | Só aparece quando algo trava o merge. Cada linha tem a regra, o que aconteceu (e onde, em letra menor) e **como corrigir**. Desde a v0.38.1, a linha começa com `🔧 infraestrutura, não é o seu código` ou `⏸️ aguardando alguém` quando o problema não está no seu código | Siga a coluna "Como corrigir". O check roda de novo a cada push. Com 🔧, rode o job de novo; com ⏸️, peça a aprovação |
+| **⛔ Bloqueios** | Só aparece quando algo trava o merge. Cada linha tem a regra, o que aconteceu (e onde, em letra menor) e **como corrigir**. Desde a v0.38.2, a linha começa com `🔧 infraestrutura, não é o seu código` ou `⏸️ aguardando alguém` quando o problema não está no seu código | Siga a coluna "Como corrigir". O check roda de novo a cada push. Com 🔧, rode o job de novo; com ⏸️, peça a aprovação |
 | **⚠️ Avisos** | Coisas para olhar com calma, que não travam o merge | Leia; resolva quando fizer sentido |
-| **Gates** | Cada verificação, se ela bloqueia, avisa ou só observa, e o resultado: ✅ aprovado, ❌ reprovado, 💥 erro, ⛔ bloqueado, 🟡 dispensado. Desde a v0.38.1, também o **Tempo** de cada gate | Um ❌ num gate que "bloqueia" é o que deixa o check vermelho. O log desse gate está no job dele, na lista de checks do PR |
+| **Gates** | Cada verificação, se ela bloqueia, avisa ou só observa, e o resultado: ✅ aprovado, ❌ reprovado, 💥 erro, ⛔ bloqueado, 🟡 dispensado. Desde a v0.38.2, também o **Tempo** de cada gate | Um ❌ num gate que "bloqueia" é o que deixa o check vermelho. O log desse gate está no job dele, na lista de checks do PR |
 | **🧭 Plano** (recolhido) | Quais targets entraram e por quê, se a imagem foi ♻️ reaproveitada ou 🔨 construída, e a ordem (ondas) | Abra quando um target entrou (ou não entrou) e você não esperava |
 | **🏷️ Versões** (recolhido) | A versão atual e a próxima de cada target, e o nível (major, minor, patch) | Confira se o tipo do título do PR gera a versão que você quer |
 | **🔎 Informações** (recolhido) | Achados só informativos, como um gate dispensado por waiver | Nada a fazer, em geral |
@@ -152,7 +152,7 @@ PR fora do padrão):
 1. Leia o **comentário do Hermes** no PR. Na maioria dos casos, ele basta.
 2. Para o log completo, clique em **Details** ao lado do `Hermes CI` (ou no link "execução" do
    rodapé do comentário). Ou abra a execução do workflow `hermes` na aba **Actions**.
-3. Desde a v0.38.1, abra o **job do gate que falhou** na lista de checks do PR (por exemplo
+3. Desde a v0.38.2, abra o **job do gate que falhou** na lista de checks do PR (por exemplo
    `hermes / Segredos`). O resumo do job (**Summary**) mostra só aquele gate, o log traz a saída
    inteira num grupo por target ou scanner, e os achados com arquivo e linha viram anotações na aba
    **Files changed**. O resumo do job **Relatório** tem o mesmo conteúdo do comentário:
@@ -208,7 +208,7 @@ Faça a correção, `git push`, e o CI roda de novo sozinho. Dois casos não pre
 - **Título do PR (`CMT001`):** edite o título no GitHub. O CI é reavaliado quando o PR é
   editado.
 - **Aprovação (`PRD001`, `ACE001`):** o CI é reavaliado quando alguém envia a revisão. Desde a
-  v0.38.1, enquanto só falta a aprovação, o `Hermes CI` fica **pendente** (🟡) com
+  v0.38.2, enquanto só falta a aprovação, o `Hermes CI` fica **pendente** (🟡) com
   `aguardando aprovação`, e não vermelho. O merge continua bloqueado até a aprovação.
 - **Ambiente congelado (`ENV001`):** depois que o ambiente for descongelado num PR próprio,
   clique em **Update branch** no seu PR (ou faça merge da `main` na branch) para o CI rodar de
@@ -226,7 +226,7 @@ Desde a v0.26.0, o `Hermes CI` do PR **constrói a imagem** de cada target afeta
 `BLD001`. Antes, esse erro só aparecia depois do merge, com a `main` já quebrada.
 
 No comentário do Hermes, o gate aparece como **Build da imagem (sem publicar)** com ❌ (desde a
-v0.38.1, **Build da imagem**, com job próprio e o log inteiro do build). A mensagem diz o target,
+v0.38.2, **Build da imagem**, com job próprio e o log inteiro do build). A mensagem diz o target,
 o `Dockerfile` e as últimas linhas do erro:
 
 ```text
@@ -330,14 +330,14 @@ O que fazer:
 | `QUA001` a `QUA003` | Digest rejeitado por rollback, ou liberação inválida ou sem aprovação (desde a v0.33.0) | Veja [Liberar um digest em quarentena](liberar-quarentena.md#problemas-comuns) |
 | `CAC001` (info) | Imagem reconstruída por falta de prova do cache | Normal uma vez por target na v0.33.0 |
 | `TST001` num target que eu não mudei | O push anterior não entregou esse target, e o Hermes o retomou (`resumed`, desde a v0.33.0) | Corrija o target: até lá, os pushes da `main` reprovam |
-| `TST001` | Build ou testes de um target falharam | Veja o log do gate `test` do target (desde a v0.38.1, no job **Build e testes**, um grupo por target) |
+| `TST001` | Build ou testes de um target falharam | Veja o log do gate `test` do target (desde a v0.38.2, no job **Build e testes**, um grupo por target) |
 | `BLD001` | O build da imagem (sem publicar) de um target falhou | Reproduza na raiz com `docker build -f <target>/Dockerfile .`. Veja [acima](#bld001-o-build-da-imagem-falhou). Não é dispensável |
 | `SEC001` | gitleaks achou um segredo | Remova o segredo e **revogue a credencial**. Não é dispensável. Veja [Segredo vazado](../operacao/segredo-vazado.md) |
 | `SAS001`, `VUL001`, `SCA001`, `SBM001` | Achado de Semgrep, Trivy ou Syft | Corrija, ou peça um [waiver](waivers.md); arquivos de ignorar do repositório não contam (desde a v0.32.0). No modo `warn` eles avisam e no `observe` só informam |
 | `SIG001` | A imagem não foi assinada no build | O caller precisa de `permissions: id-token: write` (`hermes doctor` acusa). Não é dispensável |
 | `SIG002` | Digest no overlay sem assinatura do workflow do engine para este repo | Promova a partir de um build do Hermes. Não é dispensável |
 | `PRD001`, `ACE001` | Falta aprovação ou aceite válido. `Aprovação que não conta (ADR 0030)` diz quem aprovou sem poder e por quê | Veja [Aprovar uma produção](aprovar-producao.md). A lista de quem aprova vem da `main`: mudar no próprio PR não adianta |
-| `INF001`, código 4 | A infraestrutura falhou: Dagger, registry, API do GitHub ou download do scanner. **Não é o seu código** (desde a v0.32.0). Desde a v0.38.1, o `Hermes CI` diz `infraestrutura, rode de novo`, e um gate que não entregou o resultado (job cancelado ou morto) também vira `INF001` no job **Relatório** | Reexecute o job (**Re-run failed jobs**). Se continuar, veja [GitHub ou registry fora](../operacao/github-ou-registry-fora.md) |
+| `INF001`, código 4 | A infraestrutura falhou: Dagger, registry, API do GitHub ou download do scanner. **Não é o seu código** (desde a v0.32.0). Desde a v0.38.2, o `Hermes CI` diz `infraestrutura, rode de novo`, e um gate que não entregou o resultado (job cancelado ou morto) também vira `INF001` no job **Relatório** | Reexecute o job (**Re-run failed jobs**). Se continuar, veja [GitHub ou registry fora](../operacao/github-ou-registry-fora.md) |
 | Código 4 e `O Hermes não avalia sem a configuração da org` | O `hermes-org.yml` não pôde ser lido: o `.github` não existe, é privado ou não tem o arquivo (desde a v0.32.0) | Peça à plataforma para deixar o `.github` legível ou, desde a v0.34.0, configurar o [App Hermes Leitura](configurar-apps.md#github-privado). Usa o Hermes sem org de propósito? Crie a variable `HERMES_SEM_ORG=true` (da org, se o `.github` não é visível e a entrega usa PAT) |
 | `APR001` (aviso) | O aprovador é um time e o CI não lê os membros dele | [App Hermes Leitura](configurar-apps.md) ou liste os usuários |
 | `GOV002` (aviso) | O repositório não está em `governanca.repositorios` | Peça à plataforma para incluí-lo e rodar `hermes setup org --apply` |

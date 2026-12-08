@@ -16,7 +16,7 @@ flowchart TD
 
 ## Onde olhar
 
-Desde a v0.38.1, cada gate roda no seu próprio job. Na lista de checks do PR você vê um item por
+Desde a v0.38.2, cada gate roda no seu próprio job. Na lista de checks do PR você vê um item por
 gate: `hermes / Política`, `hermes / Segredos`, `hermes / Build e testes`... O que falhou fica com
 ❌, e a descrição do `Hermes CI` já diz o gate e a regra, por exemplo
 `1 gate falhou: Segredos (SEC001)`.

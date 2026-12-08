@@ -18,7 +18,7 @@ mesmo se a ferramenta por trás mudar.
 | `signature` | A imagem foi assinada no build? | cosign | `SIG001`, `SIG002` |
 | `dast` | A aplicação rodando resiste a ataques comuns? | ainda não executado | `ENG001` (aviso) |
 
-Desde a v0.38.1, cada gate roda no seu próprio job e aparece na lista de checks do PR (o
+Desde a v0.38.2, cada gate roda no seu próprio job e aparece na lista de checks do PR (o
 `compliance` como **Política**, o `secrets` como **Segredos**, o `test` como **Build e testes**...).
 Veja [onde olhar quando um deles falha](ci-vermelho.md#onde-olhar).
 
