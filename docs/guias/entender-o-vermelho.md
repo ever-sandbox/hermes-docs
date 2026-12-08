@@ -64,7 +64,7 @@ flowchart LR
 
 | Job na lista de checks | O que verifica | Ferramenta | Códigos que costuma dar |
 |---|---|---|---|
-| **Política** | Título do PR, `hermes.yml`, waivers, governança, aprovações, ambiente congelado, hotfix, overlays | o próprio Hermes | `CMT001`, `CFG`, `GOV`, `PRD001`, `ACE001`, `ENV001`, `HOT` |
+| **Política** | Título do PR, `hermes.yml`, waivers, governança, aprovações, ambiente congelado, hotfix, overlays e, desde a v0.41.0, as garantias trunk-based | o próprio Hermes | `CMT001`, `CFG`, `GOV`, `PRD001`, `ACE001`, `ENV001`, `HOT`, `TBD` |
 | **Segredos** | Senha, token ou chave no código | gitleaks | `SEC001` |
 | **Análise estática (SAST)** | Padrões inseguros no código | Semgrep | `SAS001` |
 | **Vulnerabilidades** | Dependências com falha grave conhecida | Trivy | `VUL001` |
@@ -130,6 +130,68 @@ O comentário do Hermes no PR também marca cada bloqueio com o tipo:
     O `Hermes CI` pendente por aprovação não é vermelho, mas o merge continua bloqueado: o GitHub
     só libera com o check verde. Quando a aprovação chega, o check fica verde sozinho.
 
+## Avisos trunk-based: TBD001, TBD002 e TBD003
+
+Desde a v0.41.0, o job **Política** confere três promessas do trunk-based (veja
+[os padrões](../comece-aqui/padroes.md#as-quatro-promessas-e-quem-cobra-cada-uma)). Só em PR
+para a `main` (a branch padrão): um PR empilhado sobre outra branch é avaliado quando chega à
+`main`, e os PRs para uma linha `release/*` ficam de fora. Os PRs do próprio Hermes (`hermes/*`)
+também ficam de fora.
+
+!!! info "Por enquanto, só aviso"
+    As três começam em `warn`: aparecem como ⚠ no comentário do PR, com o texto
+    "(aviso: ainda não reprova; a org decide quando passa a bloquear)", e o `Hermes CI` continua
+    verde. Quando a org ligar `block` (no [`hermes-org.yml`](../referencia/hermes-org-yml.md#trunk)),
+    o mesmo achado deixa o `Hermes CI` vermelho com `Política (TBD00x)`. Os limites do seu
+    repositório podem ser outros: o texto do achado sempre diz o limite que vale.
+
+| Regra | Mensagem (exemplo) | O que quer dizer | Como resolver | Waiver |
+|---|---|---|---|---|
+| `TBD001` | `branch com 6 dias; o limite é 3` | O commit mais antigo do PR tem mais dias que o limite (padrão 3). Conta a **data de autoria**: rebase ou `commit --amend` não zeram | Integre na `main` em pedaços menores, pelo menos a cada 3 dias. O que não está pronto vai escondido atrás de uma [feature flag](feature-flags.md). PR `hotfix/*` fica de fora | `branch-longa` |
+| `TBD002` | `PR com 1240 linhas alteradas; o limite é 400` | Linhas acrescentadas + removidas desde que a branch saiu da `main` passaram do limite (padrão 400). Binários, lockfiles (inclusive o `packages.lock.json` do NuGet) e `**/generated/**` não contam | Divida o PR em partes que entram sozinhas (refatoração antes, comportamento depois) ou entregue atrás de uma [feature flag](feature-flags.md). Arquivo gerado? Peça para listá-lo em `trunk.ignorar` | `pr-grande` |
+| `TBD003` | `a main está vermelha desde a1b2c3d: feat(loja-api): cupom (#42); só entram correções` | O último `Hermes CI` decidido nos 10 commits mais recentes da `main` falhou, e o seu PR não é `fix` nem `revert`. O commit citado é o primeiro da sequência vermelha (o culpado provável) | Primeiro a `main` volta ao verde (veja abaixo). Depois, atualize a sua branch | `main-vermelha` |
+
+Os três waivers valem para o repositório inteiro (sem `alvo`; com `alvo`, não dispensam nada), com dono, justificativa e prazo,
+como qualquer waiver. São para exceção planejada, como uma migração grande. Veja
+[Pedir um waiver](waivers.md#garantias-trunk-based).
+
+### A `main` está vermelha: corrija ou desfaça
+
+Enquanto a `main` está vermelha, nada que está nela pode ir para produção, e todo PR novo herda o
+problema. A regra é simples: **primeiro a `main` volta ao verde**. Só entram PRs com título
+`fix: ...` ou `revert: ...` (com ou sem escopo, como `fix(loja-api): ...`).
+
+```mermaid
+flowchart LR
+    R["main vermelha<br/>desde a1b2c3d"] --> Q{"A correção é<br/>rápida e óbvia?"}
+    Q -- "sim" --> F["PR 'fix: ...'"]
+    Q -- "não" --> V["PR 'revert: ...'<br/>git revert a1b2c3d"]
+    F --> G["main verde"]
+    V --> G
+    G --> U["Os outros PRs<br/>atualizam a branch"]
+```
+
+Na dúvida, **desfaça**: é um PR pequeno, sem conflito, e o autor corrige com calma depois. O commit
+culpado aparece no `TBD003` e no aviso de falha do [Teams](teams.md) (campos **Commit** e **Para
+destravar**). Para desfazer:
+
+```bash
+git switch main
+git pull
+git switch -c revert/cupom-quebrado
+git revert a1b2c3d             # o commit que o TBD003 cita; o Git abre o editor com a mensagem
+git push -u origin revert/cupom-quebrado
+gh pr create --title "revert: feat(loja-api): cupom (#42)" --body "A main ficou vermelha com a1b2c3d. Desfaz para destravar."
+```
+
+Como a `main` usa squash, cada PR é **um commit só**: o `git revert` desfaz o PR inteiro, sem
+precisar escolher commits. Depois do merge do revert, a `main` volta ao verde e os outros PRs
+atualizam a branch (**Update branch** no PR) para o `TBD003` sumir.
+
+!!! tip "O título do PR é o que conta"
+    O `TBD003` olha o **título do PR**, não a mensagem do commit. Um título `revert: ...` também
+    segue o Conventional Commits, então o `CMT001` passa.
+
 ## Como saber que deu certo
 
 - Todos os jobs de gate na lista de checks estão com ✅ (ou não aparecem, porque o nível não os
@@ -147,6 +209,8 @@ O comentário do Hermes no PR também marca cada bloqueio com o tipo:
 | O **Build da imagem** rodou no PR mesmo com outro gate vermelho | É de propósito: no PR, ele mostra tudo de uma vez. Nada é publicado | Corrija os outros gates normalmente |
 | No push da `main`, o **Build da imagem** foi pulado | Um gate falhou ou foi cancelado: o Hermes não publica imagem de código reprovado | Corrija o gate que falhou num PR novo |
 | O comentário mostra o log cortado | O comentário guarda só um trecho, para caber no PR | O log inteiro está no job do gate, nos grupos do passo `hermes ci` |
+| ⚠ `TBD001`, `TBD002` ou `TBD003` no comentário, com o `Hermes CI` verde | A garantia trunk-based está em `warn` | Nada trava, mas resolva: veja [Avisos trunk-based](#avisos-trunk-based-tbd001-tbd002-e-tbd003) |
+| `TBD003` num PR que já é `fix:` | O título do PR não começa com `fix` ou `revert` seguido de `: ` (por exemplo, `Fix: ...` ou `fix - ...`) | Edite o título para `fix: ...` ou `fix(<target>): ...` |
 | Faltam anotações na aba **Files changed** | O achado não tem arquivo e linha, ou o job passou do limite de 50 anotações | Veja o Summary e o log do job |
 
 Outro código? Procure na tabela de

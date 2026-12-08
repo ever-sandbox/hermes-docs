@@ -30,9 +30,9 @@ permissions:
 
 jobs:
   hermes:
-    uses: acme/hermes-engine/.github/workflows/ci.yml@hermes/v0.40.0
+    uses: acme/hermes-engine/.github/workflows/ci.yml@hermes/v0.41.0
     with:
-      engine-ref: hermes/v0.40.0
+      engine-ref: hermes/v0.41.0
     secrets:
       HERMES_ENTREGA_CHAVE: ${{ secrets.HERMES_ENTREGA_CHAVE }}   # App Hermes Entrega
       hermes-token: ${{ secrets.HERMES_PAT }}                     # PAT de reserva
@@ -72,6 +72,7 @@ também repassam o `HERMES_LEITURA_CHAVE`, usado só com o `.github` privado.
     | v0.40.0: um job por gate | Nada: só a versão |
     | v0.40.0: versão é conteúdo, menos etiquetas na imagem, sem `+build.N` | Nada: só a versão |
     | v0.40.0: caminho até produção no PR de código, etapa no título dos PRs, `hermes ambientes` | Nada: só a versão |
+    | v0.41.0: garantias trunk-based (`TBD001`–`TBD003`) e job `métricas` | Nada: só a versão. A Política passa a usar `statuses: read` e o job novo `pull-requests: read` e `statuses: read`, que o caller já concede |
 
     O `hermes doctor` confere a versão, as permissões e os secrets repassados. A ordem completa está
     em [Atualizar e voltar a versão do engine](../operacao/versao-do-engine.md).
@@ -84,13 +85,14 @@ recusado.
 
 | Job | Nome do check | O que faz | Permissão especial |
 |---|---|---|---|
-| `politica` | `Política` | `hermes ci --execute --gate politica`: regras (título, governança, aprovações, congelamento, hotfix, linhas), plano, versões e overlays. Termina em segundos e diz, na saída `gates`, quais jobs de gate rodam | Nenhuma: sem token de automação e sem assinatura |
+| `politica` | `Política` | `hermes ci --execute --gate politica`: regras (título, governança, aprovações, congelamento, hotfix, linhas e, desde a v0.41.0, trunk-based), plano, versões e overlays. Termina em segundos e diz, na saída `gates`, quais jobs de gate rodam | Sem token de automação e sem assinatura. Desde a v0.41.0, `statuses: read`, para o `TBD003` ler o `Hermes CI` da `main` (o caller já concede) |
 | `segredos`, `sast`, `vulnerabilidades`, `licencas`, `sbom`, `testes`, `assinatura` | `Segredos`, `Análise estática (SAST)`, `Vulnerabilidades`, `Licenças (SCA)`, `SBOM`, `Build e testes`, `Assinatura` | `hermes ci --execute --gate <gate>`: um gate cada, em paralelo, só os que o nível liga. Resumo, log inteiro (um grupo por target ou scanner) e anotações na linha só do gate | Nenhuma: sem token de automação e sem assinatura |
 | `build` | `Build da imagem` | `hermes ci --execute --gate build`. No PR, constrói sem publicar e roda mesmo com outro gate vermelho. No push, publica só se nenhum gate falhou nem foi cancelado | `packages: write` |
 | `relatorio` | `Relatório` | `hermes relatorio juntar`: junta as partes num `hermes-report.json` e reprova se um gate reprovou ou não entregou a parte (INF001). Não roda código do PR | Nenhuma |
 | `comentario` | `comentário no PR` | `hermes comment`, só em PR. Nunca reprova | `pull-requests: write` |
 | `assinar` | `assinatura` | `hermes assinar`: assina os digests do relatório. Só em push que entrega | `id-token: write` |
 | `entrega` | `entrega` | `hermes promote`: abre os PRs, tags e Releases. Só em push que entrega. Desde a v0.33.0, lê também os status dos commits (`statuses: read`, que o caller já concede). Desde a v0.35.0, lê os GitHub Deployments do CD (`deployments: read`, com o `GITHUB_TOKEN`) | Environment `hermes-entrega` (App) ou PAT de reserva |
+| `metricas` | `métricas` | `hermes metricas --saida hermes-metricas.json`: DORA e trunk-based, publicado no artefato `hermes-metricas` que o portal lê. Só em push na branch padrão, em paralelo à entrega e **fora do veredito**: falhar não reprova nada (desde a v0.41.0) | `pull-requests: read` e `statuses: read` |
 | `hermes-ci` | `Hermes CI` | Roda sempre e publica o commit status `Hermes CI` com `hermes status` | `statuses: write` |
 
 ```mermaid
@@ -102,6 +104,7 @@ flowchart LR
     R --> A["assinar<br/>só em push que entrega"]
     A --> E["entrega<br/>hermes promote"]
     R --> H["hermes-ci<br/>publica Hermes CI"]
+    P -.-> MET["metricas<br/>só em push na main<br/>fora do veredito"]
     A --> H
     E --> H
 ```
@@ -121,8 +124,8 @@ cresce, mas o tempo total do PR quase não muda. Veja
 [Entendendo o vermelho do Hermes](../guias/entender-o-vermelho.md).
 
 O relatório passa de um job para o outro com a impressão digital (SHA-256) conferida. Os artefatos
-são `hermes-report` (o que o portal lê), `hermes-report-plano`, `hermes-report-assinado` e
-`hermes-sbom`. Desde a v0.40.0, cada job de gate sobe também a sua parte, `hermes-parte-<gate>`,
+são `hermes-report` (o que o portal lê), `hermes-report-plano`, `hermes-report-assinado`,
+`hermes-sbom` e, desde a v0.41.0, `hermes-metricas`. Desde a v0.40.0, cada job de gate sobe também a sua parte, `hermes-parte-<gate>`,
 que o job `relatorio` junta; o SHA-256 conferido pelo `assinar` vem do `relatorio`. O runner vem da variable `HERMES_RUNNER` (padrão `ubuntu-latest`).
 
 ### O comentário no PR

@@ -42,6 +42,26 @@ repositório atrasado para.
 5. Suba o `engine.ref` do `hermes-org.yml` e rode `hermes setup org acme --config hermes-org.yml --apply`.
 6. Só então use os campos novos na org.
 
+### Subindo para a v0.41.0
+
+Nenhuma configuração obrigatória. Os callers **não mudam**: só a versão (a tag no `uses:`, o
+`engine-ref` e o `engine.ref` do `hermes.yml`). Atualize os repositórios e o `engine.ref` da org
+na ordem de sempre. A novidade são as **garantias trunk-based e as métricas DORA**
+([ADR 0035](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0035-garantias-trunk-based.md)).
+O que muda:
+
+| O que muda | O que fazer |
+|---|---|
+| Três regras novas no job **Política**, só em PR para a branch padrão: `TBD001` (branch com mais de 3 dias), `TBD002` (PR com mais de 400 linhas) e `TBD003` (PR que não é `fix`/`revert` com a `main` vermelha). Entram em **`warn`**: ⚠ no comentário do PR, sem reprovar | Nada para começar. Avise os times: o aviso aparece já no primeiro PR. Veja [Entendendo o vermelho](../guias/entender-o-vermelho.md#avisos-trunk-based-tbd001-tbd002-e-tbd003) e [feature flags](../guias/feature-flags.md) |
+| Bloco novo `trunk` no `hermes-org.yml` e no `hermes.yml` (`modo`, `branch_idade_max_dias`, `pr_linhas_max`, `ignorar`, `main_vermelha`). Afrouxar no `hermes.yml` pede um aprovador da org (`GOV010`) | Só use **depois** que todos os repositórios estiverem na v0.41.0 (contrato estrito). Veja [`trunk`](../referencia/hermes-org-yml.md#trunk) |
+| Waivers novos por nome: `branch-longa`, `pr-grande` e `main-vermelha`, sem `alvo` | Nada. Veja [Pedir um waiver](../guias/waivers.md#garantias-trunk-based) |
+| Comando novo `hermes metricas` e job **métricas** no push da `main`, fora do veredito, com o artefato `hermes-metricas` que o portal mostra em `/metricas` | Nada. Depois de uns 30 dias, use o "teriam bloqueado" para decidir o `block`. Veja [Métricas (DORA)](../guias/metricas.md) |
+| O aviso de falha na `main` no Teams ganha os campos **Commit** (o que deixou a `main` vermelha) e **Para destravar** (`git revert <sha>` num PR `revert: ...`, ou um PR `fix: ...`) | Nada. Veja [Receber avisos no Teams](../guias/teams.md#o-que-e-avisado) |
+
+Para voltar à v0.40.0, reverta o PR da atualização inteiro, como sempre. Antes, tire o bloco
+`trunk` do `hermes-org.yml` e dos `hermes.yml` (a v0.40.0 não o conhece) e os waivers
+`branch-longa`, `pr-grande` e `main-vermelha` (na v0.40.0 eles não dispensam nada).
+
 ### Subindo para a v0.40.0
 
 Nenhuma configuração nova. Os callers **não mudam**: só a versão (a tag no `uses:`, o `engine-ref`

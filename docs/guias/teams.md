@@ -28,6 +28,11 @@ squad: desde a `hermes/v0.30.0`).
 
 O CI vermelho de um PR comum **não** gera aviso.
 
+Desde a v0.41.0, o aviso de `falha` na `main` diz também **qual commit** a deixou vermelha (campo
+**Commit**) e **como destravar** (campo **Para destravar**): `git revert <sha>` num PR
+`revert: ...`, ou um PR `fix: ...`. Enquanto a `main` está vermelha, os outros PRs recebem o aviso
+`TBD003`. Veja [A `main` está vermelha](entender-o-vermelho.md#a-main-esta-vermelha-corrija-ou-desfaca).
+
 ## Passo a passo
 
 ### 1. Crie o webhook de cada canal

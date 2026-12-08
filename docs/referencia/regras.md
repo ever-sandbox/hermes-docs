@@ -31,12 +31,30 @@ corrigir**. Este catálogo espelha o
 | `GOV002` | warn | — | O `hermes ci` rodou num repositório fora de `governanca.repositorios` do `hermes-org.yml`: sem ruleset, o `Hermes CI` não é obrigatório. Peça ao time da plataforma para incluir o repositório. Nunca bloqueia |
 | `GOV008` | block | não | O PR adiciona waiver junto com outras mudanças |
 | `GOV009` | block | não | O PR afrouxa `seguranca` em relação à base |
-| `GOV010` | block | não | O PR afrouxa o `ciclo` do `hermes.yml` ou liga/renova o `modo_dev` sem a aprovação, no próprio PR, de alguém de `aprovadores_padrao` da org que não seja o autor nem tenha empurrado commit. Só o modo dev da **org** aceita a etiqueta aqui (desde a v0.33.0). Veja [o que é afrouxar](../explicacao/governanca-da-base.md#afrouxar-o-ciclo-pede-a-org) |
+| `GOV010` | block | não | O PR afrouxa o `ciclo` do `hermes.yml`, o bloco `trunk` (desde a v0.41.0) ou liga/renova o `modo_dev` sem a aprovação, no próprio PR, de alguém de `aprovadores_padrao` da org que não seja o autor nem tenha empurrado commit. Só o modo dev da **org** aceita a etiqueta aqui (desde a v0.33.0). Veja [o que é afrouxar](../explicacao/governanca-da-base.md#afrouxar-o-ciclo-pede-a-org) |
 | `WAI001` | warn | não | Waiver expirado |
 | `WAI002` | block | não | Validade do waiver acima de `waivers.max_dias` da org |
 | `WAI003` | block | não | Waiver para regra que nunca pode ser dispensada |
 | `WAI004` | block | não | Waiver com `criado` no futuro (data UTC; desde a v0.32.0) |
 | `APR001` | warn | — | Há uma aprovação pendente e o aprovador é um **time**, mas o CI não tem como ler os membros dele. Configure o [App Hermes Leitura](../guias/configurar-apps.md) ou liste os usuários (desde a v0.32.0) |
+
+## Trunk-based
+
+Desde a v0.41.0 ([ADR 0035](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0035-garantias-trunk-based.md)).
+Rodam no job Política, só no evento `pull_request` (não na fila de merge). Começam em `warn`; a
+org liga `block` no bloco [`trunk`](hermes-org-yml.md#trunk). Só em PR para a branch padrão: um PR
+empilhado sobre outra branch é avaliado quando chega à `main`, e os PRs para `release/*` ficam
+de fora. Os PRs do Hermes (`hermes/*`) também. O que fazer em cada uma está em
+[Entendendo o vermelho do Hermes](../guias/entender-o-vermelho.md#avisos-trunk-based-tbd001-tbd002-e-tbd003).
+
+| Regra | Severidade | Dispensável | Quando |
+|---|---|---|---|
+| `TBD001` | warn/block | sim (`branch-longa`) | Branch de vida longa: o commit mais antigo do PR (data de autoria; rebase não zera) tem mais dias que `trunk.branch_idade_max_dias` (padrão 3). PR `hotfix/*` fica de fora |
+| `TBD002` | warn/block | sim (`pr-grande`) | PR grande: linhas acrescentadas + removidas desde o ancestral comum, sem binários e sem `trunk.ignorar` (padrão: `**/*.lock`, `**/package-lock.json`, `**/pnpm-lock.yaml`, `**/packages.lock.json` (NuGet), `**/go.sum` e `**/generated/**`; a lista do repositório **substitui** a padrão), acima de `trunk.pr_linhas_max` (padrão 400) |
+| `TBD003` | warn/block | sim (`main-vermelha`) | `main` vermelha: o último `Hermes CI` decidido nos 10 commits mais recentes da `main` falhou, e o título do PR não é `fix` nem `revert`. Diz desde qual commit e o `git revert` que destrava. O job Política lê os status com `statuses: read` (repositório público ou privado); se a leitura falhar, não avalia. Severidade de `trunk.main_vermelha` |
+
+`warn/block` segue `trunk.modo` (`TBD001`, `TBD002`) e `trunk.main_vermelha` (`TBD003`); com
+`desligado`, a regra não roda.
 
 ## Entrega e produção
 
@@ -181,3 +199,8 @@ target, ou nenhum `alvo` para valer no repositório inteiro. O achado continua n
 `info`, com "dispensado por waiver de <dono> até <data>", e o gate fica `waived`. Achados não
 dispensáveis (coluna acima, incluindo os de `signature`) e vulnerabilidades CRITICAL nunca são
 dispensados.
+
+As garantias trunk-based (desde a v0.41.0) têm waiver pelo **nome da regra**, só para o
+repositório inteiro (sem `alvo`; com `alvo`, não dispensa nada): `branch-longa` (`TBD001`), `pr-grande` (`TBD002`) e
+`main-vermelha` (`TBD003`). O achado fica `info`, com o mesmo "dispensado por waiver de <dono> até
+<data>". Veja [Pedir um waiver](../guias/waivers.md#garantias-trunk-based).

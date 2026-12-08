@@ -203,8 +203,10 @@ Mais detalhes em [SemVer por target](../explicacao/semver-por-target.md).
 ## 2. Branches e pull requests
 
 **Quem cobra:** GitHub (ruleset `hermes-main` e configuração de merge) para PR obrigatório,
-só squash, histórico linear e o check `Hermes CI`. Hermes CI para o título do PR (`CMT001`). O
-nome da branch é convenção.
+só squash, histórico linear e o check `Hermes CI`. Hermes CI para o título do PR (`CMT001`) e,
+desde a v0.41.0, para as garantias trunk-based: branch curta (`TBD001`), PR pequeno (`TBD002`) e
+`main` vermelha (`TBD003`). As três começam só **avisando**; a org decide quando passam a
+bloquear. O nome da branch é convenção. Veja [as quatro promessas](#as-quatro-promessas-e-quem-cobra-cada-uma).
 
 ### O que é
 
@@ -233,6 +235,43 @@ flowchart LR
   `main` (veja a seção 7). Não existe branch `develop` nem `homolog`. A única
   exceção, desligada por padrão, é a [linha de manutenção](../guias/linha-de-manutencao.md)
   `release/X.Y`, que só recebe correções.
+
+### As quatro promessas e quem cobra cada uma
+
+Trunk-based é um acordo do time. Até a v0.40.0, só parte dele era conferida por máquina. Desde a
+v0.41.0, cada promessa tem quem cobre e um número:
+
+| Promessa | O que quer dizer | Quem cobra | Padrão |
+|---|---|---|---|
+| **Branch curta** | A branch volta para a `main` em poucos dias | **`TBD001`**: conta os dias desde o commit mais antigo do PR (a data de autoria, que o rebase não muda) | mais de **3 dias** avisa |
+| **PR pequeno** | Dá para revisar de verdade | **`TBD002`**: soma as linhas acrescentadas e removidas, sem binários, lockfiles (inclusive o do NuGet) e `**/generated/**` | mais de **400 linhas** avisa |
+| **`main` sempre liberável** | Qualquer commit da `main` pode ir para produção | O check **`Hermes CI`** obrigatório (nada entra vermelho), **squash e histórico linear** (cada PR é um commit, fácil de desfazer), **`CMT001`** (o título vira a versão) e, desde a v0.41.0, **`TBD003`**: com a `main` vermelha, só entra PR `fix:` ou `revert:` | `TBD003` avisa |
+| **Integrar todo dia** | O trabalho de cada um chega na `main` pelo menos uma vez por dia | Ninguém bloqueia sozinho: o `TBD001` pega quem ficou muitos dias fora, e as [métricas](../guias/metricas.md) mostram a idade das branches e o tamanho dos PRs do time | — |
+
+```mermaid
+flowchart LR
+    A["Semana 1 a 4<br/>TBD em warn<br/>⚠ no comentário do PR"] --> B["Relatório de 30 dias<br/>hermes metricas<br/>'teriam bloqueado'"]
+    B --> C{"Poucos PRs<br/>teriam sido barrados?"}
+    C -- "sim" --> D["A org liga<br/>trunk.modo: block"]
+    C -- "não" --> E["Ajusta limites ou<br/>ajuda os times primeiro"]
+    E --> B
+```
+
+- **Primeiro aviso, depois bloqueio.** Em `warn`, o achado aparece como ⚠ no comentário do PR,
+  com a frase "aviso: ainda não reprova", e o `Hermes CI` fica verde. A org passa para `block`
+  quando decidir, no `hermes-org.yml` (veja [`trunk`](../referencia/hermes-org-yml.md#trunk)).
+  O critério sugerido é o relatório "teriam bloqueado" das [métricas](../guias/metricas.md).
+- **Onde vale.** Só em PR para a `main` (a branch padrão). Um PR empilhado sobre outra branch é
+  avaliado quando chega à `main`; PRs para uma linha `release/*` ficam de fora. Também ficam de
+  fora os PRs do próprio Hermes (`hermes/*`). Um PR `hotfix/*` fica de fora só do `TBD001`.
+- **Planejado e grande de propósito?** Uma migração grande, por exemplo. Peça um waiver
+  `branch-longa`, `pr-grande` ou `main-vermelha` (veja [Pedir um waiver](../guias/waivers.md#garantias-trunk-based)).
+- **Trabalho que ainda não está pronto** vai para a `main` escondido atrás de uma
+  [feature flag](../guias/feature-flags.md). É isso que deixa integrar todo dia sem mostrar nada
+  pela metade para o usuário.
+
+O que cada aviso diz e como resolver está em
+[Entendendo o vermelho do Hermes](../guias/entender-o-vermelho.md#avisos-trunk-based-tbd001-tbd002-e-tbd003).
 
 ### Nome da branch
 
@@ -300,6 +339,9 @@ ganhar. Veja [como ler o comentário](../guias/diagnosticar-hermes-ci.md#como-le
 | `git push` direto na `main` | O GitHub recusa: o ruleset exige PR | Crie uma branch e abra um PR |
 | Merge commit ou force push na `main` | O GitHub recusa: o `hermes setup org` deixa só o squash ligado, e o ruleset exige histórico linear e proíbe reescrever a `main` | Use squash |
 | Título fora do padrão | **`CMT001`** deixa o `Hermes CI` vermelho | Edite o título do PR; o check roda de novo sozinho |
+| Branch com mais de 3 dias | **`TBD001`**: aviso ⚠ (vermelho só se a org ligou `block`) | Integre em pedaços menores; o que não está pronto vai atrás de uma [feature flag](../guias/feature-flags.md) |
+| PR com mais de 400 linhas | **`TBD002`**: aviso ⚠ (vermelho só em `block`) | Divida o PR: refatoração antes, comportamento depois |
+| PR comum aberto com a `main` vermelha | **`TBD003`**: aviso ⚠ (vermelho só em `block`) | Primeiro a `main` volta ao verde com um PR `fix:` ou `revert:`; depois atualize a sua branch |
 
 ---
 
@@ -459,7 +501,7 @@ alvos:
     loja-api: {porta: 8080, caminho: /health, contem: ok}
 
 engine:
-  ref: hermes/v0.40.0         # sempre uma versão fixa
+  ref: hermes/v0.41.0         # sempre uma versão fixa
 ```
 
 ### O que você pode e o que não pode mudar
@@ -864,7 +906,9 @@ vermelho, leia o comentário do Hermes no PR (ou o resumo da execução) e procu
 | Título do PR em Conventional Commits | O título vira o assunto do commit do squash, e a versão sai dele | Hermes CI | `CMT001` |
 | Tipo certo e escopo = ID do target | A versão sobe no target certo e no nível certo | Convenção | — |
 | Rodapé `Versao: <alvo>=<nivel>` (ou `Versão:`) na descrição do PR | Ajustar a versão por target num PR que toca vários | Convenção | — |
-| Branch curta e PR pequeno, só squash | `main` linear, revisão de verdade | GitHub | ruleset e configuração de merge |
+| Só squash, histórico linear | `main` linear, um commit por PR, fácil de desfazer | GitHub | ruleset e configuração de merge |
+| Branch curta e PR pequeno | Menos conflito e revisão de verdade | Hermes CI (aviso; bloqueio por decisão da org) | `TBD001`, `TBD002` |
+| `main` vermelha: só `fix`/`revert` | A `main` volta logo a ser liberável | Hermes CI (aviso; bloqueio por decisão da org) | `TBD003` |
 | Estrutura e IDs do monorepo | Um nome para tudo, só constrói o que mudou | Hermes CI | `CFG012` |
 | `hermes.yml` válido | O contrato com a plataforma | Hermes CI | `CFG001`, `CFG002` |
 | Governança da base | Um PR não afrouxa o próprio gate | Hermes CI | `GOV009`, `GOV008` |

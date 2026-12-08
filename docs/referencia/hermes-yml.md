@@ -50,7 +50,7 @@ alvos:
       caminho: /health
 
 engine:
-  ref: hermes/v0.40.0
+  ref: hermes/v0.41.0
 
 modo_dev:                     # opcional; só vale se a org permitir
   expira: 2027-02-28
@@ -69,6 +69,7 @@ modo_dev:                     # opcional; só vale se a org permitir
 | `engine` | objeto | sim | Versão fixa do engine |
 | `notificacoes` | objeto ou nulo | não | Avisos no Teams deste repositório. Veja [abaixo](#notificacoesteams) |
 | `modo_dev` | objeto ou nulo | não | [Modo desenvolvimento](../guias/modo-dev.md) só deste repositório. Veja [abaixo](#modo_dev) (desde a `hermes/v0.27.0`) |
+| `trunk` | objeto ou nulo | não | Garantias trunk-based deste repositório (`TBD001` a `TBD003`). Veja [abaixo](#trunk) (desde a v0.41.0) |
 
 ## `ciclo`
 
@@ -281,6 +282,33 @@ modo_dev:
   prazo; `--sem-modo-dev` não gera o bloco.
 - Para sair do modo, apague o bloco num PR. Depois do merge, produção volta a exigir a aprovação
   de outra pessoa.
+
+## `trunk`
+
+As garantias trunk-based **deste repositório** (desde a v0.41.0). Os campos são os mesmos do
+[`trunk` do `hermes-org.yml`](hermes-org-yml.md#trunk) e sobrescrevem a org **campo a campo**: o
+que você não declara vem da org e, sem ela, do padrão.
+
+| Campo | Valores | Padrão | O que faz |
+|---|---|---|---|
+| `modo` | `warn`, `block`, `desligado` | herda da org (`warn`) | Rigor do `TBD001` (branch longa) e do `TBD002` (PR grande) |
+| `branch_idade_max_dias` | 1 a 60 | herda da org (`3`) | Limite do `TBD001` |
+| `pr_linhas_max` | 50 a 10000 | herda da org (`400`) | Limite do `TBD002` |
+| `ignorar` | lista de globs | herda da org (lockfiles, inclusive NuGet, e `**/generated/**`) | Arquivos fora da conta de linhas. **Substitui** a lista herdada: repita o que quiser manter |
+| `main_vermelha` | `warn`, `block`, `desligado` | herda da org (`warn`) | Rigor do `TBD003` |
+
+```yaml
+trunk:
+  modo: block                 # este time já quer bloquear
+  pr_linhas_max: 300          # e com um limite menor que o da org
+```
+
+- **Endurecer é livre.** Ligar `block` ou baixar um limite entra num PR comum.
+- **Afrouxar pede a org.** Baixar o rigor, aumentar um limite ou acrescentar um glob em `ignorar`
+  espera, no próprio PR, a aprovação de alguém de `aprovadores_padrao` da org (`GOV010`). Veja
+  [o que é afrouxar](../explicacao/governanca-da-base.md#afrouxar-o-ciclo-pede-a-org).
+- Como o resto da governança, vale o `trunk` da **branch base**: a mudança passa a valer nos PRs
+  seguintes.
 
 ## Identificadores e aprovadores
 

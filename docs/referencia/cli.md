@@ -25,6 +25,7 @@ hermes --version
 | `hermes rollback` | Abre o PR que devolve um ambiente ao último digest não rejeitado, ou ao digest pedido |
 | `hermes quarentena` | Lista os digests rejeitados por rollback e o arquivo que libera cada um (desde a v0.33.0) |
 | `hermes ambientes` | Mostra o que roda em cada ambiente (versão e digest de cada target) e, com token, o que espera alguém (desde a v0.40.0) |
+| `hermes metricas` | DORA (lead time do merge até produção, entregas, taxa de falha, MTTR) e indicadores trunk-based (tamanho do PR, idade da branch, % do tempo com a `main` verde, o que `TBD001`–`TBD003` teriam bloqueado) (desde a v0.41.0) |
 | `hermes status` | Publica o commit status `Hermes CI` |
 | `hermes comment` | Cria ou atualiza o comentário do Hermes no PR com o relatório |
 | `hermes apps criar` | Cria os três GitHub Apps do Hermes pelo navegador (desde a v0.32.0) |
@@ -336,6 +337,34 @@ Com `--json`, a mesma informação para scripts:
 
 `versao` é `null` quando não se sabe a versão do target ali (sem `hermes-origem.yaml` ou sem versão nele). A `etapa` da
 candidata aparece como `candidata para prod`. Sem `hermes.yml` (ou com ele inválido), sai com 2.
+
+## `hermes metricas`
+
+```
+hermes metricas [--repo DIR] [--dias 30] [--json] [--saida ARQ] [--sem-github]
+```
+
+Desde a v0.41.0. Calcula as métricas de entrega do repositório numa janela (padrão: 30 dias). O
+que cada número quer dizer está em [Métricas (DORA)](../guias/metricas.md).
+
+- **Do git** (sempre): lead time do merge até produção, entregas em produção, taxa de falha,
+  MTTR e tamanho dos PRs. Rode num clone completo (`fetch-depth: 0`), na branch padrão
+  atualizada. Precisa do `hermes.yml` (os ambientes de produção saem dele).
+- **Do GitHub** (com `GH_TOKEN` ou `GITHUB_TOKEN`): idade das branches, % do tempo com a `main`
+  verde e quantos PRs entraram com ela vermelha. Sem token, ou com `--sem-github`, esses números
+  ficam `—`. Uma leitura que falha vira "não se sabe", nunca erro.
+- Os limites do "teriam bloqueado" vêm do bloco `trunk` (org e `hermes.yml`). Com token
+  (`GH_TOKEN` basta), o `hermes-org.yml` é lido do `.github` da org; sem token, valem o
+  `hermes.yml` e os padrões. O "teriam bloqueado" é uma estimativa: veja
+  [Métricas (DORA)](../guias/metricas.md#leia-com-cuidado).
+- `--json` imprime o documento; `--saida` grava o mesmo JSON num arquivo (é o que o job
+  `metricas` do CI publica como artefato `hermes-metricas` e o portal lê).
+- No Actions, o resumo em tabela vai para o resumo do job; no terminal, para a tela.
+- Sai com 0. Sem `hermes.yml` ou com ele inválido, sai com 2.
+
+```bash
+GH_TOKEN=$(gh auth token) hermes metricas --repo .
+```
 
 ## `hermes assinar`
 

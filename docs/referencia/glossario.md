@@ -231,6 +231,13 @@ antiga não desfaz a nova. Desde a v0.33.0
 A parte entre parênteses na mensagem de commit: `feat(loja-api): ...`. No Hermes, o escopo é o
 [ID do target](#id-do-target) afetado. Vários targets vão separados por vírgula.
 
+## Feature flag
+
+Um `if` no código que liga ou desliga uma funcionalidade sem mudar o código, normalmente por uma
+variável de ambiente. Permite levar para a `main` (e até para produção) um trabalho que ainda não
+está pronto, **desligado**, e integrar todo dia em PRs pequenos. Depois que a funcionalidade está
+ligada e estável, a flag é apagada. Veja [Integrar com feature flag](../guias/feature-flags.md).
+
 ## Fila de merge (merge queue)
 
 Uma fila do GitHub em que os PRs prontos esperam a vez. Antes de entrar na `main`, cada PR é
@@ -355,6 +362,11 @@ Uma ferramenta do Kubernetes que monta a configuração final juntando uma **bas
 em todo ambiente) com um [overlay](#overlay) (o que muda em cada um). No Hermes, fica em
 `infra/kubernetes/kustomize/<ID>/`.
 
+## Lead time
+
+O tempo do merge do PR na `main` até a mudança chegar em produção. Uma das
+[métricas DORA](#metricas-dora).
+
 ## Liberação
 
 O que acontece no merge do PR de produção: a tag Git `<alvo>/vX.Y.Z`, a tag `vX.Y.Z` na imagem
@@ -364,6 +376,14 @@ e o [GitHub Release](#release) com as notas da versão.
 
 Uma branch `release/<alvo>/X.Y` que só recebe correções da versão que está em produção. Nasce de uma
 tag, desligada por padrão. Veja [Corrigir só a versão em produção](../guias/linha-de-manutencao.md).
+
+## Métricas DORA
+
+Quatro números que medem a entrega de software: [lead time](#lead-time) (do merge até
+produção), **entregas** (quantas vezes a produção recebeu versão nova), **taxa de falha**
+(quantas entregas precisaram de rollback ou hotfix) e **MTTR** (quanto tempo levou para
+consertar). O Hermes calcula com `hermes metricas`, desde a v0.41.0. Veja
+[Métricas (DORA)](../guias/metricas.md).
 
 ## Modo (observe, warn, block)
 
@@ -605,7 +625,9 @@ pasta do target; um `docs/` dentro de `src/` conta).
 
 Um jeito de trabalhar em que só existe uma branch principal (a `main`, o "tronco"). Todo mundo
 trabalha em branches curtas e PRs pequenos que voltam rápido para ela. Não existem branches
-`develop` ou `homolog`.
+`develop` ou `homolog`. Desde a v0.41.0, o Hermes cobra a branch curta (`TBD001`), o PR pequeno
+(`TBD002`) e a `main` vermelha só aceitando correção (`TBD003`). Veja
+[os padrões](../comece-aqui/padroes.md#as-quatro-promessas-e-quem-cobra-cada-uma).
 
 ## UAT
 
