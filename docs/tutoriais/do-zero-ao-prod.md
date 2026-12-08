@@ -188,7 +188,7 @@ Use sempre uma versão fixa do engine (`hermes/vX.Y.Z`). Refs móveis, como `mai
 nos contratos.
 
 ```bash
-uv tool install git+https://github.com/acme/hermes-engine@hermes/v0.38.2
+uv tool install git+https://github.com/acme/hermes-engine@hermes/v0.39.0
 hermes --version
 ```
 
@@ -204,7 +204,7 @@ org": de onde vem o Hermes, onde ficam as imagens e quem aprova produção. Crie
 version: 1
 engine:
   repo: acme/hermes-engine        # de onde vêm o CLI e os workflows
-  ref: hermes/v0.38.2             # versão padrão da org
+  ref: hermes/v0.39.0             # versão padrão da org
 registry: ghcr.io/acme            # prefixo das imagens
 runner: ubuntu-latest
 aprovadores_padrao: [acme*plataforma]   # usuário ou <org>*<time>
@@ -255,7 +255,7 @@ hermes setup org acme --config hermes-org.yml
     ```
     [criar    ] acme/.github:hermes-org.yml
     [criar    ] variable HERMES_ENGINE_REPO  acme/hermes-engine
-    [criar    ] variable HERMES_ENGINE_REF  hermes/v0.38.2
+    [criar    ] variable HERMES_ENGINE_REF  hermes/v0.39.0
     [criar    ] variable HERMES_REGISTRY  ghcr.io/acme
     [criar    ] variable HERMES_RUNNER  ubuntu-latest
     [ok       ] secret HERMES_PAT  sem reserva (opcional)
@@ -338,7 +338,7 @@ arquivo existente. Use `--dry-run` para só ver o que seria criado.
 !!! warning "A versão do engine vem da org"
     Com `--org`, o `init` copia o `engine.ref` do `hermes-org.yml` para o `hermes.yml` e para os
     workflows. Se a org está numa versão antiga do Hermes, o repositório nasce nessa versão
-    antiga. Confira o `engine.ref` do `hermes-org.yml` antes (aqui, `hermes/v0.38.2`). Para usar
+    antiga. Confira o `engine.ref` do `hermes-org.yml` antes (aqui, `hermes/v0.39.0`). Para usar
     outra versão, passe `--engine-ref hermes/vX.Y.Z` ou peça ao time da plataforma para atualizar
     a org.
 
@@ -378,7 +378,7 @@ seguranca:
   modo: observe               # observe | warn | block
 
 engine:
-  ref: hermes/v0.38.2
+  ref: hermes/v0.39.0
 
 # Modo desenvolvimento (ADR 0022): o autor pode aprovar a própria ida para
 # produção com a etiqueta hermes:aprovado. Vale só se a org permitir
@@ -463,7 +463,7 @@ O caller dispara o workflow do engine, que roda `hermes ci`.
     No PR você vê:
 
     - o check **`Hermes CI`**, o único que importa para o merge;
-    - desde a v0.38.2, um check por gate (`hermes / Política`, `hermes / Segredos`...), cada um
+    - desde a v0.39.0, um check por gate (`hermes / Política`, `hermes / Segredos`...), cada um
       com o resumo e o log inteiro dele. Eles ajudam a achar um erro, mas o merge depende só do
       `Hermes CI` (veja [Entendendo o vermelho do Hermes](../guias/entender-o-vermelho.md));
     - o **comentário do Hermes** no PR (o mesmo conteúdo do resumo do job) com o veredito, os
@@ -554,13 +554,15 @@ Cada imagem recebe, no mesmo digest:
 |---|---|---|
 | `hash-<40>` | `hash-3f2a...` | Cache por conteúdo: o próximo build com o mesmo conteúdo reaproveita esta imagem |
 | `sha-<12>` | `sha-96783b6f3e17` | Commit que gerou o build |
-| `X.Y.Z-build.N.sha7` | `0.1.0-build.42.96783b6` | Versão legível (o `+` do SemVer não é aceito em tags OCI) |
+
+As duas são internas: o Hermes as usa para achar e reaproveitar a imagem. A versão (`0.1.0`) vai
+no relatório e, mais adiante, na etiqueta da candidata e na da liberação.
 
 Em push confiável, a imagem também é assinada com cosign keyless (gate `signature`). Todas as tags
 estão na [referência de tags](../referencia/tags.md).
 
 !!! success "✅ Checkpoint"
-    Em **Packages** da org aparece `loja-api` com as três tags no mesmo digest.
+    Em **Packages** da org aparece `loja-api` com as duas tags no mesmo digest.
 
 !!! note "A imagem nasce privada"
     No GHCR, um pacote novo é criado **privado**: só quem tem acesso à org consegue baixar. Isso
@@ -641,7 +643,7 @@ para: prod
 ```
 
 A candidata **congela** o que vai para produção: só os digests que diferem de prod, com a versão
-de cada target. O Hermes também grava as etiquetas `rc.1` e `v0.1.0-rc.1` nas imagens, no mesmo
+de cada target. O Hermes também grava a etiqueta `v0.1.0-rc.1` nas imagens, no mesmo
 digest.
 
 O PR fica bloqueado pelo achado **`ACE001`** até alguém que pode aceitar aprovar:
@@ -674,7 +676,7 @@ sozinho e fica verde. Faça o merge.
 
 !!! success "✅ Checkpoint"
     Antes da aprovação, o `Hermes CI` do PR da candidata está vermelho com `ACE001` (desde a
-    v0.38.2, fica pendente, amarelo, com `aguardando aprovação (ACE001)`: nada a corrigir, só
+    v0.39.0, fica pendente, amarelo, com `aguardando aprovação (ACE001)`: nada a corrigir, só
     falta a aprovação). Depois da aprovação, fica verde sem você rodar nada.
 
 !!! info "Fechar é reprovar"
@@ -727,9 +729,9 @@ gh release list
     `git tag --list` mostra `loja-api/v0.1.0` e `gh release list` mostra `loja-api v0.1.0`.
 
 Cada target tem a própria versão. Para um target na raiz do repositório (ID `root`), a tag seria
-só `v0.1.0`. Se a versão já existe (a tag já está em outro commit), a liberação daquele target é
-pulada sem gravar nada: não sai tag nem Release nova. Reexecutar é
-seguro. Veja [SemVer por target](../explicacao/semver-por-target.md).
+só `v0.1.0`. Se a versão já existe (a tag já está em outro commit), o Hermes compara o
+conteúdo: se é o mesmo, não sai tag nem Release novos; se é outro, o target recebe a próxima
+versão livre (desde a v0.39.0). Reexecutar é seguro. Veja [SemVer por target](../explicacao/semver-por-target.md).
 
 ## 12. Rollback
 

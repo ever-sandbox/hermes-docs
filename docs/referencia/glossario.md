@@ -118,7 +118,7 @@ está no engine.
 O conjunto congelado de [digests](#digest) que vai para produção, gravado em
 `infra/releases/candidata-<N>.yaml`. O Hermes a cria quando algo novo chega no ambiente
 anterior à produção, e ela leva só os targets cujo digest ali é diferente do de produção. Cada
-imagem ganha os rótulos `rc.N` e `vX.Y.Z-rc.N`. Depois do merge, o arquivo nunca muda
+imagem ganha o rótulo `vX.Y.Z-rc.N` (só `rc.N`, se o target não tem versão). Depois do merge, o arquivo nunca muda
 (`REL001`).
 
 ## Catálogo (catalog-info.yaml)
@@ -275,7 +275,7 @@ muda. Veja
 O único [check](#check) obrigatório para fazer merge. Fica verde só se tudo o que o plano exigia
 rodou e passou. Se não aparecer, o merge continua travado. Ninguém tem bypass.
 
-Desde a v0.38.2, cada gate roda num job próprio (`hermes / Segredos`, `hermes / Build e testes`...),
+Desde a v0.39.0, cada gate roda num job próprio (`hermes / Segredos`, `hermes / Build e testes`...),
 que aparece na lista de checks do PR, mas o merge depende só do `Hermes CI`. A descrição dele diz o
 gate e a regra que falharam (`1 gate falhou: Segredos (SEC001)`) e fica amarela (pendente), não
 vermelha, quando só falta uma aprovação. Veja
@@ -475,8 +475,8 @@ commit no PR ou escreveu o código entregue. A org escolhe o rigor em `governanc
 
 ## rc
 
-*Release candidate*, ou candidata a versão. O rótulo `rc.N` (e `vX.Y.Z-rc.N`) é colocado nas
-imagens da [candidata](#candidata) N. É só um rótulo para pessoas: o deploy continua por digest.
+*Release candidate*, ou candidata a versão. O rótulo `vX.Y.Z-rc.N` (ou só `rc.N`, num target sem
+versão) é colocado nas imagens da [candidata](#candidata) N. É só um rótulo para pessoas: o deploy continua por digest.
 
 ## Registry
 
@@ -573,9 +573,9 @@ A tecnologia de um target. O Hermes suporta .NET (`*.sln`, `*.csproj`), Java (`p
 
 ## Tag
 
-Um rótulo com nome. Numa imagem (`v1.5.0`, `rc.3`), é um apelido para um digest. No Git
-(`loja-api/v1.5.0`), marca o commit de uma versão. No Hermes, o deploy nunca usa tag. As tags
-`rc.N` e `vX.Y.Z-rc.N` da imagem podem mudar de imagem enquanto a candidata não entrou (uma
+Um rótulo com nome. Numa imagem (`v1.5.0`, `v1.5.0-rc.3`), é um apelido para um digest. No Git
+(`loja-api/v1.5.0`), marca o commit de uma versão. No Hermes, o deploy nunca usa tag. A tag
+`vX.Y.Z-rc.N` da imagem pode mudar de imagem enquanto a candidata não entrou (uma
 candidata substituta reaproveita o número); as outras não mudam. Veja [tags de imagem e Git](tags.md).
 
 ## Target
@@ -606,11 +606,12 @@ trabalha em branches curtas e PRs pequenos que voltam rápido para ela. Não exi
 
 ## Versão já liberada
 
-Quando a imagem de um target muda, mas a versão não sobe (só entraram commits `chore:`, `docs:` ou
-`ci:`), o número de versão já tem tag Git e Release apontando para outro commit. Essa imagem vai para
-produção sem tag nem Release nova. Desde a v0.36.0, a candidata e o PR de produção avisam antes, com o
-`REL003`. Para gerar versão nova, o próximo PR do target usa `fix:` ou `feat:`. Veja
-[SemVer por target](../explicacao/semver-por-target.md#a-versao-nao-subiu-o-aviso-rel003).
+Quando a versão que um target leva para produção já tem tag Git e Release em outro commit. Desde a
+v0.39.0, o Hermes compara o conteúdo do target nos dois commits. Se é o **mesmo** (a imagem só foi
+reconstruída), a versão continua a mesma, sem tag nem Release novos. Se é **outro**, a candidata e
+o PR de produção avisam com o `REL003`, e na liberação o target recebe a **próxima versão livre**.
+Veja
+[SemVer por target](../explicacao/semver-por-target.md#a-versao-ja-existe-o-aviso-rel003).
 
 ## Waiver
 

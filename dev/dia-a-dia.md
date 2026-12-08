@@ -39,7 +39,8 @@ que sai a **versão** do serviço. Por isso o título é cobrado (`CMT001`).
 | `feat` | Algo novo para quem usa | `1.5.0` |
 | `fix` | Correção de defeito | `1.4.1` |
 | `feat!` ou `fix!` | Quebra quem usa (campo removido, rota mudou) | `2.0.0` |
-| `refactor`, `perf`, `test`, `docs`, `build`, `ci`, `chore`, `style`, `revert` | O resto | não muda |
+| `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `style`, `revert` | O resto | `1.4.1`, se mudou arquivo do serviço |
+| `docs` | Só a documentação do serviço (`docs/`, `mkdocs.yml`) | não muda |
 
 Exemplos:
 
@@ -79,7 +80,7 @@ produção está em [Do merge à produção](ate-producao.md).
 Com o CLI instalado, você vê na sua máquina o que o Hermes vai testar:
 
 ```bash
-uv tool install git+https://github.com/acme/hermes-engine@hermes/v0.38.2
+uv tool install git+https://github.com/acme/hermes-engine@hermes/v0.39.0
 hermes plan --base origin/main --why    # quais targets entram e por quê
 hermes doctor                           # confere o repositório
 ```

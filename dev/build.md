@@ -93,12 +93,14 @@ O **hash de conteúdo** é calculado dos arquivos do target e das bibliotecas de
 Mesmos arquivos, mesmo hash, mesma imagem: um revert, por exemplo, volta para a imagem antiga sem
 construir nada.
 
-A imagem ganha etiquetas para gente ler:
+A imagem ganha duas etiquetas para gente ler:
 
 | Etiqueta | Exemplo | Quando |
 |---|---|---|
-| Versão de build | `1.5.0-build.42.9c1e7a2` | todo push na `main` |
-| Candidata | `rc.7`, `v1.5.0-rc.7` | quando vai para a candidata de produção |
+| Candidata | `v1.5.0-rc.7` | quando vai para a candidata de produção |
 | Versão | `v1.5.0` | quando chega a produção |
+
+No build, ela ganha também `sha-<12>` (o commit) e `hash-<40>` (o cache). Essas são internas do
+Hermes.
 
 O ambiente nunca usa etiqueta: os arquivos de `infra/` apontam sempre para o digest.

@@ -1,6 +1,6 @@
 # Entendendo o vermelho do Hermes
 
-Desde a v0.38.2, cada verificação (gate) do Hermes roda no **seu próprio job**. Na lista de checks
+Desde a v0.39.0, cada verificação (gate) do Hermes roda no **seu próprio job**. Na lista de checks
 do PR, você vê um item por gate, como `hermes / Segredos` ou `hermes / Build e testes`, e o check
 `Hermes CI` diz **qual gate** falhou e **por qual regra**.
 
@@ -19,7 +19,7 @@ Se o `Hermes CI` nem aparece no PR, ou se você precisa da tabela de todos os c�
 ## O que você precisa antes
 
 - [ ] Acesso ao PR e à aba **Actions** do repositório.
-- [ ] O repositório usando o engine `hermes/v0.38.2` ou mais novo (o `engine-ref` do caller). O
+- [ ] O repositório usando o engine `hermes/v0.39.0` ou mais novo (o `engine-ref` do caller). O
       caller não muda: só a versão.
 
 ## Como os jobs se encadeiam

@@ -17,7 +17,7 @@ aprovações que o ambiente exige e entrar (pela fila de merge, se a org usa).
 ## O que você precisa antes
 
 - [ ] Permissão de escrita no repositório (quem só lê recebe "sem permissão").
-- [ ] O repositório na `hermes/v0.25.0` ou mais nova (atual: `hermes/v0.38.2`), com o arquivo
+- [ ] O repositório na `hermes/v0.25.0` ou mais nova (atual: `hermes/v0.39.0`), com o arquivo
       `.github/workflows/hermes-promover.yml` (o `hermes init` cria; o portal avisa se faltar).
 - [ ] Um motivo curto. Ele vai para o PR.
 - [ ] Saber que **quem pede não aprova** a entrega (desde a v0.33.0). Vai aprovar a produção? Peça a
@@ -50,7 +50,7 @@ sequenceDiagram
 2. Entre no monorepo › **Ambientes** (na barra lateral ou nas abas do topo). O endereço é
    `/monorepos/<repo>/ambientes`.
 3. Veja o quadro **Versões por ambiente**: cada linha é um target e cada coluna um ambiente,
-   com a versão (`v1.4.0`, `rc.3`...) e o digest.
+   com a versão (`v1.4.0`, `v1.5.0-rc.3`...) e o digest.
 4. Desça até **Pode receber**. Para cada ambiente, ele lista o que está na origem
    (`promove_de`) e ainda não chegou ali, com a versão de hoje e a que vai entrar.
 5. Clique em **Promover todos** ou em **Só este**, ao lado de um target.

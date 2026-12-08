@@ -17,8 +17,8 @@ hermes --version
 | `hermes plan` | Diz quais targets rodam, em que ordem e por quê |
 | `hermes init` | Cria os arquivos do Hermes no repositório, sem sobrescrever nada |
 | `hermes doctor` | Checklist local: git, contratos, caller, targets, padrão, kustomize |
-| `hermes ci` | Ciclo completo de uma execução de CI; grava `hermes-report.json` e o resumo. Com `--gate`, só as regras ou um gate (desde a v0.38.2) |
-| `hermes relatorio juntar` | No job Relatório: junta as partes de cada job de gate num `hermes-report.json` (desde a v0.38.2) |
+| `hermes ci` | Ciclo completo de uma execução de CI; grava `hermes-report.json` e o resumo. Com `--gate`, só as regras ou um gate (desde a v0.39.0) |
+| `hermes relatorio juntar` | No job Relatório: junta as partes de cada job de gate num `hermes-report.json` (desde a v0.39.0) |
 | `hermes leitura` | No CI, com `.github` privado ou aprovador por time: lê o `hermes-org.yml` e os times com o App Leitura, antes do código do PR, e revoga o token (desde a v0.34.0) |
 | `hermes assinar` | Assina as imagens do relatório, num job próprio (desde a v0.32.0) |
 | `hermes promote` | Abre o PR de promoção/candidata/produção, roda o smoke e libera versões; com `--ambiente`, abre sob demanda |
@@ -141,14 +141,15 @@ hermes ci [--report F] [--engine-ref R] [--org hermes-org.yml] [--execute] [--re
 | `--org` | — | `hermes-org.yml` local. No CI, sem a flag, lê `<org>/.github:hermes-org.yml` |
 | `--execute` | — | Roda testes e scans em contêiner (Dagger) |
 | `--registry` | — | Prefixo das imagens. Só publica em push confiável no branch padrão |
-| `--gate` | — | Desde a v0.38.2. `politica`: avalia só as regras, o plano e as versões, e grava a saída `gates` (os jobs de gate que rodam). `secrets`, `sast`, `vulnerability`, `sca`, `sbom`, `test`, `signature` ou `build`: roda só esse gate, com o log inteiro em grupos e anotações na linha. Sem a flag, tudo num processo só, como antes |
+| `--gate` | — | Desde a v0.39.0. `politica`: avalia só as regras, o plano e as versões, e grava a saída `gates` (os jobs de gate que rodam). `secrets`, `sast`, `vulnerability`, `sca`, `sbom`, `test`, `signature` ou `build`: roda só esse gate, com o log inteiro em grupos e anotações na linha. Sem a flag, tudo num processo só, como antes |
 | `--base`, `--head` | — | Só local: base e head da comparação |
 
 No CI, lê o evento das variáveis `GITHUB_*`. Grava o resumo em `GITHUB_STEP_SUMMARY` (ou na saída
 padrão, localmente). Em PRs, também avalia `CMT001` (título do PR, desde a v0.21.0), `PRD001`,
 `ACE001`, `REL001`, `REL002`, `ENV001` (ambiente congelado, desde a v0.23.0) e, desde a v0.33.0,
 `GOV010`, `QUA001` a `QUA003` e o render de produção. Desde a v0.36.0, também o aviso `REL003`
-(versão já liberada com outro conteúdo). Desde a v0.24.0,
+(versão já liberada com outro conteúdo; desde a v0.39.0, o target recebe a próxima versão livre na
+liberação). Desde a v0.24.0,
 na fila de merge (`merge_group`), descobre o PR pela branch `gh-readonly-queue/<base>/pr-<N>-<sha>`
 e roda essas mesmas regras contra a `main` atual.
 
@@ -164,7 +165,7 @@ PR, ou feche e reabra.
 hermes leitura
 ```
 
-Desde a v0.34.0. Só no CI, no job de plano e gates (desde a v0.38.2, na Política e em cada job de gate), **antes** do checkout do código do PR: lê o
+Desde a v0.34.0. Só no CI, no job de plano e gates (desde a v0.39.0, na Política e em cada job de gate), **antes** do checkout do código do PR: lê o
 `hermes-org.yml` e os membros dos times com o token do App Hermes Leitura (`HERMES_TOKEN_LEITURA`),
 grava o resultado num arquivo da execução e revoga o token. O `hermes ci` lê esse arquivo e nunca
 recebe o token nem a chave. Você não roda este comando à mão: o workflow `ci.yml` já o chama. Veja
@@ -176,7 +177,7 @@ recebe o token nem a chave. Você não roda este comando à mão: o workflow `ci
 hermes relatorio juntar [--partes DIR] [--report F]
 ```
 
-Desde a v0.38.2. Só no CI, no job **Relatório**: junta os `hermes-report-<job>.json` que cada job de
+Desde a v0.39.0. Só no CI, no job **Relatório**: junta os `hermes-report-<job>.json` que cada job de
 gate deixou na pasta num `hermes-report.json`, com o contrato de sempre. Cada gate leva os achados
 dele e a duração (`seconds`). A variável `HERMES_GATES` diz quais gates eram esperados: um gate sem
 parte (job cancelado ou morto) vira `INF001`, nunca aprovação. Sai com o código do relatório
@@ -199,10 +200,10 @@ na `main`:
 |---|---|
 | Build com digests novos | Abre `hermes: promover <1º ambiente> (<sha7>)`. Desde a v0.33.0, leva também o que um push anterior não entregou |
 | Merge de uma promoção para X | Roda o smoke de X (se `smoke: true`); abre a promoção do ambiente seguinte com o mesmo digest |
-| Merge de promoção para o ambiente anterior à produção | Abre `hermes: candidata <N> para <prod> (<sha7>)`, só com os targets cujo digest difere do de produção, e grava `rc.<N>` e `vX.Y.Z-rc.<N>`. Se nada difere: "nada a liberar" |
+| Merge de promoção para o ambiente anterior à produção | Abre `hermes: candidata <N> para <prod> (<sha7>)`, só com os targets cujo digest difere do de produção, e grava `vX.Y.Z-rc.<N>` (desde a v0.39.0; target sem versão ganha `rc.<N>`). Se nada difere: "nada a liberar" |
 | Merge de uma candidata | Abre `hermes: promover <prod> com a candidata <N> (<sha7>)` |
 | Ambiente de destino em `ciclo.entrega.pausar` | Não abre promoção, candidata nem PR de produção (desde a v0.21.0, nem para uma candidata aberta antes do congelamento); a cadeia para ali |
-| Merge do PR de produção | Libera: tag Git, tag `vX.Y.Z` na imagem e GitHub Release. Desde a v0.34.0, a marca de "liberado" é o **Release**: se a execução morre entre a tag e o Release, o push seguinte termina |
+| Merge do PR de produção | Libera: tag Git, tag `vX.Y.Z` na imagem e GitHub Release. Desde a v0.39.0, se a versão já tem tag em outro commit, compara o conteúdo: igual, vai sem tag nem Release novos; diferente, usa a próxima versão livre. Desde a v0.34.0, a marca de "liberado" é o **Release**: se a execução morre entre a tag e o Release, o push seguinte termina |
 | Smoke falhou | Abre o PR de rollback só dos targets que falharam e não abre a etapa seguinte deles. Desde a v0.34.0, o smoke testa só o que a promoção mudou (e o que ficou sem teste) |
 | Merge de um rollback | Suspende a cadeia até o próximo build e roda o smoke dos targets que voltaram (desde a v0.33.0; falha só avisa) |
 | Merge de promoção ou rollback com [`implantacao.confirmar`](hermes-yml.md#cicloimplantacao) | **Antes** do smoke, do próximo passo e da Release, espera o GitHub Deployment `success` que o CD posta (consulta a cada 15 s, até `prazo_minutos` contados do merge). Sem ele: `DPL001`, sai com 1 e nada segue, sem rollback automático (desde a v0.35.0) |
@@ -294,7 +295,7 @@ Lê `NEEDS_JSON` (o `toJSON(needs)` do Actions) e publica o commit status de con
 pulados. Desde a v0.32.0, um PR para uma branch que não é a padrão roda os gates, mas não publica o
 `Hermes CI`. Em linha de manutenção ligada, publica também `Hermes Linha`.
 
-Desde a v0.38.2, com o relatório da execução, a descrição diz o gate e a regra, por exemplo
+Desde a v0.39.0, com o relatório da execução, a descrição diz o gate e a regra, por exemplo
 `1 gate falhou: Segredos (SEC001)`, e começa com `infraestrutura, rode de novo:` quando a falha é de
 infraestrutura. Quando o único motivo é esperar alguém (`PRD001`, `ACE001`, `HOT006`, `GOV010`), o
 estado fica `pending` com `aguardando aprovação`, e não `failure`. Veja

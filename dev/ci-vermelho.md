@@ -16,7 +16,7 @@ flowchart TD
 
 ## Onde olhar
 
-Desde a v0.38.2, cada gate roda no seu próprio job. Na lista de checks do PR você vê um item por
+Desde a v0.39.0, cada gate roda no seu próprio job. Na lista de checks do PR você vê um item por
 gate: `hermes / Política`, `hermes / Segredos`, `hermes / Build e testes`... O que falhou fica com
 ❌, e a descrição do `Hermes CI` já diz o gate e a regra, por exemplo
 `1 gate falhou: Segredos (SEC001)`.
@@ -60,7 +60,7 @@ O passo a passo completo está em
 
 | Código | O que quer dizer |
 |---|---|
-| `REL003` | A versão do target já foi liberada; esta entrega vira uma reconstrução `+build.N` |
+| `REL003` | A versão do target já foi liberada com outro conteúdo; na liberação ele recebe a próxima versão livre |
 | `CAC001` | A imagem foi reconstruída porque não havia prova da anterior. Normal de vez em quando |
 | `ENG001` | Um gate do seu nível ainda não é executado pelo Hermes |
 

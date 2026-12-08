@@ -32,7 +32,7 @@ flowchart TD
     P -->|não| E
     P -->|sim| D["Reaproveita o digest<br/>sem build"]
     C -->|não| E["Constrói e publica<br/>com a etiqueta hash-40"]
-    D --> F["Grava sha-12 e X.Y.Z-build.N.sha7<br/>no mesmo digest"]
+    D --> F["Grava sha-12<br/>no mesmo digest"]
     E --> F
     F --> G{"O digest é diferente<br/>do que está em dev?"}
     G -->|sim| H["Abre o PR promover dev"]
@@ -48,12 +48,20 @@ seja qual for o commit. O valor vai em `plan.targets[].content_hash`.
 - se há imagem desse conteúdo **com prova** ([abaixo](#a-prova)), o Hermes usa esse digest **sem build**;
 - senão, constrói e publica com a etiqueta `hash-<40>`.
 
-A imagem também recebe `sha-<12>` (o commit) e `X.Y.Z-build.N.sha7` (a versão legível). Uma
-imagem reaproveitada ganha essas etiquetas do commit novo, então pode ter várias `sha-` no mesmo
-digest. O resultado aparece em `plan.targets[].cache`: `reused` ou `executed`.
+A imagem também recebe `sha-<12>` (o commit). Uma imagem reaproveitada ganha essa etiqueta do
+commit novo, então pode ter várias `sha-` no mesmo digest. Até a v0.38, ela ganhava também
+`X.Y.Z-build.N.sha7`; desde a v0.39.0, não mais: a versão aparece no relatório e no
+`hermes-origem.yaml`, e a imagem é o digest. O resultado aparece em `plan.targets[].cache`: `reused` ou `executed`.
 
 **3. A promoção.** O PR de dev leva só os digests que diferem dos que já estão em dev. Se nenhum
 difere, não abre PR.
+
+!!! info "Conteúdo e versão andam juntos (desde a v0.39.0)"
+    A versão segue a mesma ideia do hash: **uma versão é um conteúdo só**. Se um arquivo do
+    target mudou (fora a documentação), a versão sobe pelo menos PATCH, mesmo num commit `chore:`.
+    E se a imagem foi reconstruída sem mudar o conteúdo (por exemplo, sem prova, abaixo), ela
+    chega a produção com a **mesma versão**, sem tag nem Release novos. Veja
+    [SemVer por target](semver-por-target.md#a-versao-ja-existe-o-aviso-rel003).
 
 ## A prova
 

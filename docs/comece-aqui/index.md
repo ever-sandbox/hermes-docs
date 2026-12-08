@@ -63,11 +63,11 @@ do PR, junto com os outros checks.
 
 - **Verde:** pode fazer o merge.
 - **Vermelho:** o merge fica bloqueado. O resumo do check diz o que falhou e como corrigir.
-- **Amarelo:** ainda rodando, ou (desde a v0.38.2) esperando a aprovação de alguém. O merge
+- **Amarelo:** ainda rodando, ou (desde a v0.39.0) esperando a aprovação de alguém. O merge
   também fica bloqueado.
 
 É o **único** check obrigatório. Os outros que aparecem são detalhes; o `Hermes CI` junta tudo
-num veredito só. Desde a v0.38.2, cada verificação (gate) aparece como um check próprio, como
+num veredito só. Desde a v0.39.0, cada verificação (gate) aparece como um check próprio, como
 `hermes / Segredos`, com o log só dela. Veja
 [Entendendo o vermelho do Hermes](../guias/entender-o-vermelho.md).
 
@@ -123,7 +123,7 @@ como um PR `hermes: candidata 1 para prod (a1b2c3d)`.
 ninguém mexe nela.
 
 Quem testa (o QA, ou quem o time definir) valida em `homolog` e aprova o PR da candidata. Isso é
-o **aceite**, também chamado de UAT. As imagens da candidata ganham a etiqueta `rc.1`
+o **aceite**, também chamado de UAT. As imagens da candidata ganham a etiqueta `v1.4.0-rc.1`
 ("release candidate"), só para facilitar a leitura.
 
 ### 7. Aprovação de produção

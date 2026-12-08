@@ -103,13 +103,13 @@ Imagens
 
 ▶ Referências completas (imagem@digest)
 ─────────────────────────────────────────────
-Hermes v0.38.2 · ACME · execução · documentação · aberto automaticamente:
+Hermes v0.39.0 · ACME · execução · documentação · aberto automaticamente:
 não edite os arquivos deste PR à mão
 ```
 
 Além da descrição, o Hermes deixa no PR o **comentário do relatório** do CI. Enquanto falta a
 decisão, ele mostra o `ACE001` ou o `PRD001` na tabela de bloqueios, com quem pode aprovar.
-Desde a v0.38.2, a linha começa com `⏸️ aguardando alguém`, o veredito diz "Nada a corrigir: o PR
+Desde a v0.39.0, a linha começa com `⏸️ aguardando alguém`, o veredito diz "Nada a corrigir: o PR
 aguarda aprovação" e o `Hermes CI` fica **pendente** (amarelo), com `aguardando aprovação`, em vez
 de vermelho. O merge continua travado até a aprovação.
 Veja [como ler o comentário](diagnosticar-hermes-ci.md#como-ler-o-comentario-do-hermes-no-seu-pr).
@@ -131,15 +131,20 @@ candidata aparece depois que uma promoção entra no ambiente anterior à produ�
    já estão em prod.
 
 2. **Valide esse conjunto** no ambiente anterior à produção (normalmente `homolog`). As imagens
-   também ganham as etiquetas `rc.<N>` e `vX.Y.Z-rc.<N>` no registry. É só um rótulo: o deploy
-   continua por digest.
+   também ganham a etiqueta `vX.Y.Z-rc.<N>` no registry. É só um rótulo: o deploy continua por
+   digest.
 
     !!! info "Viu a caixa Versão já liberada (REL003)?"
-        Desde a v0.36.0. Quer dizer que a versão não subiu porque só houve `chore:` (ou a imagem
-        foi reconstruída): a imagem é nova, mas o número de versão já tem tag e Release. Desde a
-        v0.37.0, esse target vai para produção como **reconstrução** (`X.Y.Z+build.N`), com tag e
-        Release próprios. Não bloqueia: se era só manutenção, pode
-        aceitar. Se precisa de versão nova, peça um PR `fix:` ou `feat:`. Veja
+        Quer dizer que a imagem é nova, mas o número de versão já tem tag em outro commit. Desde a
+        v0.39.0, o Hermes compara o conteúdo:
+
+        - **mesmo conteúdo** (a imagem só foi reconstruída): a linha diz "vai para produção como
+          imagem reconstruída da versão X, com o mesmo conteúdo". Vai sem tag nem Release novos.
+          Não é aviso;
+        - **outro conteúdo**: aviso `REL003`. Na liberação, o target recebe a **próxima versão
+          livre**, com tag e Release próprios.
+
+        Nenhum dos dois bloqueia: pode aceitar. Veja
         [REL003](diagnosticar-hermes-ci.md#rel003-a-versao-ja-foi-liberada).
 
 3. **Está bom? Aprove.** No GitHub: **Files changed → Review changes → Approve**. O
@@ -168,9 +173,9 @@ Passos:
 1. **Confira os digests.** Eles devem ser os da candidata aceita. O CI também confere
    (`REL002`): um digest que não está numa candidata aceita reprova o PR.
 
-2. **Leia os avisos.** Se a descrição traz **"Versão já liberada (REL003)"**, aquele target entra
-   em produção como reconstrução `X.Y.Z+build.N` (a versão não subiu porque só houve `chore:`).
-   Não bloqueia.
+2. **Leia os avisos.** Se a descrição traz **"Versão já liberada (REL003)"**, leia a linha do
+   target: com o mesmo conteúdo, ele vai sem tag nem Release novos; com outro conteúdo, recebe a
+   próxima versão livre na liberação. Não bloqueia.
 
 3. **Aprove o PR.** O `PRD001` passa e o `Hermes CI` fica verde.
 
@@ -184,7 +189,9 @@ Passos:
   resumo do job.
 - No PR de produção, o achado `PRD001` some e o `Hermes CI` fica verde.
 - Depois do merge de produção, aparecem a tag Git `<alvo>/vX.Y.Z` e a GitHub Release de cada
-  target liberado. Quem veio com o aviso `REL003` aparece como `<alvo>/vX.Y.Z+build.N`.
+  target liberado. Quem veio com o aviso `REL003` aparece com a próxima versão livre (por exemplo
+  `<alvo>/v1.4.2` em vez de `v1.4.1`). Uma imagem só reconstruída, com o mesmo conteúdo, não ganha
+  tag nem Release novos.
 - No [portal](ler-portal.md), a candidata aparece como "aceita", depois "em prod" e "liberada".
 
 ## Quem pode aprovar
@@ -292,7 +299,7 @@ Veja [Afrouxar o ciclo](../explicacao/governanca-da-base.md#afrouxar-o-ciclo-ped
 | `APR001` junto do `PRD001` ou `ACE001` | O aprovador é um time e o CI não lê os membros | Configure o [App Hermes Leitura](configurar-apps.md) ou liste os usuários |
 | Aprovei, e o check voltou a ficar vermelho | A revisão foi descartada, alguém pediu mudanças ou chegou commit novo (a aprovação vale só para o último). Só comentar não anula | Aprove de novo |
 | `REL002` no PR de prod | Há um digest em prod que não está numa candidata aceita (PR editado à mão, por exemplo) | Não edite overlays de prod à mão. Deixe o Hermes abrir o PR a partir da candidata |
-| `REL003` (aviso) "vai para produção sem tag nem Release" | A versão do target já foi liberada com outro conteúdo: a imagem mudou só com `chore:`, `docs:` ou `ci:` (desde a v0.36.0) | Não bloqueia. Se era só manutenção, siga. Para versão nova, o próximo PR do target com título `fix:` ou `feat:`. Veja [REL003](diagnosticar-hermes-ci.md#rel003-a-versao-ja-foi-liberada) |
+| `REL003` (aviso) "na liberação ele recebe a próxima versão livre" | A versão do target já foi liberada com **outro conteúdo** (por exemplo, dois PRs `fix:` entraram antes da liberação e calcularam a mesma versão). Desde a v0.39.0 | Não bloqueia. Siga: a versão final aparece no Release depois de produção. Veja [REL003](diagnosticar-hermes-ci.md#rel003-a-versao-ja-foi-liberada) |
 | `REL001` | O PR altera ou apaga algo em `infra/releases/` | Esses arquivos são imutáveis. Desfaça a mudança |
 | A candidata sumiu (PR fechado com a etiqueta `hermes:substituido`) | Uma candidata mais nova a substituiu | Valide a candidata nova |
 | O PR da candidata não aparece | Prod está congelado em `ciclo.entrega.pausar`, o smoke de `homolog` falhou, ou `homolog` e prod já têm os mesmos digests | Veja o log do job de promoção no Actions |
