@@ -3,6 +3,11 @@
 O fluxo é sempre o mesmo: uma branch curta, um PR, o `Hermes CI` verde, a revisão de um colega e o
 merge. Não existe `develop`: tudo sai da `main` e volta para ela.
 
+Curta quer dizer **até 3 dias** e PR de **até 400 linhas** (os padrões). Desde a v0.41.0, o Hermes
+avisa quando passa disso (`TBD001` e `TBD002`) e quando você abre um PR com a `main` vermelha
+(`TBD003`). Trabalho maior entra aos poucos, atrás de uma
+[feature flag](https://ever-sandbox.github.io/hermes-docs/guias/feature-flags/).
+
 ```mermaid
 flowchart LR
     A["git switch -c<br/>feat/cupom"] --> B["commits"]
@@ -87,7 +92,7 @@ O caminho até produção está em [Do merge à produção](ate-producao.md#onde
 Com o CLI instalado, você vê na sua máquina o que o Hermes vai testar:
 
 ```bash
-uv tool install git+https://github.com/acme/hermes-engine@hermes/v0.40.0
+uv tool install git+https://github.com/acme/hermes-engine@hermes/v0.41.0
 hermes plan --base origin/main --why    # quais targets entram e por quê
 hermes doctor                           # confere o repositório
 ```

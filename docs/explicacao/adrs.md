@@ -70,6 +70,8 @@ As ADRs do Hermes ficam no engine, em
 | [0033](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0033-versao-e-conteudo.md) | Versão é conteúdo, imagem é digest | Desde a v0.40.0. Mudou arquivo do target, a versão sobe pelo menos PATCH, mesmo com `chore:`. Imagem só reconstruída fica com a mesma versão, sem tag nem Release novos; conteúdo novo com versão já liberada recebe a próxima versão livre. As pessoas veem só `vX.Y.Z-rc.N` e `vX.Y.Z`. |
 | [0034](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0034-promocao-legivel.md) | Promoção legível, com os 5 PRs | Desde a v0.40.0. Os 5 PRs (código, dev, homolog, candidata, prod) ficam, e cada um se explica: o PR de código ganha o comentário **Caminho até produção**, o título dos PRs do Hermes ganha a etapa e as versões, o corpo diz quem aprova, o que vem depois e como voltar atrás, e o `hermes ambientes` mostra o que roda em cada ambiente. |
 
+| [0035](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0035-garantias-trunk-based.md) | Garantias trunk-based e métricas DORA | Desde a v0.41.0. Branch curta (`TBD001`, padrão 3 dias), PR pequeno (`TBD002`, padrão 400 linhas) e, com a `main` vermelha, só `fix`/`revert` (`TBD003`). Começam em aviso; a org decide quando bloqueiam, com o relatório "teriam bloqueado" do `hermes metricas` (lead time, entregas, taxa de falha e MTTR). |
+
 ## Onde cada ADR é explicada aqui
 
 | ADRs | Página |
@@ -98,6 +100,7 @@ As ADRs do Hermes ficam no engine, em
 | 0032 | [Entendendo o vermelho do Hermes](../guias/entender-o-vermelho.md) e [Workflows e caller](../referencia/workflows.md) |
 | 0034 | [O ciclo do Hermes](../comece-aqui/o-ciclo.md#onde-esta-a-minha-mudanca), [Promoção por PR](promocao-por-pr.md#o-caminho-no-pr-de-codigo) e [CLI](../referencia/cli.md#hermes-ambientes) |
 | 0023 | [Auditar as políticas da organização](../guias/politicas-da-org.md) |
+| 0035 | [Os padrões da plataforma](../comece-aqui/padroes.md#as-quatro-promessas-e-quem-cobra-cada-uma), [Entendendo o vermelho do Hermes](../guias/entender-o-vermelho.md#avisos-trunk-based-tbd001-tbd002-e-tbd003), [Integrar com feature flag](../guias/feature-flags.md) e [Métricas (DORA)](../guias/metricas.md) |
 
 ## Quero propor uma decisão
 

@@ -101,6 +101,7 @@ alguém de `aprovadores_padrao` da org (`GOV010`). Não contam o autor nem quem 
 | Desligar o `smoke`, tirar o check de um target que existe ou o `contem` dele | Acrescentar checks |
 | Desligar a [confirmação da implantação](../referencia/hermes-yml.md#cicloimplantacao) num ambiente que a tinha (desde a v0.35.0) | Ligar |
 | Ligar ou renovar o `modo_dev` | Encurtar ou apagar |
+| No bloco `trunk` (desde a v0.41.0): baixar `modo` ou `main_vermelha` (`block` → `warn` → `desligado`), aumentar `branch_idade_max_dias` ou `pr_linhas_max`, acrescentar um glob em `ignorar` | Subir o rigor, baixar um limite, tirar um glob |
 
 Só o modo dev **da org** permite a etiqueta `hermes:aprovado` aqui. A adoção (base sem `hermes.yml`)
 fica de fora.

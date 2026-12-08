@@ -53,7 +53,7 @@ O passo a passo completo está em
 | `CFG012` | Target com `Dockerfile` sem a base do Kustomize | Crie `infra/kubernetes/kustomize/<ID>/base/` |
 | `GOV008` | Waiver no mesmo PR do código | Mande o waiver num PR separado, antes |
 | `GOV009` | O PR baixa o nível ou o modo de segurança | Não dá para baixar num PR |
-| `GOV010` | O PR afrouxa o ciclo do `hermes.yml` | Peça a revisão de um aprovador da org |
+| `GOV010` | O PR afrouxa o ciclo ou o bloco `trunk` do `hermes.yml` | Peça a revisão de um aprovador da org |
 | `INF001` | Uma ferramenta não conseguiu rodar (GitHub, registry ou rede fora) | Não é o seu código. Rode o job de novo |
 
 ## Avisos que não bloqueiam
@@ -63,6 +63,13 @@ O passo a passo completo está em
 | `REL003` | A versão do target já foi liberada com outro conteúdo; na liberação ele recebe a próxima versão livre |
 | `CAC001` | A imagem foi reconstruída porque não havia prova da anterior. Normal de vez em quando |
 | `ENG001` | Um gate do seu nível ainda não é executado pelo Hermes |
+| `TBD001` | A branch tem mais de 3 dias (padrão). Integre em pedaços menores; o que não está pronto vai atrás de uma [feature flag](https://ever-sandbox.github.io/hermes-docs/guias/feature-flags/) |
+| `TBD002` | O PR tem mais de 400 linhas (padrão). Divida: refatoração antes, comportamento depois |
+| `TBD003` | A `main` está vermelha. Só entram PRs `fix:` ou `revert:`; o aviso diz o commit e o `git revert` que destrava |
+
+Os `TBD` (desde a v0.41.0) só avisam até a org decidir bloquear. Quando ela ligar o bloqueio, eles
+deixam o `Hermes CI` vermelho. Veja
+[Avisos trunk-based](https://ever-sandbox.github.io/hermes-docs/guias/entender-o-vermelho/#avisos-trunk-based-tbd001-tbd002-e-tbd003).
 
 ## Ainda travado?
 

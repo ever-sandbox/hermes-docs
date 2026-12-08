@@ -14,7 +14,7 @@ mora aqui.
 version: 1
 engine:
   repo: acme/hermes-engine
-  ref: hermes/v0.40.0
+  ref: hermes/v0.41.0
 registry: ghcr.io/acme
 runner: ubuntu-latest
 aprovadores_padrao: [acme*plataforma]
@@ -49,6 +49,9 @@ identidade:                     # opcional (desde a v0.22.0)
 # implantacao:                 # opcional (desde a v0.35.0): esperar o CD confirmar a promoção
 #   confirmar: true
 #   prazo_minutos: 15
+# trunk:                       # opcional (desde a v0.41.0): garantias trunk-based. Veja abaixo
+#   modo: warn                 # TBD001 e TBD002: warn | block | desligado
+#   main_vermelha: warn        # TBD003: warn | block | desligado
 ```
 
 ## Campos
@@ -87,10 +90,15 @@ identidade:                     # opcional (desde a v0.22.0)
 | `identidade.documentacao` | URL `https://` | não | sem link | Documentação do Hermes para os devs, linkada no rodapé |
 | `implantacao.confirmar` | bool | não | `false` | Padrão da org para a [confirmação da implantação](hermes-yml.md#cicloimplantacao): antes do smoke, do próximo passo e da Release, esperar o GitHub Deployment `success` que o CD posta. O `hermes.yml` sobrescreve (`ciclo.implantacao` e cada ambiente) (desde a v0.35.0) |
 | `implantacao.prazo_minutos` | 1–30 | não | `15` | Minutos, contados do merge, para a confirmação chegar. Esgotado: `DPL001` (desde a v0.35.0) |
+| `trunk.modo` | `warn`, `block`, `desligado` | não | `warn` | `TBD001` (branch longa) e `TBD002` (PR grande). Veja [abaixo](#trunk) (desde a v0.41.0) |
+| `trunk.branch_idade_max_dias` | 1–60 | não | `3` | `TBD001`: dias desde o commit mais antigo do PR (desde a v0.41.0) |
+| `trunk.pr_linhas_max` | 50–10000 | não | `400` | `TBD002`: linhas acrescentadas + removidas (desde a v0.41.0) |
+| `trunk.ignorar` | lista de globs | não | lockfiles e `**/generated/**` | Arquivos que não contam no tamanho do PR. **Substitui** a lista padrão (desde a v0.41.0) |
+| `trunk.main_vermelha` | `warn`, `block`, `desligado` | não | `warn` | `TBD003`: PR que não é `fix`/`revert` com a `main` vermelha (desde a v0.41.0) |
 
 !!! warning "Campo novo? Primeiro os repositórios, depois a org"
     O arquivo é lido em modo estrito: um engine antigo **recusa** um campo que não conhece, e o CI
-    daquele repositório para. Só publique `implantacao`, `quatro_olhos`, `modo_dev_total_dias`, `permitir_pat`, `linhas_de_manutencao` ou `notificacoes`
+    daquele repositório para. Só publique `trunk`, `implantacao`, `quatro_olhos`, `modo_dev_total_dias`, `permitir_pat`, `linhas_de_manutencao` ou `notificacoes`
     quando **todos** os repositórios usarem um engine que os conheça. Veja
     [Atualizar e voltar a versão do engine](../operacao/versao-do-engine.md).
 
@@ -100,6 +108,58 @@ identidade:                     # opcional (desde a v0.22.0)
     privado. Duas saídas: deixe o `.github` legível (o arquivo não tem segredo nenhum) ou, desde a
     v0.34.0, configure o App Hermes Leitura: ele lê o arquivo em **todos** os jobs (plano, assinatura,
     entrega, promoção e rollback). Veja [`.github` privado](../guias/configurar-apps.md#github-privado).
+
+## `trunk`
+
+As garantias trunk-based (desde a v0.41.0): branch curta (`TBD001`), PR pequeno (`TBD002`) e
+`main` vermelha só aceita correção (`TBD003`). O que cada uma diz e como resolver está em
+[Entendendo o vermelho do Hermes](../guias/entender-o-vermelho.md#avisos-trunk-based-tbd001-tbd002-e-tbd003).
+
+```yaml
+trunk:
+  modo: warn                    # TBD001 e TBD002
+  branch_idade_max_dias: 3
+  pr_linhas_max: 400
+  main_vermelha: warn           # TBD003
+  ignorar:                      # substitui a lista padrão: repita o que quiser manter
+    - "**/*.lock"
+    - "**/package-lock.json"
+    - "**/pnpm-lock.yaml"
+    - "**/go.sum"
+    - "**/generated/**"
+    - "**/packages.lock.json"   # exemplo: lockfile do NuGet, que não está na lista padrão
+```
+
+| Campo | Valores | Padrão | O que faz |
+|---|---|---|---|
+| `modo` | `warn`, `block`, `desligado` | `warn` | Rigor do `TBD001` e do `TBD002`. `warn` mostra ⚠ no comentário do PR e não reprova; `block` reprova; `desligado` não avalia |
+| `branch_idade_max_dias` | 1 a 60 | `3` | `TBD001` aparece quando o commit mais antigo do PR (data de autoria) tem **mais** dias que isto |
+| `pr_linhas_max` | 50 a 10000 | `400` | `TBD002` aparece quando as linhas acrescentadas + removidas desde o ancestral comum com a `main` passam disto. Binários não contam |
+| `ignorar` | lista de globs | `**/*.lock`, `**/package-lock.json`, `**/pnpm-lock.yaml`, `**/go.sum`, `**/generated/**` | Arquivos fora da conta de linhas. `**` atravessa pastas; `*` e `?` não. A lista **substitui** a padrão |
+| `main_vermelha` | `warn`, `block`, `desligado` | `warn` | Rigor do `TBD003` |
+
+**De onde vem o valor.** Campo a campo, do mais geral ao mais específico:
+
+```mermaid
+flowchart LR
+    P["Padrão do engine<br/>warn, 3 dias, 400 linhas"] --> O["hermes-org.yml<br/>trunk"]
+    O --> R["hermes.yml do repositório<br/>trunk"]
+    R --> V["O que vale<br/>no PR"]
+```
+
+- O `trunk` do [`hermes.yml`](hermes-yml.md#trunk) sobrescreve só os campos que declara. O resto vem
+  da org e, sem a org, do padrão.
+- Vale o `hermes.yml` da **branch base** do PR: o PR não muda o próprio limite.
+- **Afrouxar** no `hermes.yml` (de `block` para `warn`, de `warn` para `desligado`, aumentar os
+  limites ou acrescentar globs em `ignorar`) pede, no próprio PR, a aprovação de alguém de
+  `aprovadores_padrao` da org (`GOV010`). Endurecer não pede nada.
+- Ficam de fora das três regras os PRs do Hermes (`hermes/*`) e os PRs para `release/*`. Um PR
+  `hotfix/*` fica fora só do `TBD001`.
+
+**Quando ligar `block`.** Deixe em `warn` por uns 30 dias e olhe o "teriam bloqueado" das
+[métricas](../guias/metricas.md#quando-a-org-liga-o-block). Com poucos PRs que teriam sido
+barrados, ligar `block` não trava o time. Ligue numa mudança deste arquivo, como qualquer campo
+novo: só depois que **todos** os repositórios usarem a v0.41.0 ou mais nova.
 
 ## Quatro olhos
 

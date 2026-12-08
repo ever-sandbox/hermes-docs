@@ -22,7 +22,8 @@ Todo waiver tem dono, justificativa e validade. Ele mora no arquivo `.hermes/wai
 
 ## O que você precisa antes
 
-- [ ] O **nome do gate** que você quer dispensar (veja a tabela abaixo).
+- [ ] O **nome do gate** que você quer dispensar (veja a tabela abaixo) ou, desde a v0.41.0, o
+      nome de uma [garantia trunk-based](#garantias-trunk-based).
 - [ ] O **caminho do target** (ex.: `apps/legado/legado-api`). Sem caminho, o waiver vale para o
       repositório inteiro.
 - [ ] Um **dono**: um usuário ou um time (`acme*pagamentos`).
@@ -51,6 +52,32 @@ O campo `regra` do waiver é o **nome do gate**, não o ID do achado:
 
 Pedir waiver para uma regra da lista `nunca_dispensaveis` gera `WAI003` e bloqueia. Um waiver
 com `regra: signature` não gera erro, mas também não dispensa nada.
+
+### Garantias trunk-based
+
+Desde a v0.41.0, as três garantias trunk-based têm waiver pelo **nome** abaixo. Elas valem para o
+**repositório inteiro**: não use `alvo` (com `alvo`, o waiver não dispensa nada).
+
+| `regra:` | Achado que ele dispensa | Exemplo de uso |
+|---|---|---|
+| `branch-longa` | `TBD001` (branch com mais dias que o limite) | Uma migração grande, planejada, que não dá para fatiar |
+| `pr-grande` | `TBD002` (PR com mais linhas que o limite) | Mover uma pasta inteira de lugar, renomear um pacote |
+| `main-vermelha` | `TBD003` (PR comum com a `main` vermelha) | A `main` está vermelha por causa de um serviço externo e o time combinou seguir entregando |
+
+```yaml title=".hermes/waivers.yml"
+version: 1
+waivers:
+  - regra: pr-grande                  # sem alvo: vale para o repositório
+    dono: acme*pagamentos
+    justificativa: Migração do módulo de pagamentos para a nova estrutura; plano no ticket PAG-88.
+    criado: 2026-12-08
+    expira: 2026-12-22
+```
+
+Com o waiver ativo, o achado continua no comentário do PR, como `info`, com "dispensado por waiver
+de <dono> até <data>". Prefira prazo curto: é uma exceção para uma tarefa, não um jeito de
+desligar a regra. Para mudar o limite de vez, a org ajusta o bloco
+[`trunk`](../referencia/hermes-org-yml.md#trunk).
 
 ## Como um waiver entra em vigor
 

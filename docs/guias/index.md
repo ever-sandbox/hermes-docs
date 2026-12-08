@@ -33,9 +33,11 @@ Todos os guias têm as mesmas partes, na mesma ordem:
 | ...corrigir só a versão que está em produção, sem o resto da `main` | [Corrigir só a versão em produção](linha-de-manutencao.md) |
 | ...ver a promoção virar pod num cluster local com Argo CD | [Ver o deploy num cluster local](cluster-local.md) |
 | ...liberar um gate por um tempo, com justificativa | [Pedir um waiver](waivers.md) |
+| ...entregar uma funcionalidade grande aos poucos, sem mostrar nada pela metade | [Integrar com feature flag](feature-flags.md) |
 | ...saber qual gate falhou, onde está o log e se o erro é meu, da infraestrutura ou espera de alguém | [Entendendo o vermelho do Hermes](entender-o-vermelho.md) |
 | ...entender por que o `Hermes CI` do meu PR está vermelho | [Diagnosticar o Hermes CI vermelho](diagnosticar-hermes-ci.md) |
 | ...saber qual versão está em cada ambiente e quem aprovou | [Ler o portal](ler-portal.md) |
+| ...saber quanto tempo uma mudança leva até produção e decidir quando as garantias trunk-based passam a bloquear | [Métricas (DORA)](metricas.md) |
 | ...receber no Teams o que precisa de ação | [Receber avisos no Teams](teams.md) |
 | ...criar os GitHub Apps que o Hermes usa na org (administradores) | [Criar os GitHub Apps](configurar-apps.md) |
 | ...conferir se a org segue a política de uso do GitHub (administradores) | [Auditar as políticas da organização](politicas-da-org.md) |
