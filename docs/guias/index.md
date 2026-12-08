@@ -33,6 +33,7 @@ Todos os guias têm as mesmas partes, na mesma ordem:
 | ...corrigir só a versão que está em produção, sem o resto da `main` | [Corrigir só a versão em produção](linha-de-manutencao.md) |
 | ...ver a promoção virar pod num cluster local com Argo CD | [Ver o deploy num cluster local](cluster-local.md) |
 | ...liberar um gate por um tempo, com justificativa | [Pedir um waiver](waivers.md) |
+| ...saber qual gate falhou, onde está o log e se o erro é meu, da infraestrutura ou espera de alguém | [Entendendo o vermelho do Hermes](entender-o-vermelho.md) |
 | ...entender por que o `Hermes CI` do meu PR está vermelho | [Diagnosticar o Hermes CI vermelho](diagnosticar-hermes-ci.md) |
 | ...saber qual versão está em cada ambiente e quem aprovou | [Ler o portal](ler-portal.md) |
 | ...receber no Teams o que precisa de ação | [Receber avisos no Teams](teams.md) |

@@ -1,5 +1,5 @@
 {
- "ref": "hermes/v0.37.0",
+ "ref": "hermes/v0.38.2",
  "regras": [
   "ACE001",
   "APR001",
@@ -99,7 +99,8 @@
   "0028-entrega-reconciliada",
   "0029-cache-e-producao-conferidos",
   "0030-quem-pode-aprovar",
-  "0031-implantacao-confirmada"
+  "0031-implantacao-confirmada",
+  "0032-um-job-por-gate"
  ],
  "comandos": [
   "hermes apps conferir",
@@ -116,6 +117,7 @@
   "hermes politicas auditar",
   "hermes promote",
   "hermes quarentena",
+  "hermes relatorio juntar",
   "hermes rollback",
   "hermes setup org",
   "hermes status",

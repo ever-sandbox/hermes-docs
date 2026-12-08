@@ -14,12 +14,35 @@ flowchart TD
     C -->|outro| H["Tabela abaixo"]
 ```
 
+## Onde olhar
+
+Desde a v0.38.2, cada gate roda no seu próprio job. Na lista de checks do PR você vê um item por
+gate: `hermes / Política`, `hermes / Segredos`, `hermes / Build e testes`... O que falhou fica com
+❌, e a descrição do `Hermes CI` já diz o gate e a regra, por exemplo
+`1 gate falhou: Segredos (SEC001)`.
+
+1. Clique em **Details** no job com ❌.
+2. O **Summary** do job mostra só aquele gate, com o **como corrigir**.
+3. O log traz a saída inteira, num grupo por target ou por scanner.
+4. Achados com arquivo e linha aparecem como anotação na aba **Files changed**.
+
+## Três tipos de vermelho
+
+| Tipo | Como reconhecer | O que fazer |
+|---|---|---|
+| Seu código | Bloqueio sem marca no comentário | Corrija na mesma branch e faça push |
+| Infraestrutura | `🔧 infraestrutura, não é o seu código` no comentário; `infraestrutura, rode de novo` no `Hermes CI` | **Re-run failed jobs** |
+| Aguardando alguém | `⏸️ aguardando alguém` no comentário; `Hermes CI` amarelo com `aguardando aprovação` | Peça a aprovação. Nada a corrigir |
+
+O passo a passo completo está em
+[Entendendo o vermelho do Hermes](https://ever-sandbox.github.io/hermes-docs/guias/entender-o-vermelho/).
+
 ## Os mais comuns
 
 | Código | O que quer dizer | O que fazer |
 |---|---|---|
 | `CMT001` | O título do PR não segue o padrão | Edite o título: `fix(loja-api): corrige o frete`. Veja [o padrão](dia-a-dia.md#2-escreva-o-titulo-do-pr-no-padrao) |
-| `TST001` | O build ou os testes de um target falharam | Abra o log do gate `test` do target e rode o [mesmo comando](build.md#2-o-que-roda-em-cada-target) na sua máquina |
+| `TST001` | O build ou os testes de um target falharam | Abra o job **Build e testes**, o grupo do target no log, e rode o [mesmo comando](build.md#2-o-que-roda-em-cada-target) na sua máquina |
 | `TST001` num target que você não mexeu | Um push anterior não entregou esse target, e o Hermes o pegou de volta | Corrija o target. Até lá, os pushes da `main` reprovam |
 | `BLD001` | A imagem não constrói | `docker build -f <pasta do target>/Dockerfile .` na raiz |
 | `SEC001` | Há um segredo no código | Tire o segredo e **revogue a credencial**. Não tem waiver |

@@ -57,14 +57,16 @@ sequenceDiagram
 
     Dev->>GH: abre ou atualiza o PR
     GH->>GHA: evento pull_request
-    GHA->>ENG: hermes ci --execute
+    GHA->>ENG: job Politica: hermes ci --gate politica
     ENG->>GH: le hermes.yml e waivers da branch BASE
     ENG->>GH: le hermes-org.yml do repo .github da org
-    ENG->>ENG: monta o plano (quais targets mudaram)
-    loop cada wave do plano
+    ENG->>ENG: monta o plano e diz quais gates rodam
+    par um job por gate
+        GHA->>ENG: hermes ci --execute --gate GATE
         ENG->>DAG: roda testes e scans em conteiner
         DAG-->>ENG: passou ou falhou
     end
+    GHA->>ENG: job Relatorio: hermes relatorio juntar
     ENG-->>GHA: hermes-report.json e resumo do job
     GHA->>ENG: hermes status (roda sempre)
     ENG->>GH: publica o status "Hermes CI"
@@ -171,7 +173,9 @@ e aparece o achado `POL001`, que não pode ser dispensado.
 
 1. **Um único check obrigatório: `Hermes CI`.** O veredito vem do plano: check ausente, pulado
    sem motivo ou com zero testes reprova. O job que publica esse status roda **sempre**, porque
-   no GitHub um job pulado conta como aprovado.
+   no GitHub um job pulado conta como aprovado. Desde a v0.38.2, cada gate roda no seu job (ADR
+   0032): a **Política** decide quais rodam, e o **Relatório** junta as partes e reprova se um
+   gate esperado não entregou a dele.
 2. **As regras vêm da branch base.** Um PR não afrouxa a própria prova. Veja
    [Governança lida da base](governanca-da-base.md).
 3. **Waivers** têm dono, justificativa e validade, e entram num PR só deles.

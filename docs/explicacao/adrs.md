@@ -66,6 +66,7 @@ As ADRs do Hermes ficam no engine, em
 | [0029](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0029-cache-e-producao-conferidos.md) | Cache com prova e produção conferida pelo render | Imagem só é reaproveitada com prova de que a `main` a construiu (`CAC001`). Produção é o que o overlay renderiza, e não só os arquivos dele (`CFG011`, `CFG015`). |
 | [0030](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0030-quem-pode-aprovar.md) | Quem pode aprovar: quatro olhos e ciclo protegido pela org | Quem pediu, empurrou ou escreveu não aprova. Afrouxar o ciclo ou renovar o modo dev pede alguém da org (`GOV010`), e o modo dev tem total acumulado (`DEV005`). |
 | [0031](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0031-implantacao-confirmada.md) | Implantação confirmada pelo GitHub Deployments | Ligada, o Hermes espera o CD avisar que aplicou a promoção antes do smoke, do próximo passo e da Release. Sem o aviso, para com `DPL001`, sem rollback automático. Desligada por padrão. |
+| [0032](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0032-um-job-por-gate.md) | Um job por gate, com saída completa e status que diz o gate | Desde a v0.38.2. Cada gate roda no seu job, com resumo, log inteiro e anotações próprios. A Política avalia as regras em segundos, o Relatório junta tudo e o `Hermes CI` diz o gate e a regra que falharam; esperar aprovação fica `pending`, não `failure`. |
 
 ## Onde cada ADR é explicada aqui
 
@@ -92,6 +93,7 @@ As ADRs do Hermes ficam no engine, em
 | 0029 | [Cache por conteúdo](cache-por-conteudo.md#a-prova) e [Aprovar uma produção](../guias/aprovar-producao.md#mudou-a-base-tambem-e-producao) |
 | 0030 | [Aprovar uma produção](../guias/aprovar-producao.md#quatro-olhos-quem-conta), [Governança lida da base](governanca-da-base.md#afrouxar-o-ciclo-pede-a-org) e [Modo desenvolvimento](../guias/modo-dev.md#renovar-e-o-total-acumulado) |
 | 0031 | [Promoção por PR](promocao-por-pr.md#como-o-hermes-sabe-que-o-cluster-aplicou) e [Ver o deploy num cluster local](../guias/cluster-local.md#avisar-o-hermes-que-a-promocao-foi-implantada) |
+| 0032 | [Entendendo o vermelho do Hermes](../guias/entender-o-vermelho.md) e [Workflows e caller](../referencia/workflows.md) |
 | 0023 | [Auditar as políticas da organização](../guias/politicas-da-org.md) |
 
 ## Quero propor uma decisão

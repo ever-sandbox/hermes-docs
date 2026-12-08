@@ -30,9 +30,9 @@ permissions:
 
 jobs:
   hermes:
-    uses: acme/hermes-engine/.github/workflows/ci.yml@hermes/v0.37.0
+    uses: acme/hermes-engine/.github/workflows/ci.yml@hermes/v0.38.2
     with:
-      engine-ref: hermes/v0.37.0
+      engine-ref: hermes/v0.38.2
     secrets:
       HERMES_ENTREGA_CHAVE: ${{ secrets.HERMES_ENTREGA_CHAVE }}   # App Hermes Entrega
       hermes-token: ${{ secrets.HERMES_PAT }}                     # PAT de reserva
@@ -69,6 +69,7 @@ também repassam o `HERMES_LEITURA_CHAVE`, usado só com o `.github` privado.
     | v0.35.0: implantação confirmada | `deployments: read` em `permissions` do caller de CI (`hermes.yml`). **Obrigatória**: sem ela o GitHub **recusa iniciar** o workflow, mesmo com a confirmação desligada. Nos outros dois callers, nada |
     | v0.36.0: aviso `REL003`, faxina de branches e actions em Node 24 | Nada: só a versão |
     | v0.37.0: Release de reconstrução (`+build.N`) | Nada: só a versão |
+    | v0.38.2: um job por gate | Nada: só a versão |
 
     O `hermes doctor` confere a versão, as permissões e os secrets repassados. A ordem completa está
     em [Atualizar e voltar a versão do engine](../operacao/versao-do-engine.md).
@@ -81,7 +82,10 @@ recusado.
 
 | Job | Nome do check | O que faz | Permissão especial |
 |---|---|---|---|
-| `plan` | `plano e gates` | `hermes ci --execute`: plano, build e gates. É o único que roda código do PR | Nenhuma: sem token de automação e sem assinatura |
+| `politica` | `Política` | `hermes ci --execute --gate politica`: regras (título, governança, aprovações, congelamento, hotfix, linhas), plano, versões e overlays. Termina em segundos e diz, na saída `gates`, quais jobs de gate rodam | Nenhuma: sem token de automação e sem assinatura |
+| `segredos`, `sast`, `vulnerabilidades`, `licencas`, `sbom`, `testes`, `assinatura` | `Segredos`, `Análise estática (SAST)`, `Vulnerabilidades`, `Licenças (SCA)`, `SBOM`, `Build e testes`, `Assinatura` | `hermes ci --execute --gate <gate>`: um gate cada, em paralelo, só os que o nível liga. Resumo, log inteiro (um grupo por target ou scanner) e anotações na linha só do gate | Nenhuma: sem token de automação e sem assinatura |
+| `build` | `Build da imagem` | `hermes ci --execute --gate build`. No PR, constrói sem publicar e roda mesmo com outro gate vermelho. No push, publica só se nenhum gate falhou nem foi cancelado | `packages: write` |
+| `relatorio` | `Relatório` | `hermes relatorio juntar`: junta as partes num `hermes-report.json` e reprova se um gate reprovou ou não entregou a parte (INF001). Não roda código do PR | Nenhuma |
 | `comentario` | `comentário no PR` | `hermes comment`, só em PR. Nunca reprova | `pull-requests: write` |
 | `assinar` | `assinatura` | `hermes assinar`: assina os digests do relatório. Só em push que entrega | `id-token: write` |
 | `entrega` | `entrega` | `hermes promote`: abre os PRs, tags e Releases. Só em push que entrega. Desde a v0.33.0, lê também os status dos commits (`statuses: read`, que o caller já concede). Desde a v0.35.0, lê os GitHub Deployments do CD (`deployments: read`, com o `GITHUB_TOKEN`) | Environment `hermes-entrega` (App) ou PAT de reserva |
@@ -89,10 +93,13 @@ recusado.
 
 ```mermaid
 flowchart LR
-    P["plan<br/>hermes ci"] --> C["comentario<br/>só em PR"]
-    P --> A["assinar<br/>só em push que entrega"]
+    P["politica<br/>hermes ci --gate politica"] --> G["um job por gate<br/>em paralelo"]
+    G --> B["build<br/>Build da imagem"]
+    B --> R["relatorio<br/>hermes relatorio juntar"]
+    R --> C["comentario<br/>só em PR"]
+    R --> A["assinar<br/>só em push que entrega"]
     A --> E["entrega<br/>hermes promote"]
-    P --> H["hermes-ci<br/>publica Hermes CI"]
+    R --> H["hermes-ci<br/>publica Hermes CI"]
     A --> H
     E --> H
 ```
@@ -103,9 +110,18 @@ merges chegam juntos. Execuções sobrepostas se resolvem pela ordem dos commits
 Até a v0.31.0, tudo rodava num job só. A separação (v0.32.0) garante que o código do seu PR nunca
 fica perto da chave que assina ou da chave que entrega.
 
+Até a v0.37.0, o plano e todos os gates rodavam num job só, `plano e gates` (`plan`), e um vermelho
+dizia só `plan: failure`. Desde a v0.38.2, cada gate tem o seu job (ADR 0032). Os jobs de gate
+aparecem na lista de checks do PR com o nome do job do caller na frente, como `hermes / Segredos`,
+mas o único check obrigatório continua o `Hermes CI`: o ruleset não depende desses nomes. O caller
+não muda, só o `engine-ref`. Cada job sobe o próprio Dagger, então o consumo de minutos do Actions
+cresce, mas o tempo total do PR quase não muda. Veja
+[Entendendo o vermelho do Hermes](../guias/entender-o-vermelho.md).
+
 O relatório passa de um job para o outro com a impressão digital (SHA-256) conferida. Os artefatos
 são `hermes-report` (o que o portal lê), `hermes-report-plano`, `hermes-report-assinado` e
-`hermes-sbom`. O runner vem da variable `HERMES_RUNNER` (padrão `ubuntu-latest`).
+`hermes-sbom`. Desde a v0.38.2, cada job de gate sobe também a sua parte, `hermes-parte-<gate>`,
+que o job `relatorio` junta; o SHA-256 conferido pelo `assinar` vem do `relatorio`. O runner vem da variable `HERMES_RUNNER` (padrão `ubuntu-latest`).
 
 ### O comentário no PR
 
@@ -162,3 +178,13 @@ Se o status nunca for publicado, o merge fica bloqueado. Desde a v0.32.0, ele s�
 eventos avaliados contra a branch padrão (ou uma linha de manutenção ligada): um PR empilhado sobre
 outra branch roda os gates, mas só ganha o `Hermes CI` quando você muda a base para a `main`. Veja o
 [ADR 0006](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0006-status-hermes-ci.md).
+
+Desde a v0.38.2, a descrição do status diz o gate e a regra que falharam:
+
+| Estado | Descrição de exemplo | Quando |
+|---|---|---|
+| `failure` | `1 gate falhou: Segredos (SEC001)` | Um ou mais gates reprovaram |
+| `failure` | `infraestrutura, rode de novo: 1 gate falhou: Vulnerabilidades (INF001)` | Uma ferramenta não conseguiu rodar; não é o código do PR |
+| `pending` | `aguardando aprovação (PRD001); nada a corrigir` | O único motivo é esperar alguém (`PRD001`, `ACE001`, `HOT006`, `GOV010`). O merge continua bloqueado: o ruleset exige `success` |
+
+Veja o [ADR 0032](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0032-um-job-por-gate.md).
