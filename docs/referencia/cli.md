@@ -353,9 +353,10 @@ que cada número quer dizer está em [Métricas (DORA)](../guias/metricas.md).
 - **Do GitHub** (com `GH_TOKEN` ou `GITHUB_TOKEN`): idade das branches, % do tempo com a `main`
   verde e quantos PRs entraram com ela vermelha. Sem token, ou com `--sem-github`, esses números
   ficam `—`. Uma leitura que falha vira "não se sabe", nunca erro.
-- Os limites do "teriam bloqueado" vêm do bloco `trunk` (org e `hermes.yml`). No seu
-  computador, o `hermes-org.yml` só é lido com `GITHUB_TOKEN` definido (o `GH_TOKEN` sozinho
-  não basta); sem ele, valem o `hermes.yml` e os padrões.
+- Os limites do "teriam bloqueado" vêm do bloco `trunk` (org e `hermes.yml`). Com token
+  (`GH_TOKEN` basta), o `hermes-org.yml` é lido do `.github` da org; sem token, valem o
+  `hermes.yml` e os padrões. O "teriam bloqueado" é uma estimativa: veja
+  [Métricas (DORA)](../guias/metricas.md#leia-com-cuidado).
 - `--json` imprime o documento; `--saida` grava o mesmo JSON num arquivo (é o que o job
   `metricas` do CI publica como artefato `hermes-metricas` e o portal lê).
 - No Actions, o resumo em tabela vai para o resumo do job; no terminal, para a tela.

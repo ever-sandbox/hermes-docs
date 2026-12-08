@@ -294,7 +294,7 @@ que você não declara vem da org e, sem ela, do padrão.
 | `modo` | `warn`, `block`, `desligado` | herda da org (`warn`) | Rigor do `TBD001` (branch longa) e do `TBD002` (PR grande) |
 | `branch_idade_max_dias` | 1 a 60 | herda da org (`3`) | Limite do `TBD001` |
 | `pr_linhas_max` | 50 a 10000 | herda da org (`400`) | Limite do `TBD002` |
-| `ignorar` | lista de globs | herda da org (lockfiles e `**/generated/**`) | Arquivos fora da conta de linhas. **Substitui** a lista herdada: repita o que quiser manter |
+| `ignorar` | lista de globs | herda da org (lockfiles, inclusive NuGet, e `**/generated/**`) | Arquivos fora da conta de linhas. **Substitui** a lista herdada: repita o que quiser manter |
 | `main_vermelha` | `warn`, `block`, `desligado` | herda da org (`warn`) | Rigor do `TBD003` |
 
 ```yaml

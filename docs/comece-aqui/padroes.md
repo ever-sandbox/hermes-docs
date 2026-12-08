@@ -244,7 +244,7 @@ v0.41.0, cada promessa tem quem cobre e um número:
 | Promessa | O que quer dizer | Quem cobra | Padrão |
 |---|---|---|---|
 | **Branch curta** | A branch volta para a `main` em poucos dias | **`TBD001`**: conta os dias desde o commit mais antigo do PR (a data de autoria, que o rebase não muda) | mais de **3 dias** avisa |
-| **PR pequeno** | Dá para revisar de verdade | **`TBD002`**: soma as linhas acrescentadas e removidas, sem binários, lockfiles e `**/generated/**` | mais de **400 linhas** avisa |
+| **PR pequeno** | Dá para revisar de verdade | **`TBD002`**: soma as linhas acrescentadas e removidas, sem binários, lockfiles (inclusive o do NuGet) e `**/generated/**` | mais de **400 linhas** avisa |
 | **`main` sempre liberável** | Qualquer commit da `main` pode ir para produção | O check **`Hermes CI`** obrigatório (nada entra vermelho), **squash e histórico linear** (cada PR é um commit, fácil de desfazer), **`CMT001`** (o título vira a versão) e, desde a v0.41.0, **`TBD003`**: com a `main` vermelha, só entra PR `fix:` ou `revert:` | `TBD003` avisa |
 | **Integrar todo dia** | O trabalho de cada um chega na `main` pelo menos uma vez por dia | Ninguém bloqueia sozinho: o `TBD001` pega quem ficou muitos dias fora, e as [métricas](../guias/metricas.md) mostram a idade das branches e o tamanho dos PRs do time | — |
 
@@ -261,8 +261,9 @@ flowchart LR
   com a frase "aviso: ainda não reprova", e o `Hermes CI` fica verde. A org passa para `block`
   quando decidir, no `hermes-org.yml` (veja [`trunk`](../referencia/hermes-org-yml.md#trunk)).
   O critério sugerido é o relatório "teriam bloqueado" das [métricas](../guias/metricas.md).
-- **Quem fica de fora.** Os PRs do próprio Hermes (`hermes/*`) e os PRs para uma linha
-  `release/*`. Um PR `hotfix/*` fica de fora só do `TBD001`.
+- **Onde vale.** Só em PR para a `main` (a branch padrão). Um PR empilhado sobre outra branch é
+  avaliado quando chega à `main`; PRs para uma linha `release/*` ficam de fora. Também ficam de
+  fora os PRs do próprio Hermes (`hermes/*`). Um PR `hotfix/*` fica de fora só do `TBD001`.
 - **Planejado e grande de propósito?** Uma migração grande, por exemplo. Peça um waiver
   `branch-longa`, `pr-grande` ou `main-vermelha` (veja [Pedir um waiver](../guias/waivers.md#garantias-trunk-based)).
 - **Trabalho que ainda não está pronto** vai para a `main` escondido atrás de uma

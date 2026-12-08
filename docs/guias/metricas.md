@@ -41,7 +41,7 @@ Os exemplos são de um repositório do sandbox, numa janela de 30 dias.
 | Número | Em palavras simples | Exemplo | Bom sinal |
 |---|---|---|---|
 | **Lead time** | Do **merge** do PR na `main` até a mudança **chegar em produção**. Só conta PR que muda a imagem de algum target | mediana **0,3 h**, p90 5,0 h (8 PRs) | Baixo e estável |
-| **Entregas** | Quantas vezes a produção recebeu uma versão nova (um commit da `main` que muda o digest de um ambiente de produção). Rollbacks e hotfixes não entram aqui | **8** em 30 dias = **1,9 por semana** | Muitas e pequenas |
+| **Entregas** | Quantas vezes a produção recebeu uma versão nova: cada commit da `main` que muda o digest de um ambiente de produção conta **uma por ambiente de produção que mudou**. Rollbacks e hotfixes não entram aqui (vão para a taxa de falha) | **8** em 30 dias = **1,9 por semana** | Muitas e pequenas |
 | **Taxa de falha** | Das entregas, quantas precisaram de correção: **(rollbacks + hotfixes de produção) ÷ entregas** | 1 ÷ 8 = **12,5 %** | Baixa |
 | **MTTR** | Tempo para consertar: da entrega que falhou (a última antes da correção, no mesmo ambiente) até o rollback ou hotfix entrar | mediana **6,7 h** (1 caso) | Baixo |
 | **Tamanho do PR** | Linhas acrescentadas + removidas por PR, contadas como no `TBD002` (sem binários e sem `trunk.ignorar`) | mediana **2**, p90 14 (136 PRs) | Abaixo do limite (padrão 400) |
@@ -70,9 +70,12 @@ que o `TBD003` cobra (veja [A `main` está vermelha](entender-o-vermelho.md#a-ma
   aparece no tamanho do PR, mas não no lead time.
 - **Repositório muito ativo.** O Hermes lê no máximo 400 commits da `main`. Passou disso, a janela
   fica menor, e o campo `janela.de` mostra de quando ela começa de verdade.
-- **O "teriam bloqueado" é uma estimativa.** Ele usa os limites de hoje para todos os PRs da janela
-  e olha o `Hermes CI` só do commit anterior ao merge. Pode diferir um pouco do que a regra diria
-  na hora do PR.
+- **O "teriam bloqueado" é uma estimativa.** Pode diferir um pouco do que a regra diria na hora
+  do PR, por três motivos:
+    - usa os limites **de hoje** para todos os PRs da janela;
+    - julga a `main` pelo `Hermes CI` só do commit **anterior ao merge** (a regra olha os 10
+      últimos);
+    - não sabe a branch do PR (o squash a perde), então um PR `hotfix/*` conta no `TBD001`.
 
 ## Passo a passo: ver no seu computador
 
@@ -101,9 +104,9 @@ que o `TBD003` cobra (veja [A `main` está vermelha](entender-o-vermelho.md#a-ma
     teria bloqueado) e `producao_eventos` (cada entrega, rollback e hotfix).
 
 !!! tip "Sem token, ou com `--sem-github`"
-    Só o Git: idade da branch e `main` verde ficam `—`. O resto aparece igual. Para os limites do
-    "teriam bloqueado" usarem o `hermes-org.yml` da org, defina também `GITHUB_TOKEN`:
-    `export GITHUB_TOKEN=$(gh auth token)`. Sem ele, valem o `hermes.yml` e os padrões.
+    Só o Git: idade da branch e `main` verde ficam `—`. O resto aparece igual. Com o `GH_TOKEN`, o
+    Hermes lê também o `hermes-org.yml` da org, e o "teriam bloqueado" usa os limites dela; sem
+    token, valem o `hermes.yml` e os padrões.
 
 O comando lê a API uma vez por PR e por commit da janela: um repositório com 130 PRs em 30 dias leva
 uns 3 minutos.

@@ -42,15 +42,16 @@ corrigir**. Este catálogo espelha o
 
 Desde a v0.41.0 ([ADR 0035](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0035-garantias-trunk-based.md)).
 Rodam no job Política, só no evento `pull_request` (não na fila de merge). Começam em `warn`; a
-org liga `block` no bloco [`trunk`](hermes-org-yml.md#trunk). Ficam de fora os PRs do Hermes
-(`hermes/*`) e os PRs para `release/*`. O que fazer em cada uma está em
+org liga `block` no bloco [`trunk`](hermes-org-yml.md#trunk). Só em PR para a branch padrão: um PR
+empilhado sobre outra branch é avaliado quando chega à `main`, e os PRs para `release/*` ficam
+de fora. Os PRs do Hermes (`hermes/*`) também. O que fazer em cada uma está em
 [Entendendo o vermelho do Hermes](../guias/entender-o-vermelho.md#avisos-trunk-based-tbd001-tbd002-e-tbd003).
 
 | Regra | Severidade | Dispensável | Quando |
 |---|---|---|---|
 | `TBD001` | warn/block | sim (`branch-longa`) | Branch de vida longa: o commit mais antigo do PR (data de autoria; rebase não zera) tem mais dias que `trunk.branch_idade_max_dias` (padrão 3). PR `hotfix/*` fica de fora |
-| `TBD002` | warn/block | sim (`pr-grande`) | PR grande: linhas acrescentadas + removidas desde o ancestral comum, sem binários e sem `trunk.ignorar` (padrão: lockfiles e `**/generated/**`), acima de `trunk.pr_linhas_max` (padrão 400) |
-| `TBD003` | warn/block | sim (`main-vermelha`) | `main` vermelha: o último `Hermes CI` decidido nos 10 commits mais recentes da `main` falhou, e o título do PR não é `fix` nem `revert`. Diz desde qual commit e o `git revert` que destrava. Sem token que leia os status, não avalia. Severidade de `trunk.main_vermelha` |
+| `TBD002` | warn/block | sim (`pr-grande`) | PR grande: linhas acrescentadas + removidas desde o ancestral comum, sem binários e sem `trunk.ignorar` (padrão: `**/*.lock`, `**/package-lock.json`, `**/pnpm-lock.yaml`, `**/packages.lock.json` (NuGet), `**/go.sum` e `**/generated/**`; a lista do repositório **substitui** a padrão), acima de `trunk.pr_linhas_max` (padrão 400) |
+| `TBD003` | warn/block | sim (`main-vermelha`) | `main` vermelha: o último `Hermes CI` decidido nos 10 commits mais recentes da `main` falhou, e o título do PR não é `fix` nem `revert`. Diz desde qual commit e o `git revert` que destrava. O job Política lê os status com `statuses: read` (repositório público ou privado); se a leitura falhar, não avalia. Severidade de `trunk.main_vermelha` |
 
 `warn/block` segue `trunk.modo` (`TBD001`, `TBD002`) e `trunk.main_vermelha` (`TBD003`); com
 `desligado`, a regra não roda.
@@ -200,6 +201,6 @@ dispensáveis (coluna acima, incluindo os de `signature`) e vulnerabilidades CRI
 dispensados.
 
 As garantias trunk-based (desde a v0.41.0) têm waiver pelo **nome da regra**, só para o
-repositório inteiro (sem `alvo`): `branch-longa` (`TBD001`), `pr-grande` (`TBD002`) e
+repositório inteiro (sem `alvo`; com `alvo`, não dispensa nada): `branch-longa` (`TBD001`), `pr-grande` (`TBD002`) e
 `main-vermelha` (`TBD003`). O achado fica `info`, com o mesmo "dispensado por waiver de <dono> até
 <data>". Veja [Pedir um waiver](../guias/waivers.md#garantias-trunk-based).

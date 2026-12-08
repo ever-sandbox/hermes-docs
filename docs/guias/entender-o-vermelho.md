@@ -133,8 +133,10 @@ O comentário do Hermes no PR também marca cada bloqueio com o tipo:
 ## Avisos trunk-based: TBD001, TBD002 e TBD003
 
 Desde a v0.41.0, o job **Política** confere três promessas do trunk-based (veja
-[os padrões](../comece-aqui/padroes.md#as-quatro-promessas-e-quem-cobra-cada-uma)). Só em PR, e
-não nos PRs do próprio Hermes (`hermes/*`) nem nos PRs para uma linha `release/*`.
+[os padrões](../comece-aqui/padroes.md#as-quatro-promessas-e-quem-cobra-cada-uma)). Só em PR
+para a `main` (a branch padrão): um PR empilhado sobre outra branch é avaliado quando chega à
+`main`, e os PRs para uma linha `release/*` ficam de fora. Os PRs do próprio Hermes (`hermes/*`)
+também ficam de fora.
 
 !!! info "Por enquanto, só aviso"
     As três começam em `warn`: aparecem como ⚠ no comentário do PR, com o texto
@@ -146,10 +148,10 @@ não nos PRs do próprio Hermes (`hermes/*`) nem nos PRs para uma linha `release
 | Regra | Mensagem (exemplo) | O que quer dizer | Como resolver | Waiver |
 |---|---|---|---|---|
 | `TBD001` | `branch com 6 dias; o limite é 3` | O commit mais antigo do PR tem mais dias que o limite (padrão 3). Conta a **data de autoria**: rebase ou `commit --amend` não zeram | Integre na `main` em pedaços menores, pelo menos a cada 3 dias. O que não está pronto vai escondido atrás de uma [feature flag](feature-flags.md). PR `hotfix/*` fica de fora | `branch-longa` |
-| `TBD002` | `PR com 1240 linhas alteradas; o limite é 400` | Linhas acrescentadas + removidas desde que a branch saiu da `main` passaram do limite (padrão 400). Binários, lockfiles e `**/generated/**` não contam | Divida o PR em partes que entram sozinhas (refatoração antes, comportamento depois) ou entregue atrás de uma [feature flag](feature-flags.md). Arquivo gerado? Peça para listá-lo em `trunk.ignorar` | `pr-grande` |
+| `TBD002` | `PR com 1240 linhas alteradas; o limite é 400` | Linhas acrescentadas + removidas desde que a branch saiu da `main` passaram do limite (padrão 400). Binários, lockfiles (inclusive o `packages.lock.json` do NuGet) e `**/generated/**` não contam | Divida o PR em partes que entram sozinhas (refatoração antes, comportamento depois) ou entregue atrás de uma [feature flag](feature-flags.md). Arquivo gerado? Peça para listá-lo em `trunk.ignorar` | `pr-grande` |
 | `TBD003` | `a main está vermelha desde a1b2c3d: feat(loja-api): cupom (#42); só entram correções` | O último `Hermes CI` decidido nos 10 commits mais recentes da `main` falhou, e o seu PR não é `fix` nem `revert`. O commit citado é o primeiro da sequência vermelha (o culpado provável) | Primeiro a `main` volta ao verde (veja abaixo). Depois, atualize a sua branch | `main-vermelha` |
 
-Os três waivers valem para o repositório inteiro (sem `alvo`), com dono, justificativa e prazo,
+Os três waivers valem para o repositório inteiro (sem `alvo`; com `alvo`, não dispensam nada), com dono, justificativa e prazo,
 como qualquer waiver. São para exceção planejada, como uma migração grande. Veja
 [Pedir um waiver](waivers.md#garantias-trunk-based).
 

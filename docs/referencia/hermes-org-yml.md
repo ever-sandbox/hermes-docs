@@ -93,7 +93,7 @@ identidade:                     # opcional (desde a v0.22.0)
 | `trunk.modo` | `warn`, `block`, `desligado` | não | `warn` | `TBD001` (branch longa) e `TBD002` (PR grande). Veja [abaixo](#trunk) (desde a v0.41.0) |
 | `trunk.branch_idade_max_dias` | 1–60 | não | `3` | `TBD001`: dias desde o commit mais antigo do PR (desde a v0.41.0) |
 | `trunk.pr_linhas_max` | 50–10000 | não | `400` | `TBD002`: linhas acrescentadas + removidas (desde a v0.41.0) |
-| `trunk.ignorar` | lista de globs | não | lockfiles e `**/generated/**` | Arquivos que não contam no tamanho do PR. **Substitui** a lista padrão (desde a v0.41.0) |
+| `trunk.ignorar` | lista de globs | não | lockfiles (inclusive NuGet) e `**/generated/**` | Arquivos que não contam no tamanho do PR. **Substitui** a lista padrão (desde a v0.41.0) |
 | `trunk.main_vermelha` | `warn`, `block`, `desligado` | não | `warn` | `TBD003`: PR que não é `fix`/`revert` com a `main` vermelha (desde a v0.41.0) |
 
 !!! warning "Campo novo? Primeiro os repositórios, depois a org"
@@ -125,9 +125,10 @@ trunk:
     - "**/*.lock"
     - "**/package-lock.json"
     - "**/pnpm-lock.yaml"
+    - "**/packages.lock.json"   # NuGet
     - "**/go.sum"
     - "**/generated/**"
-    - "**/packages.lock.json"   # exemplo: lockfile do NuGet, que não está na lista padrão
+    - "**/openapi/*.json"       # exemplo: um arquivo gerado do seu projeto
 ```
 
 | Campo | Valores | Padrão | O que faz |
@@ -135,7 +136,7 @@ trunk:
 | `modo` | `warn`, `block`, `desligado` | `warn` | Rigor do `TBD001` e do `TBD002`. `warn` mostra ⚠ no comentário do PR e não reprova; `block` reprova; `desligado` não avalia |
 | `branch_idade_max_dias` | 1 a 60 | `3` | `TBD001` aparece quando o commit mais antigo do PR (data de autoria) tem **mais** dias que isto |
 | `pr_linhas_max` | 50 a 10000 | `400` | `TBD002` aparece quando as linhas acrescentadas + removidas desde o ancestral comum com a `main` passam disto. Binários não contam |
-| `ignorar` | lista de globs | `**/*.lock`, `**/package-lock.json`, `**/pnpm-lock.yaml`, `**/go.sum`, `**/generated/**` | Arquivos fora da conta de linhas. `**` atravessa pastas; `*` e `?` não. A lista **substitui** a padrão |
+| `ignorar` | lista de globs | `**/*.lock`, `**/package-lock.json`, `**/pnpm-lock.yaml`, `**/packages.lock.json`, `**/go.sum`, `**/generated/**` | Arquivos fora da conta de linhas. `**` atravessa pastas; `*` e `?` não. A lista **substitui** a padrão |
 | `main_vermelha` | `warn`, `block`, `desligado` | `warn` | Rigor do `TBD003` |
 
 **De onde vem o valor.** Campo a campo, do mais geral ao mais específico:
@@ -153,8 +154,9 @@ flowchart LR
 - **Afrouxar** no `hermes.yml` (de `block` para `warn`, de `warn` para `desligado`, aumentar os
   limites ou acrescentar globs em `ignorar`) pede, no próprio PR, a aprovação de alguém de
   `aprovadores_padrao` da org (`GOV010`). Endurecer não pede nada.
-- Ficam de fora das três regras os PRs do Hermes (`hermes/*`) e os PRs para `release/*`. Um PR
-  `hotfix/*` fica fora só do `TBD001`.
+- As três regras valem só em PR para a branch padrão (PR empilhado é avaliado quando chega à
+  `main`; PR para `release/*` fica de fora). Também ficam de fora os PRs do Hermes (`hermes/*`).
+  Um PR `hotfix/*` fica fora só do `TBD001`.
 
 **Quando ligar `block`.** Deixe em `warn` por uns 30 dias e olhe o "teriam bloqueado" das
 [métricas](../guias/metricas.md#quando-a-org-liga-o-block). Com poucos PRs que teriam sido

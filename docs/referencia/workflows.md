@@ -72,7 +72,7 @@ também repassam o `HERMES_LEITURA_CHAVE`, usado só com o `.github` privado.
     | v0.40.0: um job por gate | Nada: só a versão |
     | v0.40.0: versão é conteúdo, menos etiquetas na imagem, sem `+build.N` | Nada: só a versão |
     | v0.40.0: caminho até produção no PR de código, etapa no título dos PRs, `hermes ambientes` | Nada: só a versão |
-    | v0.41.0: garantias trunk-based (`TBD001`–`TBD003`) e job `métricas` | Nada: só a versão. O job novo usa `pull-requests: read` e `statuses: read`, que o caller já concede |
+    | v0.41.0: garantias trunk-based (`TBD001`–`TBD003`) e job `métricas` | Nada: só a versão. A Política passa a usar `statuses: read` e o job novo `pull-requests: read` e `statuses: read`, que o caller já concede |
 
     O `hermes doctor` confere a versão, as permissões e os secrets repassados. A ordem completa está
     em [Atualizar e voltar a versão do engine](../operacao/versao-do-engine.md).
@@ -85,7 +85,7 @@ recusado.
 
 | Job | Nome do check | O que faz | Permissão especial |
 |---|---|---|---|
-| `politica` | `Política` | `hermes ci --execute --gate politica`: regras (título, governança, aprovações, congelamento, hotfix, linhas e, desde a v0.41.0, trunk-based), plano, versões e overlays. Termina em segundos e diz, na saída `gates`, quais jobs de gate rodam | Nenhuma: sem token de automação e sem assinatura |
+| `politica` | `Política` | `hermes ci --execute --gate politica`: regras (título, governança, aprovações, congelamento, hotfix, linhas e, desde a v0.41.0, trunk-based), plano, versões e overlays. Termina em segundos e diz, na saída `gates`, quais jobs de gate rodam | Sem token de automação e sem assinatura. Desde a v0.41.0, `statuses: read`, para o `TBD003` ler o `Hermes CI` da `main` (o caller já concede) |
 | `segredos`, `sast`, `vulnerabilidades`, `licencas`, `sbom`, `testes`, `assinatura` | `Segredos`, `Análise estática (SAST)`, `Vulnerabilidades`, `Licenças (SCA)`, `SBOM`, `Build e testes`, `Assinatura` | `hermes ci --execute --gate <gate>`: um gate cada, em paralelo, só os que o nível liga. Resumo, log inteiro (um grupo por target ou scanner) e anotações na linha só do gate | Nenhuma: sem token de automação e sem assinatura |
 | `build` | `Build da imagem` | `hermes ci --execute --gate build`. No PR, constrói sem publicar e roda mesmo com outro gate vermelho. No push, publica só se nenhum gate falhou nem foi cancelado | `packages: write` |
 | `relatorio` | `Relatório` | `hermes relatorio juntar`: junta as partes num `hermes-report.json` e reprova se um gate reprovou ou não entregou a parte (INF001). Não roda código do PR | Nenhuma |
