@@ -231,8 +231,8 @@ Desde a v0.40.0 ([ADR 0034](https://github.com/ever-sandbox/hermes-engine/blob/m
   `hermes: promover homolog (abc1234) · etapa 3/5 · loja-api 1.3.2 → 1.4.0`. Até dois targets;
   depois, `+N`.
 - **Corpo.** A linha **Caminho (etapa N/M)**, a versão de antes e a de agora de cada target
-  (`1.3.2 → 1.4.0`) e, na promoção e na produção, a tabela **O que acontece**: quem aprova, o
-  que acontece depois do merge e como voltar atrás (workflow `hermes-rollback`).
+  (`1.3.2 → 1.4.0`) e a tabela **O que acontece**: quem aprova, o que acontece depois do merge
+  e como voltar atrás (workflow `hermes-rollback`; na candidata, fechar o PR).
 - **Caminho no PR de código.** A cada push na branch padrão, olha os 30 commits mais recentes e
   atualiza o comentário **Caminho até produção** dos PRs de código que mudaram de etapa: as
   etapas (`código ✅ → dev ✅ → homolog ⏳ → candidata ○ → prod ○`), a versão de cada target e o

@@ -142,7 +142,7 @@ execução e da documentação. O PR de promoção traz:
 | Caminho | **Caminho (etapa 3/5):** `código ✅ → dev ✅ → homolog ⏳ → candidata ○ → prod ○` (desde a v0.40.0) |
 | Resumo | Ambiente, origem (`build novo` ou `promoção de dev`) e commit |
 | Imagens | Target, versão e digest curto; as referências `imagem@digest` completas ficam recolhidas. Desde a v0.40.0, a versão mostra a de antes e a de agora: `1.3.2 → 1.4.0` |
-| O que acontece | Desde a v0.40.0: quem aprova, o que acontece depois do merge e como voltar atrás (workflow `hermes-rollback`) |
+| O que acontece | Desde a v0.40.0: quem aprova, o que acontece depois do merge e como voltar atrás (workflow `hermes-rollback`; na candidata, fechar o PR) |
 | Rodapé | Versão do Hermes, organização, execução, documentação e o lembrete "aberto automaticamente: não edite os arquivos deste PR à mão" |
 
 O nome da organização, o ícone e o link da documentação vêm do bloco
@@ -155,10 +155,11 @@ A tabela **O que acontece** muda conforme o ambiente:
 |---|---|---|
 | Automático (`dev`) | ninguém: entra sozinho com o `Hermes CI` verde | o ambiente passa a usar os digests, o smoke roda (se ligado) e o Hermes abre a próxima etapa |
 | Manual (`homolog`) | qualquer pessoa com acesso de escrita faz o merge | o mesmo; antes da produção, a próxima etapa é a candidata |
+| Candidata | quem está em `aceite` (o autor não conta) | o Hermes abre a promoção para produção, que pede a aprovação de produção |
 | Produção | os aprovadores (nunca o autor do PR) | o Hermes grava a tag de versão e o Release de cada target |
 
-Para voltar atrás, em todos: o workflow **hermes-rollback** para aquele ambiente. A candidata não
-tem essa tabela: o passo a passo dela (**Como dar o aceite**) já diz que fechar o PR é reprovar.
+Para voltar atrás: nas promoções e na produção, o workflow **hermes-rollback** para aquele
+ambiente; na candidata, feche o PR para reprovar (nada muda em produção).
 
 ### O caminho no PR de código
 

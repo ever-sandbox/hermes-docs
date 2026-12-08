@@ -388,8 +388,9 @@ de `homolog`.
   ([o que fazer](../guias/diagnosticar-hermes-ci.md#rel003-a-versao-ja-foi-liberada)).
 
 A descrição do PR da candidata diz tudo o que o QA precisa: em que etapa ela está, o caminho
-entre os ambientes, as etiquetas, como dar o aceite e as imagens (com a versão de `prod` hoje e a
-que vai entrar). No Markdown, ela fica assim (no GitHub, aparece formatada):
+entre os ambientes, as etiquetas, como dar o aceite, as imagens (com a versão de `prod` hoje e a
+que vai entrar) e, no fim, **O que acontece**: quem aceita, o que vem depois do merge e como
+reprovar. No Markdown, ela fica assim (no GitHub, aparece formatada):
 
 ```markdown
 <h3><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.39.0/assets/hermes-icon.png" width="26" height="26" align="top" alt="Hermes"> Hermes · Candidata 3 para prod</h3>
@@ -423,6 +424,14 @@ que vai entrar). No Markdown, ela fica assim (no GitHub, aparece formatada):
 ghcr.io/acme/loja-api@sha256:e6209169297c7e74f184bab25c881fa46f381f244199499b30454c9ccf3a6c13
 
 </details>
+
+#### O que acontece
+
+| | |
+|---|---|
+| Quem aprova | @acme/qa (o autor não conta) |
+| Depois do merge | o Hermes abre a promoção para `prod`, que pede a aprovação de produção |
+| Para voltar atrás | feche o PR para reprovar: nada muda em `prod` |
 
 ---
 <sub><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.39.0/assets/hermes-icon.png" width="14" height="14" align="top" alt="Hermes"> Hermes v0.39.0 · ACME · <a href="https://github.com/acme/loja/actions/runs/123456789">execução</a> · <a href="https://docs.acme.example.com/hermes/">documentação</a> · aberto automaticamente: não edite os arquivos deste PR à mão</sub>
