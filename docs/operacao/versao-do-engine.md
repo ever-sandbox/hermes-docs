@@ -42,6 +42,24 @@ repositório atrasado para.
 5. Suba o `engine.ref` do `hermes-org.yml` e rode `hermes setup org acme --config hermes-org.yml --apply`.
 6. Só então use os campos novos na org.
 
+### Subindo para a v0.40.0
+
+Nenhuma configuração nova. Os callers **não mudam**: só a versão (a tag no `uses:`, o `engine-ref`
+e o `engine.ref` do `hermes.yml`). Atualize os repositórios e o `engine.ref` da org na ordem de
+sempre. A novidade é a **promoção legível, com os 5 PRs**
+([ADR 0034](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0034-promocao-legivel.md)).
+O que muda:
+
+| O que muda | O que fazer |
+|---|---|
+| O PR de código ganha o comentário **Caminho até produção**, que a entrega atualiza a cada etapa: `código ✅ → dev ✅ → homolog ⏳ → candidata ○ → prod ○`, a versão de cada target e o próximo passo (o PR e quem age). Só nos PRs que entraram por squash com `(#N)` no assunto e mudaram um target com imagem. Nunca para a entrega | Nada. Avise os times: é o lugar para ver onde a mudança está. Veja [o ciclo](../comece-aqui/o-ciclo.md#onde-esta-a-minha-mudanca) |
+| O título dos PRs do Hermes ganha um fim com a etapa e as versões: `hermes: promover homolog (abc1234) · etapa 3/5 · loja-api 1.3.2 → 1.4.0`. O começo não muda | Se algum script, filtro ou regra seu compara o título **inteiro e exato** de um PR do Hermes, passe a comparar só o começo (`hermes: promover homolog (abc1234)`). Busca por `hermes:` continua igual |
+| O corpo dos PRs de promoção mostra a linha **Caminho (etapa N/5)**, a versão de antes e a de agora (`1.3.2 → 1.4.0`) e a tabela **O que acontece**: quem aprova, o que vem depois do merge e como voltar atrás | Nada |
+| Comando novo `hermes ambientes [--repo DIR] [--json]`: a versão e o digest de cada target por ambiente e, com token, os PRs que esperam alguém | Nada. Use quando quiser. Veja [`hermes ambientes`](../referencia/cli.md#hermes-ambientes) |
+
+Para voltar à v0.39.0, reverta o PR da atualização inteiro, como sempre. Os comentários de caminho
+já escritos ficam nos PRs, mas param de ser atualizados.
+
 ### Subindo para a v0.39.0
 
 Nenhuma configuração nova. Os callers **não mudam**: só a versão (a tag no `uses:`, o `engine-ref`

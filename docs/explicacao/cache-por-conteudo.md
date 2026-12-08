@@ -50,13 +50,13 @@ seja qual for o commit. O valor vai em `plan.targets[].content_hash`.
 
 A imagem também recebe `sha-<12>` (o commit). Uma imagem reaproveitada ganha essa etiqueta do
 commit novo, então pode ter várias `sha-` no mesmo digest. Até a v0.38, ela ganhava também
-`X.Y.Z-build.N.sha7`; desde a v0.39.0, não mais: a versão aparece no relatório e no
+`X.Y.Z-build.N.sha7`; desde a v0.40.0, não mais: a versão aparece no relatório e no
 `hermes-origem.yaml`, e a imagem é o digest. O resultado aparece em `plan.targets[].cache`: `reused` ou `executed`.
 
 **3. A promoção.** O PR de dev leva só os digests que diferem dos que já estão em dev. Se nenhum
 difere, não abre PR.
 
-!!! info "Conteúdo e versão andam juntos (desde a v0.39.0)"
+!!! info "Conteúdo e versão andam juntos (desde a v0.40.0)"
     A versão segue a mesma ideia do hash: **uma versão é um conteúdo só**. Se um arquivo do
     target mudou (fora a documentação), a versão sobe pelo menos PATCH, mesmo num commit `chore:`.
     E se a imagem foi reconstruída sem mudar o conteúdo (por exemplo, sem prova, abaixo), ela

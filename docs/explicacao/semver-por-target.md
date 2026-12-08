@@ -52,9 +52,9 @@ target na raiz, desde a v0.20.5):
 | `feat: ...` | MINOR |
 | `fix: ...` | PATCH |
 | `!` depois do tipo (`feat!: ...`) ou `BREAKING CHANGE` no corpo | MAJOR |
-| outros tipos (`chore`, `build`, `ci`, `refactor`, `test`...) | PATCH, desde a v0.39.0 |
+| outros tipos (`chore`, `build`, `ci`, `refactor`, `test`...) | PATCH, desde a v0.40.0 |
 
-!!! info "Mudou arquivo do target, a versão sobe (desde a v0.39.0)"
+!!! info "Mudou arquivo do target, a versão sobe (desde a v0.40.0)"
     **Uma versão é um conteúdo só.** Se algum arquivo do target mudou, a versão sobe **pelo menos
     PATCH**, seja qual for o tipo do commit. Um `chore:` que troca a imagem base no `Dockerfile`
     muda a imagem, então gera versão nova. `feat:` continua subindo MINOR, e `!` ou
@@ -81,7 +81,7 @@ Num monorepo, um commit pode mexer em mais de um target. Cada target decide o pr
 nesta ordem:
 
 1. **Rodapé `Versao:`.** `Versao: <alvo>=<major|minor|patch|nenhuma>` manda. Desde a v0.21.0,
-   `Versão:` (com acento) também vale. Desde a v0.39.0, `nenhuma` não segura mais a versão de um
+   `Versão:` (com acento) também vale. Desde a v0.40.0, `nenhuma` não segura mais a versão de um
    target cujo arquivo mudou: ele sobe pelo menos PATCH.
 2. **Escopo que nomeia o target.** Em `feat(loja-api,catalogo-kit): ...`, os dois sobem MINOR.
 3. **Sem escopo, ou escopo que não é target** (como `fix(deps): ...`): o tipo vale para todos.
@@ -94,7 +94,7 @@ Versao: catalogo-kit=nenhuma
 ```
 
 Aqui `loja-api` sobe MINOR. Até a v0.38, `catalogo-kit`, mesmo tocado, não subia. Desde a
-v0.39.0 ele sobe PATCH, porque um arquivo dele mudou. O rodapé ainda serve para pedir **mais**
+v0.40.0 ele sobe PATCH, porque um arquivo dele mudou. O rodapé ainda serve para pedir **mais**
 que o título (por exemplo `Versao: catalogo-kit=major`). A primeira linha é o título
 do PR; o rodapé `Versao:` vai na **descrição do PR**, que vira o corpo do commit do squash.
 
@@ -150,7 +150,7 @@ timeline
 | Momento | Onde |
 |---|---|
 | PR | `versions` no relatório e "Versões" no resumo: a versão **prevista**. Só informa, nunca reprova |
-| Build na `main` | `version` no artefato do relatório. A imagem ganha só as etiquetas internas `sha-<12>` e `hash-<40>` (desde a v0.39.0; antes havia também `X.Y.Z-build.<execução>.<sha7>`) |
+| Build na `main` | `version` no artefato do relatório. A imagem ganha só as etiquetas internas `sha-<12>` e `hash-<40>` (desde a v0.40.0; antes havia também `X.Y.Z-build.<execução>.<sha7>`) |
 | Promoção | Campo `versao` no `hermes-origem.yaml` |
 | Candidata | `alvos.<alvo>.versao` no manifesto e a tag `vX.Y.Z-rc.N` na imagem |
 | Merge do PR de produção | Tag Git `<alvo>/vX.Y.Z`, tag `vX.Y.Z` na imagem e GitHub Release `<alvo> vX.Y.Z`. A versão pode subir aqui, se outro conteúdo já levou a da candidata (veja abaixo) |
@@ -195,8 +195,8 @@ um arquivo no target: commitar um arquivo dentro do target mudaria o
 | Situação | O que acontece |
 |---|---|
 | A tag já existe no mesmo commit | Segue (a tag "já existia") |
-| A tag já existe em **outro** commit, com o **mesmo conteúdo** | A imagem só foi reconstruída (imagem base nova, cache perdido). Nada de tag, etiqueta ou Release novos: a versão continua a mesma e o digest novo fica no `hermes-origem.yaml` do ambiente (desde a v0.39.0) |
-| A tag já existe em **outro** commit, com **outro conteúdo** | O target recebe a **próxima versão livre**, com tag, etiqueta e Release próprios. As notas dizem qual versão já era de outro conteúdo. A candidata e o PR de produção avisam antes (`REL003`, veja abaixo). Desde a v0.39.0 |
+| A tag já existe em **outro** commit, com o **mesmo conteúdo** | A imagem só foi reconstruída (imagem base nova, cache perdido). Nada de tag, etiqueta ou Release novos: a versão continua a mesma e o digest novo fica no `hermes-origem.yaml` do ambiente (desde a v0.40.0) |
+| A tag já existe em **outro** commit, com **outro conteúdo** | O target recebe a **próxima versão livre**, com tag, etiqueta e Release próprios. As notas dizem qual versão já era de outro conteúdo. A candidata e o PR de produção avisam antes (`REL003`, veja abaixo). Desde a v0.40.0 |
 | A tag já existe em outro commit, mas o Hermes **não consegue comparar** | O commit da tag não está no clone. O target vai para prod sem tag nem Release, com um aviso `⚠` no log |
 | O digest não tem versão na origem | O target vai para prod, mas sem tag |
 
@@ -207,7 +207,7 @@ mesma versão até a porta de produção.
 
 **1. A imagem foi só reconstruída.** Ninguém mudou arquivo da `loja-api`, mas a imagem foi
 construída de novo (por exemplo, o cache se perdeu ou a imagem base ganhou correções). O
-**conteúdo** do target é o mesmo da `1.4.0`, só o digest mudou. Desde a v0.39.0, isso **não é
+**conteúdo** do target é o mesmo da `1.4.0`, só o digest mudou. Desde a v0.40.0, isso **não é
 aviso**: a versão continua `1.4.0`, sem tag, etiqueta nem Release novos. O digest novo fica no
 `hermes-origem.yaml` do ambiente. A descrição do PR diz isso numa linha:
 
@@ -242,7 +242,7 @@ As duas linhas aparecem na descrição da candidata e do PR de produção, numa 
 bloqueia**: a versão final aparece no Release depois de produção. Passo a passo em
 [Diagnosticar o Hermes CI](../guias/diagnosticar-hermes-ci.md#rel003-a-versao-ja-foi-liberada).
 
-!!! note "Como era antes da v0.39.0"
+!!! note "Como era antes da v0.40.0"
     Até a v0.38, um `chore:` mudava a imagem sem subir a versão. Da v0.37.0 à v0.38, essa
     entrega virava uma **reconstrução** da mesma versão: tag `loja-api/v1.4.0+build.2`, etiqueta
     `v1.4.0_build.2` na imagem e Release próprio. O Hermes não cria mais essas tags. As que já

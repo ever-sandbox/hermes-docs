@@ -1,5 +1,5 @@
 {
- "ref": "hermes/v0.39.0",
+ "ref": "hermes/v0.40.0",
  "regras": [
   "ACE001",
   "APR001",
@@ -101,9 +101,11 @@
   "0030-quem-pode-aprovar",
   "0031-implantacao-confirmada",
   "0032-um-job-por-gate",
-  "0033-versao-e-conteudo"
+  "0033-versao-e-conteudo",
+  "0034-promocao-legivel"
  ],
  "comandos": [
+  "hermes ambientes",
   "hermes apps conferir",
   "hermes apps criar",
   "hermes apps registrar",

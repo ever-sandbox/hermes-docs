@@ -8,6 +8,10 @@ diferente. O Hermes abre os dois PRs sozinho. Você só revisa, aprova e faz o m
 | 1. Candidata | `hermes: candidata <N> para <prod> (<sha7>)` | `ACE001` | Quem está em `aceite` do ambiente de produção (vazio: `aprovadores`) |
 | 2. Produção | `hermes: promover <prod> com a candidata <N> (<sha7>)` | `PRD001` | Quem está em `aprovadores` do ambiente de produção |
 
+Desde a v0.40.0, o título continua com a etapa e as versões, por exemplo
+`hermes: candidata 3 para prod (a1b2c3d) · etapa 4/5 · loja-api 1.3.2 → 1.4.0`. São as etapas 4 e
+5 de 5 no ciclo padrão: o PR de código, `dev` e `homolog` vieram antes.
+
 !!! warning "Quem participou da mudança não aprova"
     Desde a v0.33.0, vale a regra dos **quatro olhos**: quem pediu, quem empurrou commit no PR e quem
     escreveu o código entregue não contam. Veja [Quatro olhos](#quatro-olhos-quem-conta).
@@ -35,7 +39,10 @@ Um time no formato `org*time` (`acme*qa`) vira um pedido de revisão para o time
 `@acme/qa`. O autor do PR fica de fora, porque não pode aprovar. Se o GitHub recusar o pedido
 (por exemplo, um time sem acesso ao repositório), o Hermes só registra um aviso no log da
 execução: avise os aprovadores por outro canal. O [portal](ler-portal.md) também mostra o que
-está esperando aprovação.
+está esperando aprovação. Desde a v0.40.0, o mesmo aparece no terminal com
+[`hermes ambientes`](../referencia/cli.md#hermes-ambientes) (com um token do GitHub), e quem
+escreveu a mudança vê no próprio PR, no comentário **Caminho até produção**, de quem é a vez:
+`aprovação de produção no PR #214: @maria-ops`.
 
 ## Quando usar este guia
 
@@ -80,11 +87,13 @@ espera de você, tabelas curtas e um rodapé com a versão do Hermes e o link da
 
 | PR | Caixa no começo | Tabela de resumo |
 |---|---|---|
-| Candidata | **IMPORTANT:** "Aceite (UAT) necessário. Só o que está aqui vai para prod." | Candidata, caminho (`homolog` → `prod`), etiquetas e commit. Depois, "Como dar o aceite" em quatro passos, com quem pode aceitar |
-| Produção | **IMPORTANT:** "Produção. O `Hermes CI` só passa com a aprovação de um aprovador permitido que não seja o autor. Depois do merge, o Hermes grava as tags de versão e o Release." | Ambiente, candidata e aceite (quem aceitou e em qual PR) |
+| Candidata | **IMPORTANT:** "Aceite (UAT) necessário. Só o que está aqui vai para prod." | Candidata, caminho (`homolog` → `prod`), etiquetas e commit. Depois, "Como dar o aceite" em quatro passos, com quem pode aceitar. No fim, a seção **O que acontece**: quem aceita, que o merge abre o PR de produção e que fechar o PR reprova |
+| Produção | **IMPORTANT:** "Produção. O `Hermes CI` só passa com a aprovação de um aprovador permitido que não seja o autor. Depois do merge, o Hermes grava as tags de versão e o Release." | Ambiente, candidata e aceite (quem aceitou e em qual PR). No fim, a seção **O que acontece**: quem aprova, o que vem depois do merge e como voltar atrás |
 
-Nos dois, a seção **Imagens** lista cada target com a versão e o digest curto, e as referências
-completas (`imagem@digest`) ficam recolhidas logo abaixo. O PR de produção fica assim no GitHub:
+Desde a v0.40.0, logo abaixo da caixa vem a linha **Caminho (etapa N/5)**, que mostra em que
+ponto a mudança está. Nos dois, a seção **Imagens** lista cada target com a versão (a de `prod`
+hoje e a que vai entrar: `1.3.2 → 1.4.0`) e o digest curto, e as referências completas
+(`imagem@digest`) ficam recolhidas logo abaixo. O PR de produção fica assim no GitHub:
 
 ```text
 [ícone] Hermes · Promoção para prod com a candidata 3
@@ -94,22 +103,31 @@ ACME · liberação para produção
      permitido que não seja o autor. Depois do merge, o Hermes grava
      as tags de versão e o Release.
 
+  Caminho (etapa 5/5): código ✅ → dev ✅ → homolog ✅ → candidata ✅ → prod ⏳
+
   Ambiente   Candidata   Aceite
   prod       3           ana-qa no PR #43
 
 Imagens
-  Target     Versão   Digest
-  loja-api   1.4.0    e6209169297c
+  Target     Versão           Digest
+  loja-api   1.3.2 → 1.4.0    e6209169297c
 
 ▶ Referências completas (imagem@digest)
+
+O que acontece
+  Quem aprova         @maria-ops (nunca o autor do PR)
+  Depois do merge     prod passa a usar estes digests; o Hermes grava
+                      a tag de versão e o Release de cada target
+  Para voltar atrás   rode o workflow hermes-rollback para prod (volta
+                      ao digest anterior)
 ─────────────────────────────────────────────
-Hermes v0.39.0 · ACME · execução · documentação · aberto automaticamente:
+Hermes v0.40.0 · ACME · execução · documentação · aberto automaticamente:
 não edite os arquivos deste PR à mão
 ```
 
 Além da descrição, o Hermes deixa no PR o **comentário do relatório** do CI. Enquanto falta a
 decisão, ele mostra o `ACE001` ou o `PRD001` na tabela de bloqueios, com quem pode aprovar.
-Desde a v0.39.0, a linha começa com `⏸️ aguardando alguém`, o veredito diz "Nada a corrigir: o PR
+Desde a v0.40.0, a linha começa com `⏸️ aguardando alguém`, o veredito diz "Nada a corrigir: o PR
 aguarda aprovação" e o `Hermes CI` fica **pendente** (amarelo), com `aguardando aprovação`, em vez
 de vermelho. O merge continua travado até a aprovação.
 Veja [como ler o comentário](diagnosticar-hermes-ci.md#como-ler-o-comentario-do-hermes-no-seu-pr).
@@ -136,7 +154,7 @@ candidata aparece depois que uma promoção entra no ambiente anterior à produ�
 
     !!! info "Viu a caixa Versão já liberada (REL003)?"
         Quer dizer que a imagem é nova, mas o número de versão já tem tag em outro commit. Desde a
-        v0.39.0, o Hermes compara o conteúdo:
+        v0.40.0, o Hermes compara o conteúdo:
 
         - **mesmo conteúdo** (a imagem só foi reconstruída): a linha diz "vai para produção como
           imagem reconstruída da versão X, com o mesmo conteúdo". Vai sem tag nem Release novos.
@@ -299,7 +317,7 @@ Veja [Afrouxar o ciclo](../explicacao/governanca-da-base.md#afrouxar-o-ciclo-ped
 | `APR001` junto do `PRD001` ou `ACE001` | O aprovador é um time e o CI não lê os membros | Configure o [App Hermes Leitura](configurar-apps.md) ou liste os usuários |
 | Aprovei, e o check voltou a ficar vermelho | A revisão foi descartada, alguém pediu mudanças ou chegou commit novo (a aprovação vale só para o último). Só comentar não anula | Aprove de novo |
 | `REL002` no PR de prod | Há um digest em prod que não está numa candidata aceita (PR editado à mão, por exemplo) | Não edite overlays de prod à mão. Deixe o Hermes abrir o PR a partir da candidata |
-| `REL003` (aviso) "na liberação ele recebe a próxima versão livre" | A versão do target já foi liberada com **outro conteúdo** (por exemplo, dois PRs `fix:` entraram antes da liberação e calcularam a mesma versão). Desde a v0.39.0 | Não bloqueia. Siga: a versão final aparece no Release depois de produção. Veja [REL003](diagnosticar-hermes-ci.md#rel003-a-versao-ja-foi-liberada) |
+| `REL003` (aviso) "na liberação ele recebe a próxima versão livre" | A versão do target já foi liberada com **outro conteúdo** (por exemplo, dois PRs `fix:` entraram antes da liberação e calcularam a mesma versão). Desde a v0.40.0 | Não bloqueia. Siga: a versão final aparece no Release depois de produção. Veja [REL003](diagnosticar-hermes-ci.md#rel003-a-versao-ja-foi-liberada) |
 | `REL001` | O PR altera ou apaga algo em `infra/releases/` | Esses arquivos são imutáveis. Desfaça a mudança |
 | A candidata sumiu (PR fechado com a etiqueta `hermes:substituido`) | Uma candidata mais nova a substituiu | Valide a candidata nova |
 | O PR da candidata não aparece | Prod está congelado em `ciclo.entrega.pausar`, o smoke de `homolog` falhou, ou `homolog` e prod já têm os mesmos digests | Veja o log do job de promoção no Actions |
