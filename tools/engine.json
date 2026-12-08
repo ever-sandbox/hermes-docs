@@ -1,5 +1,5 @@
 {
- "ref": "hermes/v0.38.2",
+ "ref": "hermes/v0.39.0",
  "regras": [
   "ACE001",
   "APR001",
@@ -100,7 +100,8 @@
   "0029-cache-e-producao-conferidos",
   "0030-quem-pode-aprovar",
   "0031-implantacao-confirmada",
-  "0032-um-job-por-gate"
+  "0032-um-job-por-gate",
+  "0033-versao-e-conteudo"
  ],
  "comandos": [
   "hermes apps conferir",

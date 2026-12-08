@@ -180,7 +180,7 @@ Gates
 ▶ 🧭 Plano: 1 de 4 target(s)                (clique para abrir)
 ▶ 🏷️ Versões que este código vai gerar      (clique para abrir)
 ─────────────────────────────────────────────
-Hermes v0.38.2 · ACME · execução · documentação
+Hermes v0.39.0 · ACME · execução · documentação
 ```
 
 O que cada parte diz:
@@ -197,7 +197,7 @@ O que cada parte diz:
 O mesmo conteúdo está no resumo do check (clique em **Details**). Os detalhes estão em
 [como ler o comentário do Hermes](../guias/diagnosticar-hermes-ci.md#como-ler-o-comentario-do-hermes-no-seu-pr).
 
-Desde a v0.38.2, cada gate também aparece como um check próprio na lista do PR (`hermes / Política`,
+Desde a v0.39.0, cada gate também aparece como um check próprio na lista do PR (`hermes / Política`,
 `hermes / Segredos`, `hermes / Build e testes`...). O que falhou fica com ❌, e a descrição do
 `Hermes CI` já diz qual gate e qual regra, por exemplo `1 gate falhou: Segredos (SEC001)`.
 
@@ -252,7 +252,7 @@ Imagens
 
 ▶ Referências completas (imagem@digest)
 ─────────────────────────────────────────────
-Hermes v0.38.2 · ACME · execução · documentação · aberto automaticamente:
+Hermes v0.39.0 · ACME · execução · documentação · aberto automaticamente:
 não edite os arquivos deste PR à mão
 ```
 
