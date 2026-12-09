@@ -94,7 +94,7 @@ nav:
       - GitHub ou registry fora: operacao/github-ou-registry-fora.md
       - Saída de uma pessoa: operacao/saida-de-pessoa.md
       - Versão do engine: operacao/versao-do-engine.md
-      - Levar o Hermes para outra org: operacao/mudar-de-org.md
+      - Configurar o Hermes em uma org: operacao/configurar-org.md
   - Referência:
       - referencia/index.md
       - hermes.yml v2: referencia/hermes-yml.md
