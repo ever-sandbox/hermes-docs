@@ -73,7 +73,7 @@ No portal, abra **Novo repositório** (na barra lateral) e escolha:
 | 1. Produto | Nome do repositório, nome do produto, uma linha de descrição e a visibilidade: **privado** (recomendado) ou **interno** (toda a org lê o código). Público não é oferecido. Numa org no plano **Free**, privado e interno ficam sem ruleset, fila de merge e environments: o resultado do pedido avisa, e o repositório precisa virar público para o Hermes CI ser obrigatório |
 | 2. Times | O time dono (squad), o lead e o release manager. Em branco, o Hermes usa `squad-<produto>`, `squad-<produto>-lead` e `squad-<produto>-release-manager` |
 | 3. Targets (monorepo) ou Stack (single) | Para cada target: categoria (`backend`, `frontend` ou `services`), nome, bounded context (opcional), stack, se tem banco e a porta HTTP. O portal mostra, ao vivo, o ID e a pasta de cada target |
-| 4. Segurança | O nível (`bronze`, `silver` ou `gold`) e o modo: **avisar** (o gate que falha vira aviso no PR) ou **bloquear**. Segredos sempre bloqueiam. Na dúvida, fique com `bronze` e avisar |
+| 4. Segurança | O nível (`bronze`, `silver` ou `gold`) e o modo: **avisar** (o gate que falha vira aviso no PR) ou **bloquear**. Segredos sempre bloqueiam. Na dúvida, fique com `bronze` e avisar. E a **merge queue**: a padrão da org, ligada ou desligada por enquanto (veja abaixo) |
 | 5. Revisão | Confira tudo, veja a prévia dos arquivos e clique em **Pedir criação** |
 
 O ID de cada target segue o [padrão de monorepo](../comece-aqui/padroes.md): sem bounded
@@ -126,10 +126,26 @@ Depois do `/aprovar`, o Hermes, com a App Hermes Governança:
 Se algo falhar no meio, o erro vai para a issue. Um novo `/aprovar` continua de onde parou, e o
 Hermes nunca sobrescreve um repositório que ele não criou.
 
+### Merge queue: começar sem e ligar depois
+
+A merge queue faz o GitHub testar a `main` atual com o seu PR antes do merge, um PR por vez. Ela
+protege quando muitos PRs entram ao mesmo tempo, mas cada PR roda o CI duas vezes. Um time
+começando pode pedir o repositório com ela **desligada por enquanto**. O pedido grava no
+`hermes.yml`:
+
+```yaml
+fila_de_merge: false
+```
+
+Para ligar depois, troque para `true` num PR. A governança da org aplica no dia seguinte (ou na
+hora, se alguém da plataforma rodar o workflow `hermes-governanca` do `.github`). Com **padrão da
+org**, o `hermes.yml` não diz nada e vale a escolha da org. A org pode tirar essa escolha dos
+repositórios (`governanca.fila_de_merge_no_repo: false`). O squash vale sempre, com ou sem fila.
+
 ### 6. O merge do PR de governança
 
 O merge desse PR é o passo final. A governança diária aplica no repositório novo o ruleset da
-`main` com o check **Hermes CI** obrigatório, a fila de merge e os environments, e o repositório
+`main` com o check **Hermes CI** obrigatório, a fila de merge (se escolhida) e os environments, e o repositório
 aparece no portal. Até esse merge, valem só o push protection, o squash e a permissão-base da
 org. Por isso, faça o merge logo.
 

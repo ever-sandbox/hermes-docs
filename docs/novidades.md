@@ -3,6 +3,15 @@
 O que mudou no Hermes, em linguagem simples. A lista técnica completa está no
 `CHANGELOG.md` do engine (e nas Releases dele).
 
+## v0.45 (dezembro de 2026)
+
+### Cada repositório escolhe a merge queue
+
+A merge queue era uma chave só da org: todos os repositórios com ela, ou todos sem. Agora o
+`hermes.yml` de cada repositório diz `fila_de_merge: true` ou `false`, e o pedido de repositório
+no portal pergunta. Dá para começar sem a fila e ligar depois, num PR que troca o valor. Sem o
+campo, nada muda: vale a da org. Veja [Criar um repositório](guias/criar-repositorio.md#merge-queue-comecar-sem-e-ligar-depois).
+
 ## v0.44 (dezembro de 2026)
 
 ### A imagem leva o nome do repositório

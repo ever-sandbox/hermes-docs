@@ -69,6 +69,7 @@ modo_dev:                     # opcional; só vale se a org permitir
 | `engine` | objeto | sim | Versão fixa do engine |
 | `notificacoes` | objeto ou nulo | não | Avisos no Teams deste repositório. Veja [abaixo](#notificacoesteams) |
 | `modo_dev` | objeto ou nulo | não | [Modo desenvolvimento](../guias/modo-dev.md) só deste repositório. Veja [abaixo](#modo_dev) (desde a `hermes/v0.27.0`) |
+| `fila_de_merge` | bool | não | Fila de merge deste repositório no ruleset `hermes-main`: `true` liga, `false` desliga. Ausente: a da org (`governanca.fila_de_merge`). Vale na próxima governança da org (todo dia, ou o workflow `hermes-governanca` do `.github` à mão), se a org deixar (`governanca.fila_de_merge_no_repo`). Desde a v0.45.0, [ADR 0040]({hermes_github}/hermes-engine/blob/main/docs/adr/0040-fila-de-merge-por-repositorio.md) |
 | `trunk` | objeto ou nulo | não | Garantias trunk-based deste repositório (`TBD001` a `TBD003`). Veja [abaixo](#trunk) (desde a v0.41.0) |
 | `banco` | objeto ou nulo | não | Migrações de banco (Liquibase) deste repositório. Veja [abaixo](#banco) (desde a v0.42.0) |
 

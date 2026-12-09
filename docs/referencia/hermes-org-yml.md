@@ -78,7 +78,8 @@ identidade:                     # opcional (desde a v0.22.0)
 | `governanca.repositorios` | lista | não | `[]` | Repos governados (só o nome). Repos vazios são pulados |
 | `governanca.aprovacoes_minimas` | 0–6 | não | `1` | Aprovações exigidas pelo ruleset |
 | `governanca.code_owners` | bool | não | `true` | Exige revisão de code owners (quando há aprovações) |
-| `governanca.fila_de_merge` | bool | não | `false` | Liga a fila de merge: squash, um PR por vez, e as regras de PR reavaliadas contra a `main` atual (desde a v0.24.0) |
+| `governanca.fila_de_merge` | bool | não | `false` | Liga a fila de merge: squash, um PR por vez, e as regras de PR reavaliadas contra a `main` atual (desde a v0.24.0). É o padrão: cada repositório pode escolher a sua com `fila_de_merge` no `hermes.yml` (desde a v0.45.0) |
+| `governanca.fila_de_merge_no_repo` | bool | não | `true` | Repositórios escolhem a própria fila no `hermes.yml`. Com `false`, vale sempre a da org e o `fila_de_merge` do repositório é ignorado (o passo da governança avisa). Desde a v0.45.0, [ADR 0040]({hermes_github}/hermes-engine/blob/main/docs/adr/0040-fila-de-merge-por-repositorio.md) |
 | `governanca.modo_dev` | objeto ou nulo | não | `null` | [Modo desenvolvimento](../guias/modo-dev.md) da org inteira. Ativo, vale antes do `modo_dev` de qualquer repositório |
 | `governanca.modo_dev.expira` | data | sim (no bloco) | — | Depois desta data o modo é ignorado (máx. 90 dias) |
 | `governanca.modo_dev.motivo` | texto 10–200 | sim (no bloco) | — | Por que o modo está ligado |
@@ -286,7 +287,7 @@ Se um repositório tem essa variable da v0.43, apague-a ao subir para a v0.44.0
 | Repositório do engine: ruleset `hermes-tags` | Tags `hermes/v*`: criar pode; mover e apagar, ninguém (desde a v0.32.0). Só se o engine é da mesma org |
 | PAT | Mostra se `HERMES_PAT` existe (reserva, opcional). Com `permitir_pat: false`, lembra de apagá-lo |
 | Por repositório: merge | Só squash (desliga merge commit e rebase, desde a v0.21.0), com o título e o corpo do PR como mensagem do commit (`squash_merge_commit_title=PR_TITLE` e `squash_merge_commit_message=PR_BODY`, desde a v0.23.0), auto-merge e apagar branch depois do merge |
-| Por repositório: ruleset `hermes-main` | No branch padrão: sem deleção, sem force push, histórico linear, PR com `aprovacoes_minimas`, descarta aprovações antigas a cada push, `Hermes CI` exigido, sem bypass; merge queue se `fila_de_merge` |
+| Por repositório: ruleset `hermes-main` | No branch padrão: sem deleção, sem force push, histórico linear, PR com `aprovacoes_minimas`, descarta aprovações antigas a cada push, `Hermes CI` exigido, sem bypass; merge queue se `fila_de_merge` (o do `hermes.yml` do repositório, se a org deixar; senão, o da org) |
 | Por repositório: environments | Um GitHub Environment por ambiente do `hermes.yml`, sem revisores: quem aprova produção é o PR (`PRD001`) |
 | Por repositório: segredos | Liga secret scanning e push protection |
 | Por repositório: App Entrega | Environment `hermes-entrega` só para a branch padrão (e `release/*` com as linhas ligadas) e, quando a chave já está lá, a variable `HERMES_ENTREGA_AMBIENTE` (desde a v0.32.0). No `.github`, o mesmo com `hermes-governanca` |

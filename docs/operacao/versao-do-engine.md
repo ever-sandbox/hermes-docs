@@ -42,6 +42,17 @@ repositório atrasado para.
 5. Suba o `engine.ref` do `hermes-org.yml` e rode `hermes setup org acme --config hermes-org.yml --apply`.
 6. Só então use os campos novos na org.
 
+### Subindo para a v0.45.0
+
+Os callers **não mudam**: só a versão. A novidade é a fila de merge por repositório
+([ADR 0040](../explicacao/adrs.md)).
+
+| O que muda | O que fazer |
+|---|---|
+| `fila_de_merge` no `hermes.yml` liga ou desliga a fila daquele repositório; sem o campo, vale a da org | Nada. Para usar: suba a org (`engine.ref` do `hermes-org.yml`, que roda a governança) e o repositório para a v0.45.0 e acrescente o campo. Antes disso, o contrato recusa o campo |
+| `governanca.fila_de_merge_no_repo` no `hermes-org.yml` (padrão `true`) | Só se a org quiser manter a decisão: `false`, depois que todos os repositórios estiverem na v0.45.0 |
+| Pedido de repositório (portal) pergunta a merge queue | O portal precisa da org na v0.45.0: o `hermes novo` de antes recusa o campo |
+
 ### Subindo para a v0.44.0
 
 Os callers **não mudam**: só a versão. A novidade é o nome das imagens, que passa a levar o nome
