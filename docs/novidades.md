@@ -3,6 +3,16 @@
 O que mudou no Hermes, em linguagem simples. A lista técnica completa está no
 `CHANGELOG.md` do engine (e nas Releases dele).
 
+## v0.46 (dezembro de 2026)
+
+### A governança não mexe no que não é dela
+
+Numa org que já está em uso, o `.github` tem arquivos, proteções e environments de outras pessoas.
+Agora o `hermes setup org` só propõe mudanças por PR, não toca em arquivo que não gerou, mantém os
+revisores e as regras de environment que já existiam (e avisa) e mostra cada mudança com o valor
+antigo e o novo antes de aplicar. A org também pode deixar a proteção do `.github` com ela
+(`governanca.ruleset_org: false`). Veja [Configurar a org](operacao/configurar-org.md#org-nova-que-ja-esta-em-uso).
+
 ## v0.45 (dezembro de 2026)
 
 ### Cada repositório escolhe a merge queue

@@ -21,7 +21,7 @@ Os exemplos levam tudo de `acme-sandbox` para `acme`. Troque pelos seus nomes.
 | Qual o **plano** da org nova? | No GitHub Free, repositório privado ou interno não tem rulesets, fila de merge, environments nem secret scanning: nada obriga o `Hermes CI`. Com Free, os repositórios precisam ser públicos |
 | Quais **repositórios** vão? | Os da plataforma (`hermes-engine`, `.github`, `hermes-portal`, `hermes-docs`, `hermes-politicas`) e os produtos. `--todos` leva todos os não arquivados; `--repo` escolhe |
 | Quem **aprova** e quem é **admin**? | Na org de teste costumam ser logins pessoais; na oficial, times. Times como aprovadores exigem o App Leitura |
-| A org nova **já está em uso**? | Ela quase sempre já tem o `.github` (perfil, templates, `CODEOWNERS`) e pode ter repositórios com o mesmo nome dos nossos. Os scripts não sobrescrevem nada disso (veja [Org nova que já está em uso](#org-nova-que-ja-esta-em-uso)), mas o `hermes setup org` muda configurações: combine com os donos antes |
+| A org nova **já está em uso**? | Ela quase sempre já tem o `.github` (perfil, templates, `CODEOWNERS`) e pode ter repositórios com o mesmo nome dos nossos. Os scripts e o `hermes setup org` (v0.46.0+) não sobrescrevem nada disso (veja [Org nova que já está em uso](#org-nova-que-ja-esta-em-uso)), mas o setup org propõe arquivos e ajusta proteções: combine com os donos antes |
 | Que **registry** o cluster alcança? | O GHCR da org nova ou um registry interno. Os pacotes do GHCR **não** mudam de org: cada repositório publica de novo no primeiro push da `main`, em `<registry>/<repositório>/<ID>` (um pacote por imagem; o cluster precisa ler cada um). IDs de target só precisam ser únicos no repositório ([Registry por repositório](../referencia/hermes-org-yml.md#registry-por-repositorio)) |
 
 ## Passo a passo
@@ -118,17 +118,35 @@ troca de branch padrão, de Actions ou de configuração, nem Releases. O script
 org nova. Arquivo que existe com outro conteúdo (`CODEOWNERS`, `README`, um workflow com o mesmo
 nome) não é tocado: aparece no PR como conflito, para unir à mão com os donos.
 
+O `hermes setup org` (engine v0.46.0 ou mais novo) também não apaga nem sobrescreve o que não
+criou:
+
+- **Arquivos do `.github`:** sempre por PR (`hermes/governanca`), nunca direto na branch padrão.
+  Arquivo no mesmo caminho que o Hermes não gerou (workflow sem `# Gerado por hermes setup org` na
+  primeira linha, `hermes-org.yml` inválido) fica como está e aparece como `pendente`, "mescle à
+  mão". A branch do PR nunca é forçada: se o PR aberto tem commit de outra pessoa, o Hermes abre
+  outro em `hermes/governanca-<sha7>`.
+- **Ruleset `hermes-org`:** opcional. Se a org já protege o `.github`, use
+  `governanca.ruleset_org: false`. Ruleset de outro nome nunca é tocado.
+- **Environments `hermes-governanca` e `hermes-entrega`:** revisores e espera que já existam
+  ficam, com um aviso (eles travam a automação; um admin precisa tirá-los). Só sai regra de branch
+  que o Hermes cria (branch padrão, `release/*`, `release/*/*`); as outras ficam e viram
+  `pendente`.
+- **Antes → depois:** a simulação (sem `--apply`) mostra cada escrita com o valor antigo e o novo
+  (variables, opções de merge, environments, rulesets, `+N -M linhas` nos arquivos). O mesmo vai
+  para o resumo do job `hermes-governanca`.
+
 Antes do `hermes setup org --apply`:
 
-- [ ] Faça o merge do PR de adoção do `.github`. Com a branch padrão sem proteção, o setup org grava
-      o `hermes-org.yml` e os workflows `hermes-*` direto nela.
+- [ ] Faça o merge do PR de adoção do `.github` e leia a simulação: os `pendente` dizem o que
+      unir à mão com os donos.
 - [ ] Deixe o `.github` e os outros repositórios `existente` **fora** de
       `governanca.repositorios`: lá o setup org deixa o repositório só com squash e exige o
       `Hermes CI` para o merge.
-- [ ] Avise os donos do `.github`: o setup org sempre põe nele o ruleset `hermes-org` (PR
-      obrigatório na branch padrão) e o environment `hermes-governanca`.
-- [ ] Variables da org `HERMES_*` com outro valor: o bootstrap mantém, o setup org grava a do
-      `hermes-org.yml`. Decida antes qual vale.
+- [ ] Combine com os donos do `.github` o ruleset `hermes-org` (PR obrigatório na branch padrão)
+      ou desligue-o com `governanca.ruleset_org: false`.
+- [ ] Variables da org `HERMES_*` com outro valor: o bootstrap mantém; o setup org converge para
+      a do `hermes-org.yml` (mostrando antes → depois). Decida antes qual vale.
 
 O roteiro completo, com tudo o que o setup org muda, fica no `.github`:
 `docs/migracao-enterprise.md`, seção *Org de destino que já tem repositórios*.

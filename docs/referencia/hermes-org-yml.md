@@ -14,7 +14,7 @@ mora aqui.
 version: 1
 engine:
   repo: acme/hermes-engine
-  ref: hermes/v0.45.0
+  ref: hermes/v0.46.0
 registry: ghcr.io/acme
 runner: ubuntu-latest
 aprovadores_padrao: [acme*plataforma]
@@ -80,6 +80,7 @@ identidade:                     # opcional (desde a v0.22.0)
 | `governanca.code_owners` | bool | não | `true` | Exige revisão de code owners (quando há aprovações) |
 | `governanca.fila_de_merge` | bool | não | `false` | Liga a fila de merge: squash, um PR por vez, e as regras de PR reavaliadas contra a `main` atual (desde a v0.24.0). É o padrão: cada repositório pode escolher a sua com `fila_de_merge` no `hermes.yml` (desde a v0.45.0) |
 | `governanca.fila_de_merge_no_repo` | bool | não | `true` | Repositórios escolhem a própria fila no `hermes.yml`. Com `false`, vale sempre a da org e o `fila_de_merge` do repositório é ignorado (o passo da governança avisa). Desde a v0.45.0, [ADR 0040]({hermes_github}/hermes-engine/blob/main/docs/adr/0040-fila-de-merge-por-repositorio.md) |
+| `governanca.ruleset_org` | bool | não | `true` | Cria e mantém o ruleset `hermes-org` (PR obrigatório) na branch padrão do `.github`. Com `false`, a org protege o `.github` do jeito dela; ruleset de outro nome nunca é tocado. Só adicione o campo depois que todos os repositórios usarem a v0.46.0 ou mais nova. Veja [Configurar a org](../operacao/configurar-org.md#org-nova-que-ja-esta-em-uso) (desde a v0.46.0) |
 | `governanca.modo_dev` | objeto ou nulo | não | `null` | [Modo desenvolvimento](../guias/modo-dev.md) da org inteira. Ativo, vale antes do `modo_dev` de qualquer repositório |
 | `governanca.modo_dev.expira` | data | sim (no bloco) | — | Depois desta data o modo é ignorado (máx. 90 dias) |
 | `governanca.modo_dev.motivo` | texto 10–200 | sim (no bloco) | — | Por que o modo está ligado |
