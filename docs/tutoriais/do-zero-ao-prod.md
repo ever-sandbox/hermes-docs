@@ -193,7 +193,7 @@ Use sempre uma versão fixa do engine (`hermes/vX.Y.Z`). Refs móveis, como `mai
 nos contratos.
 
 ```bash
-uv tool install git+https://github.com/acme/hermes-engine@hermes/v0.46.0
+uv tool install git+https://github.com/acme/hermes-engine@hermes/v0.46.3
 hermes --version
 ```
 
@@ -209,7 +209,7 @@ org": de onde vem o Hermes, onde ficam as imagens e quem aprova produção. Crie
 version: 1
 engine:
   repo: acme/hermes-engine        # de onde vêm o CLI e os workflows
-  ref: hermes/v0.46.0             # versão padrão da org
+  ref: hermes/v0.46.3             # versão padrão da org
 registry: ghcr.io/acme            # prefixo das imagens
 runner: ubuntu-latest
 aprovadores_padrao: [acme*plataforma]   # usuário ou <org>*<time>
@@ -260,7 +260,7 @@ hermes setup org acme --config hermes-org.yml
     ```
     [criar    ] acme/.github:hermes-org.yml
     [criar    ] variable HERMES_ENGINE_REPO  acme/hermes-engine
-    [criar    ] variable HERMES_ENGINE_REF  hermes/v0.46.0
+    [criar    ] variable HERMES_ENGINE_REF  hermes/v0.46.3
     [criar    ] variable HERMES_REGISTRY  ghcr.io/acme
     [criar    ] variable HERMES_RUNNER  ubuntu-latest
     [ok       ] secret HERMES_PAT  sem reserva (opcional)
@@ -343,7 +343,7 @@ arquivo existente. Use `--dry-run` para só ver o que seria criado.
 !!! warning "A versão do engine vem da org"
     Com `--org`, o `init` copia o `engine.ref` do `hermes-org.yml` para o `hermes.yml` e para os
     workflows. Se a org está numa versão antiga do Hermes, o repositório nasce nessa versão
-    antiga. Confira o `engine.ref` do `hermes-org.yml` antes (aqui, `hermes/v0.46.0`). Para usar
+    antiga. Confira o `engine.ref` do `hermes-org.yml` antes (aqui, `hermes/v0.46.3`). Para usar
     outra versão, passe `--engine-ref hermes/vX.Y.Z` ou peça ao time da plataforma para atualizar
     a org.
 
@@ -383,7 +383,7 @@ seguranca:
   modo: observe               # observe | warn | block
 
 engine:
-  ref: hermes/v0.46.0
+  ref: hermes/v0.46.3
 
 # Modo desenvolvimento (ADR 0022): o autor pode aprovar a própria ida para
 # produção com a etiqueta hermes:aprovado. Vale só se a org permitir
