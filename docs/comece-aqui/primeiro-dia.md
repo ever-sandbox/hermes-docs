@@ -20,6 +20,7 @@ O exemplo usa o repositório `acme/loja` e o serviço `loja-api`. Troque pelos s
     Confira se existem, na raiz do repositório, o arquivo `hermes.yml` **e** o workflow
     `.github/workflows/hermes.yml`. Se algum faltar, o Hermes ainda não roda ali: siga antes
     [Adotar um repositório](../guias/adotar-repositorio.md) (ou peça à plataforma).
+    Ainda não tem repositório? [Crie um pelo portal](../guias/criar-repositorio.md).
 
 ## Visão geral
 

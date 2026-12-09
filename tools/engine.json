@@ -1,5 +1,5 @@
 {
- "ref": "hermes/v0.42.1",
+ "ref": "hermes/v0.43.1",
  "regras": [
   "ACE001",
   "APR001",
@@ -20,6 +20,7 @@
   "DB004",
   "DB005",
   "DB006",
+  "DB007",
   "DEV001",
   "DEV002",
   "DEV003",
@@ -114,7 +115,8 @@
   "0034-promocao-legivel",
   "0035-garantias-trunk-based",
   "0036-ciclo-de-vida-e-operacao",
-  "0037-migracoes-de-banco-no-argo"
+  "0037-migracoes-de-banco-no-argo",
+  "0038-criacao-de-repositorios"
  ],
  "comandos": [
   "hermes ambientes",
@@ -130,6 +132,8 @@
   "hermes leitura",
   "hermes metricas",
   "hermes notificar teste",
+  "hermes novo",
+  "hermes novo-pedido validar",
   "hermes org simular",
   "hermes plan",
   "hermes politicas auditar",

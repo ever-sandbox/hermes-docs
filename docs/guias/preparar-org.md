@@ -89,7 +89,7 @@ privado, configure antes o App Leitura (passo 5 e passo 9).
 version: 1
 engine:
   repo: acme/hermes-engine
-  ref: hermes/v0.42.1
+  ref: hermes/v0.43.1
 registry: ghcr.io/acme
 runner: ubuntu-latest
 aprovadores_padrao: [ana, beto]     # logins; troque por um time (acme*plataforma) depois do App Leitura
@@ -122,7 +122,7 @@ governanca:
 Olhe o plano primeiro. Sem `--apply`, nada muda:
 
 ```bash
-uv tool install git+https://github.com/acme/hermes-engine@hermes/v0.42.1
+uv tool install git+https://github.com/acme/hermes-engine@hermes/v0.43.1
 export GH_TOKEN=$(gh auth token)
 hermes setup org acme --config hermes-org.yml
 hermes setup org acme --config hermes-org.yml --apply
@@ -228,7 +228,8 @@ Com os Apps provados numa entrega real, tire o que era provisório:
 Cada versão nova do engine entra numa ordem fixa. O passo a passo está em
 [Versão do engine](../operacao/versao-do-engine.md); em resumo:
 
-1. Copie a tag nova para o seu `hermes-engine` (ela já foi testada de ponta a ponta antes de sair).
+1. Copie a tag nova para o seu `hermes-engine`. Ela é validada nos repositórios sandbox do anel 0
+   (um ciclo real, até produção) antes de chegar aos outros anéis.
 2. Atualize **um repositório piloto** e acompanhe uma entrega até homolog.
 3. Atualize os outros repositórios.
 4. Suba o `engine.ref` do `hermes-org.yml` e rode o `setup org`. Revise e faça o merge do PR no
