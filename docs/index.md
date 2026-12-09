@@ -101,15 +101,26 @@ produção é exatamente o que foi testado em dev e homolog.
 
 ### A trilha de quem está chegando
 
-Se você é novo no Hermes, comece pela seção **Comece aqui**, nesta ordem:
+Se você é novo no Hermes, faça só isto antes do primeiro PR:
 
-| Passo | Página | O que você vai aprender |
+| Passo | Página | Tempo | O que você vai aprender |
+|---|---|---|---|
+| 1 | [O Hermes em 5 minutos](comece-aqui/index.md) | 5 min | O problema que ele resolve e os conceitos mínimos |
+| 2 | [Seu primeiro dia](comece-aqui/primeiro-dia.md) | 15 min | Do clone até ver sua mudança em dev |
+
+**Depois do primeiro PR**, quando quiser entender mais:
+
+| Página | Tempo | O que você vai aprender |
 |---|---|---|
-| 1 | [O Hermes em 5 minutos](comece-aqui/index.md) | O problema que ele resolve e os conceitos mínimos |
-| 2 | [Seu primeiro dia](comece-aqui/primeiro-dia.md) | Do clone até ver sua mudança em dev |
-| 3 | [O ciclo do Hermes](comece-aqui/o-ciclo.md) | Cada etapa até produção, quem age e o que você vê |
-| 4 | [Os padrões da plataforma](comece-aqui/padroes.md) | Branch, commit, PR e estrutura do repositório |
-| 5 | [Do commit à produção: imagens e rc](explicacao/o-que-vai-para-producao.md) | Como a imagem nasce, o que é um rc e o que vai para produção |
+| [O ciclo do Hermes](comece-aqui/o-ciclo.md) | 20 min | Cada etapa até produção, quem age e o que você vê |
+| [Os padrões da plataforma](comece-aqui/padroes.md) | 20 min | Branch, commit, PR e estrutura do repositório |
+| [Do commit à produção: imagens e rc](explicacao/o-que-vai-para-producao.md) | 15 min | Como a imagem nasce, o que é um rc e o que vai para produção |
+| [Novidades](novidades.md) | 5 min | O que mudou na última versão, em linguagem simples |
+
+!!! tip "Abrir o portal da sua org"
+    O portal do Hermes mostra, num lugar só, o que roda em cada ambiente, as execuções e quem
+    aprovou. O endereço é da sua org: pergunte ao time de plataforma. Como ler o portal:
+    [Ler o portal](guias/ler-portal.md).
 
 Depois disso, use as outras seções conforme a necessidade:
 
@@ -142,5 +153,5 @@ Você não precisa disto no dia a dia, mas ajuda a entender o que aparece no Git
     Troque pelos seus nomes.
 
 !!! info "Versão"
-    Esta documentação descreve o engine na versão `hermes/v0.41.0`. Quando um comportamento
+    Esta documentação descreve o engine na versão `hermes/v0.42.1`. Quando um comportamento
     apareceu numa versão recente, o texto diz qual.

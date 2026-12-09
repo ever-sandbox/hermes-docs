@@ -51,10 +51,10 @@ def inventario(engine: Path, ref: str) -> dict[str, Any]:
     cli = (engine / "docs/referencia/cli.md").read_text(encoding="utf-8")
     return {
         "ref": ref,
-        "regras": sorted(set(re.findall(r"^\| ([A-Z]{3}\d{3}) \|", regras, re.MULTILINE))),
+        "regras": sorted(set(re.findall(r"^\| ([A-Z]{2,4}\d{3}) \|", regras, re.MULTILINE))),
         "adrs": sorted(p.stem for p in (engine / "docs/adr").glob("[0-9]*.md")),
         "comandos": sorted(
-            set(re.findall(r"^\| `(hermes-schemas|hermes(?: [a-z]+)+)", cli, re.MULTILINE))
+            set(re.findall(r"^\| `(hermes-schemas|hermes(?: [a-z][a-z-]*)+)", cli, re.MULTILINE))
         ),
         "campos": {
             pagina: sorted(
@@ -72,9 +72,20 @@ def pendencias(docs: Path, esperado: dict[str, Any]) -> list[str]:
         return (docs / caminho).read_text(encoding="utf-8")
 
     faltas: list[str] = []
-    linhas = set(re.findall(r"^\| `([A-Z]{3}\d{3})` \|", ler("referencia/regras.md"), re.MULTILINE))
+    # Cada regra tem a sua seção, com a âncora #<id em minúsculas>: o PR e o portal linkam para ela.
+    secoes = re.findall(
+        r"^### `([A-Z]{2,4}\d{3})`[^\n]*?(?:\{#([a-z0-9-]+)\})?$",
+        ler("referencia/regras.md"),
+        re.MULTILINE,
+    )
+    linhas = {regra for regra, _ in secoes}
     esperadas = set(esperado["regras"])
-    faltas += [f"regra {r} sem linha em referencia/regras.md" for r in sorted(esperadas - linhas)]
+    faltas += [f"regra {r} sem seção em referencia/regras.md" for r in sorted(esperadas - linhas)]
+    faltas += [
+        f"regra {r} sem a âncora {{#{r.lower()}}} em referencia/regras.md"
+        for r, ancora in secoes
+        if ancora != r.lower()
+    ]
     faltas += [
         f"regra {r} está em referencia/regras.md e não existe no engine"
         for r in sorted(linhas - esperadas)

@@ -20,7 +20,7 @@ waivers:
 | Campo | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `version` | `1` | sim | Versão do contrato |
-| `waivers[].regra` | identificador | sim | Nome do gate dispensado: `test`, `sast`, `vulnerability`, `sca` ou `sbom`. Desde a v0.41.0, também uma garantia trunk-based: `branch-longa` (`TBD001`), `pr-grande` (`TBD002`) ou `main-vermelha` (`TBD003`), sempre sem `alvo` |
+| `waivers[].regra` | identificador | sim | Nome do gate dispensado: `test`, `sast`, `vulnerability`, `sca` ou `sbom`. Desde a v0.41.0, também uma garantia trunk-based: `branch-longa` (`TBD001`), `pr-grande` (`TBD002`) ou `main-vermelha` (`TBD003`), sempre sem `alvo`. Desde a v0.42.0, também uma regra de banco: `changeset-alterado` (`DB001`), `sem-rollback` (`DB002`), `destrutivo` (`DB003`) ou `fora-da-pasta` (`DB004`), sempre sem `alvo` |
 | `waivers[].alvo` | caminho ou nulo | não | Diretório do target; vazio vale para o repositório inteiro. Os waivers trunk-based só valem sem `alvo`: com `alvo`, não dispensam nada |
 | `waivers[].dono` | usuário ou `<org>*<time>` | sim | Responsável pela exceção |
 | `waivers[].justificativa` | texto 20–500 | sim | Por que a exceção existe |

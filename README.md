@@ -76,7 +76,9 @@ python -m http.server -d site 8000         # confere o build estático
 `tools/engine.json` é o inventário do engine na versão documentada: regras, ADRs, comandos e campos.
 O CI (`python tools/conferir_engine.py verificar`) falha, sem usar a rede, se uma página perde algum
 item ou se um exemplo usa outra versão. Quando a rede ajuda, o CI também confere o inventário com a
-tag e **avisa** se a `main` do engine já tem algo novo.
+tag e **falha** se a `main` do engine já tem algo novo (regra, ADR, comando ou campo): atualize o
+inventário e as páginas no mesmo PR. Cada regra tem a sua seção em `referencia/regras.md`, com a
+âncora `{#<id em minúsculas>}`, porque o comentário do PR e o portal linkam para ela.
 
 Ao sair uma versão do engine:
 

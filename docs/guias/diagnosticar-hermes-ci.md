@@ -166,18 +166,23 @@ PR fora do padrão):
 4. O mesmo conteúdo está no artefato `hermes-report` (arquivo `hermes-report.json`) e no
    [portal](ler-portal.md), na página do PR.
 
-Todo achado tem um ID no formato `ABC123`. As letras dizem o assunto (por exemplo, `CFG` é
-configuração e `PRD` é produção). Procure o ID no [catálogo de regras](../referencia/regras.md).
+Todo achado tem uma **regra**: um ID como `CFG001` ou `DB003`. As letras dizem o assunto (por
+exemplo, `CFG` é configuração, `PRD` é produção e `DB` é banco de dados). Cada regra tem a sua
+seção no [catálogo de regras](../referencia/regras.md): `regras/#cfg001`, por exemplo.
+
+!!! note "Regra não é código de saída"
+    **Regra** é o ID do achado (`CFG001`). **Código de saída** é o número de 0 a 4 com que o
+    `hermes` termina, e diz só o tipo do problema (passo 2).
 
 ### 2. Entenda o código de saída
 
 O código de saída diz o **tipo** de problema:
 
-| Código | Significado | Onde olhar |
+| Código de saída | Significado | Onde olhar |
 |---|---|---|
 | 1 | Um check falhou (teste, build da imagem, scan) | Gate com ❌ e o log do contêiner |
 | 2 | Configuração inválida | `hermes.yml`, `waivers.yml`, `hermes-org.yml` |
-| 3 | Bloqueado por política | Achados `POL`, `CMT`, `GOV`, `PRD`, `ACE`, `REL`, `ENV`, `HOT`, `SIG` |
+| 3 | Bloqueado por política | Regras `POL`, `CMT`, `GOV`, `PRD`, `ACE`, `REL`, `ENV`, `HOT`, `SIG` |
 | 4 | Erro de infraestrutura | Clone raso, token ausente, registry, API do GitHub |
 
 Com vários achados, vale o mais grave nesta ordem: 4 > 2 > 3 > 1. Resolva primeiro o de código
@@ -372,6 +377,12 @@ O que fazer:
 | `GOV002` (aviso) | O repositório não está em `governanca.repositorios` | Peça à plataforma para incluí-lo e rodar `hermes setup org --apply` |
 | `CFG013` | `notificacoes.teams.targets` com um nome que não é target nem contexto | Corrija a chave. Veja [Avisos no Teams](teams.md) |
 | `CFG014` (aviso) | Ambiente com `smoke: true` e nenhum target em `alvos.smoke` | Configure o smoke de um target ou tire o `smoke: true` |
+| `DB001` (aviso) | Você alterou um changeSet que já existia: o Liquibase recusa e a implantação para | Volte o changeSet como estava e escreva um changeSet **novo**. Veja [`DB001`](../referencia/regras.md#db001) |
+| `DB002` (aviso) | changeSet novo sem rollback, com uma mudança que o Liquibase não desfaz sozinho | Escreva o rollback do changeSet. Veja [`DB002`](../referencia/regras.md#db002) |
+| `DB003` (aviso) | changeSet que apaga ou troca algo (`DROP`, `dropColumn`...) fora do label `pos`: a aplicação antiga, ainda no ar, quebraria | Expandir e contrair: apague só na versão seguinte, com `labels="pos"`. Veja [`DB003`](../referencia/regras.md#db003) |
+| `DB004` (aviso) | O changelog inclui arquivo de fora da pasta do target | Traga o arquivo para `infra/database/liquibase/<target>/`. Veja [`DB004`](../referencia/regras.md#db004) |
+| `DB005` (aviso) | Um changelog não pôde ser lido (XML ou YAML inválido) | Corrija a sintaxe e rode `liquibase validate`. Veja [`DB005`](../referencia/regras.md#db005) |
+| `DB006` (aviso) | O target tem migrações, mas a org não definiu `banco.imagem_base`: só a aplicação é promovida | Peça à plataforma o `banco.imagem_base`, ou use `banco.modo: desligado`. Veja [`DB006`](../referencia/regras.md#db006) |
 | `LIN001` a `LIN010` | Regras da linha de manutenção | Veja [Corrigir só a versão em produção](linha-de-manutencao.md#problemas-comuns) |
 | `HOT001` a `HOT009` | Regras do hotfix: hotfix desligado, quem declara, título, pós-mortem vencido, aprovação do PR urgente, registro alterado | Veja [Corrigir produção com hotfix](hotfix.md#problemas-comuns) |
 | `ENV001` | O PR muda o overlay, a candidata ou o aceite de um ambiente que está em `ciclo.entrega.pausar` no `hermes.yml` da `main` (ambiente congelado). Vale até para PR aberto antes do congelamento | Espere o time descongelar. Para descongelar, tire o ambiente de `pausar` num PR **só com essa mudança** (no próprio PR não adianta: a regra lê a `main`). Depois do merge, atualize a branch do PR. Rollback pelo Hermes passa. Não é dispensável. Veja a [regra](../referencia/regras.md#env001-ambiente-congelado) |

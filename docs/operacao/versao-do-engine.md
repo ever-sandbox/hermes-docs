@@ -42,6 +42,29 @@ repositório atrasado para.
 5. Suba o `engine.ref` do `hermes-org.yml` e rode `hermes setup org acme --config hermes-org.yml --apply`.
 6. Só então use os campos novos na org.
 
+### Subindo para a v0.42 (v0.42.1)
+
+Os callers de CI, promoção e rollback **não mudam**: só a versão (a tag no `uses:`, o
+`engine-ref` e o `engine.ref` do `hermes.yml`). Use a v0.42.1, que corrige o primeiro merge com
+banco e a simulação da org. A partir desta versão, a troca de versão pode chegar **sozinha, por
+PR**, com o [`hermes bump`](#saida-em-aneis-hermes-bump). As novidades são as migrações de banco
+([ADR 0037](../explicacao/adrs.md))
+e o ciclo de vida do próprio Hermes
+([ADR 0036](../explicacao/adrs.md)).
+Resumo em linguagem simples: [Novidades](../novidades.md).
+
+| O que muda | O que fazer |
+|---|---|
+| Regras novas `DB001`–`DB006` para migrações do Liquibase em `infra/database/liquibase/<target>/`. Entram em **`warn`** | Nada para começar. Veja [Regras: Banco de dados](../referencia/regras.md#banco-de-dados) |
+| Imagem de migração `<registry>/<target>-banco`, construída e promovida junto com a aplicação | Para ligar, defina `banco.imagem_base` no `hermes-org.yml` (depois que todos os repositórios estiverem na v0.42). Torne o pacote `hermes-liquibase` legível pelos repositórios. Veja [Migrações de banco](../guias/migracoes-de-banco.md) |
+| Blocos novos no `hermes-org.yml`: `hermes` (anéis), `banco` e `governanca.quebra_vidro` | Só use **depois** que todos os repositórios estiverem na v0.42 (contrato estrito) |
+| Comando `hermes bump`: PRs de versão do engine em anéis | Opcional: o workflow `hermes-bump` no `.github`. Veja [abaixo](#saida-em-aneis-hermes-bump) |
+| Comando `hermes org simular` e o check no PR do `.github` que muda o `hermes-org.yml` | Opcional: o caller `hermes-org-simular.yml` no `.github`. Veja [CLI](../referencia/cli.md#hermes-org-simular) |
+| Quebra-vidro: bypass de emergência auditado | Opcional. Veja [Quebra-vidro](../guias/quebra-vidro.md) |
+
+Para voltar à v0.41.0, reverta o PR da atualização. Antes, tire do `hermes-org.yml` e dos
+`hermes.yml` os blocos `hermes`, `banco` e `governanca.quebra_vidro` (a v0.41.0 não os conhece).
+
 ### Subindo para a v0.41.0
 
 Nenhuma configuração obrigatória. Os callers **não mudam**: só a versão (a tag no `uses:`, o
@@ -240,6 +263,43 @@ escrevem código, ponha um aprovador de fora na lista **antes**. O modo `cruzado
 | O cache por conteúdo muda para quem tem `global.json`, `Directory.*`, `nuget.config` ou lock na raiz | As imagens são reconstruídas uma vez |
 | Aprovador por time | Configure o App Hermes Leitura, ou liste logins |
 | Apps no lugar do PAT | Opcional. Veja [Criar os GitHub Apps](../guias/configurar-apps.md) |
+
+## Saída em anéis (`hermes bump`)
+
+Desde a v0.42.0. Em vez de abrir à mão o PR de cada repositório, a plataforma deixa um robô
+abrir, **um anel de cada vez**
+([ADR 0036](../explicacao/adrs.md)).
+O PR se chama `chore(hermes): engine hermes/vA → hermes/vB`, roda o CI do repositório com a
+versão nova e só troca as linhas da versão. Para voltar atrás, o time reverte o PR.
+
+```mermaid
+timeline
+    title Uma versão nova do engine chegando aos repositórios (padrão)
+    Dia da Release : anel 0 (sandboxes)
+    + 3 dias úteis : anel 1 (times voluntários)
+    + 5 dias úteis depois do anel 1 : anel 2 (todos os outros)
+```
+
+Os anéis ficam no bloco [`hermes`](../referencia/hermes-org-yml.md#hermes-saida-em-aneis) do
+`hermes-org.yml`:
+
+```yaml
+hermes:
+  aneis:
+    0: [sandbox-a, sandbox-b]   # recebem no dia da Release
+    1: [loja-web]               # times voluntários
+  anel_padrao: 2                # quem não foi listado
+```
+
+- **Ver o plano sem abrir nada:** `hermes bump --org acme --dry-run`.
+- **Segurar a saída** (um anel deu problema): `hermes.segurar: true`, ou uma issue aberta com a
+  etiqueta `hermes-segurar-anel` no `.github` ou no engine. Feche a issue quando sair a correção.
+- **Voltar atrás em lote:** `hermes bump --org acme --reverter hermes/vX.Y.Z` abre o PR de volta
+  em cada repositório que mergeou aquele bump.
+- **Rodar todo dia:** um workflow agendado no `.github` da org. O modelo está na
+  [referência do CLI](../referencia/cli.md#hermes-bump-saida-em-aneis).
+
+Os passos manuais acima continuam valendo para quem não usa o `hermes bump`.
 
 ## Passo a passo: voltar
 

@@ -33,6 +33,9 @@ hermes --version
 | `hermes apps registrar` | Registra um App que já existe, ou o nome novo de um já registrado (desde a v0.34.0) |
 | `hermes setup org` | Aplica arquivo da org, variables, rulesets e environments |
 | `hermes notificar teste` | Manda um aviso de exemplo para um canal do Teams |
+| `hermes bump` | Abre, um anel de cada vez, os PRs que levam uma versão nova do engine aos repositórios da org (desde a v0.42.0) |
+| `hermes org simular` | Mostra o efeito de um `hermes-org.yml` novo em cada repositório da org, antes do merge (desde a v0.42.0) |
+| `hermes quebra-vidro` | No push da `main`: abre a issue de pós-morte de cada commit que entrou sem PR ou sem o `Hermes CI` verde (desde a v0.42.0) |
 | `hermes politicas auditar` | Coleta o estado da org (só leitura) e avalia as políticas no OPA; grava `estado.json` e `conformidade.json` |
 | `hermes-schemas` | `export`, `check` e `validate` dos contratos |
 
@@ -436,6 +439,79 @@ Desde a v0.34.0:
   `--id` e `--pem`. A chave só é gravada depois de o GitHub confirmar o App e a org; App já registrado
   nunca é trocado. Sem `--id`, atualiza o nome gravado de um App renomeado na página dele.
 
+## `hermes bump` (saída em anéis)
+
+```
+hermes bump [--org ORG] [--config hermes-org.yml] [--versao hermes/vX.Y.Z]
+            [--dry-run] [--reverter hermes/vX.Y.Z]
+```
+
+Desde a v0.42.0 ([ADR 0036](../explicacao/adrs.md)).
+Leva uma versão nova do engine aos repositórios da org **por PR, um anel de cada vez**. Abre o
+PR `hermes/bump-X.Y.Z` (título `chore(hermes): engine hermes/vA → hermes/vB`) em cada
+repositório cujo anel já chegou e que ainda usa uma versão anterior. O PR troca só as linhas da
+versão: `engine.ref` no `hermes.yml`, e o `uses: ...@` e o `engine-ref:` dos callers. Requer
+`GH_TOKEN`.
+
+```bash
+export GH_TOKEN=$(gh auth token)
+hermes bump --org acme --dry-run                           # plano: repo, anel, de → para, quando
+hermes bump --org acme                                     # abre os PRs dos anéis que chegaram
+hermes bump --org acme --versao hermes/v1.4.0 --dry-run    # outra versão (padrão: a maior estável)
+hermes bump --org acme --reverter hermes/v1.4.0            # volta atrás em quem mergeou
+```
+
+```text
+Hermes hermes/v1.4.0 (tag de 01/12/2026):
+  pagamentos-api               anel 0  hermes/v1.3.2 → hermes/v1.4.0  devido desde 01/12/2026
+  loja-web                     anel 1  hermes/v1.3.2 → hermes/v1.4.0  aguardando: o anel 1 recebe em 04/12/2026
+  relatorios                   anel 2  hermes/v1.4.0  em dia
+dry-run: nenhum PR aberto
+```
+
+- **Os anéis** ficam no bloco [`hermes`](hermes-org-yml.md#hermes-saida-em-aneis) do
+  `hermes-org.yml`. Padrão: anel 0 no dia da Release, anel 1 três dias úteis depois, anel 2
+  cinco dias úteis depois do anel 1. Dia útil é de segunda a sexta, sem feriados.
+- **Só versão estável** (`hermes/vX.Y.Z`); uma `-rc.N` nunca sai sozinha.
+- **Pode rodar de novo à vontade**: o PR aberto é atualizado, o mergeado fica, e o fechado sem
+  merge (o time recusou) não é reaberto.
+- **Segurar**: com `hermes.segurar: true` ou uma issue aberta com a etiqueta
+  `hermes-segurar-anel` no `.github` ou no engine, nada é aberto e o plano diz por quê.
+- **Voltar atrás**: `--reverter` abre `hermes/reverter-bump-X.Y.Z` em quem mergeou o bump e ainda
+  está nessa versão. Depois disso, aquela versão não é oferecida de novo ao repositório.
+- **Token**: precisa escrever conteúdo, PRs e workflows. A App Hermes Governança serve; o PAT de
+  reserva vale salvo `governanca.permitir_pat: false`. Com `--dry-run`, basta leitura.
+
+Para rodar todo dia, a org cria um workflow agendado no `.github`. O modelo está na
+referência canônica do engine (linkada no topo desta página).
+Veja também [Atualizar a versão do engine](../operacao/versao-do-engine.md#saida-em-aneis-hermes-bump).
+
+## `hermes org simular`
+
+```
+hermes org simular --antes F|REV:F --depois F [--org ORG] [--json] [--saida F] [--comentar]
+```
+
+Desde a v0.42.0. Antes de mudar o `hermes-org.yml`, mostra o efeito do arquivo novo em **cada
+repositório da org** que usa o Hermes. O `hermes-org.yml` não passa pelos anéis: vale para todos
+no merge. Só lê; requer `GH_TOKEN`.
+
+```bash
+export GH_TOKEN=$(gh auth token)
+hermes org simular --org acme --antes origin/main:hermes-org.yml --depois hermes-org.yml
+hermes org simular --org acme --antes hoje.yml --depois proposto.yml --json --saida sim.json
+```
+
+| Resultado | Quando |
+|---|---|
+| **ficaria vermelho** | O `hermes.yml` ou um waiver deixa de valer com a org nova (`POL001`, `WAI00x`); o engine fixado no repositório não conhece um campo novo (contrato estrito); ou, estimado, `trunk.modo` vira `block` e um PR dos últimos 30 dias teria sido reprovado por `TBD001`/`TBD002` |
+| muda | A política efetiva muda (segurança, gates, trunk, banco, aprovadores, implantação, linhas de manutenção, anel do engine, governança, quebra-vidro) |
+| igual | Nada muda |
+
+Cada linha diz `campo: antes → depois` e se aquilo **afrouxa** ou **aperta**. Arquivo novo
+inválido sai com código 2. Com `--comentar`, publica o resultado no PR do `.github`: o caller
+`.github/workflows/hermes-org-simular.yml` faz isso em todo PR que muda o `hermes-org.yml`.
+
 ## `hermes notificar teste`
 
 ```
@@ -462,7 +538,18 @@ configurados antes precisam de um novo `--apply`. O GitHub só apaga a branch de
 de um PR do Hermes fechado sem merge é o próprio Hermes que apaga (desde a v0.36.0, também as que
 sobraram de PRs antigos; veja [Branches que sobram](../explicacao/promocao-por-pr.md#branches-que-sobram)). Desde a v0.32.0, protege as tags do engine e o
 `.github`, cria os environments dos Apps e, com `permitir_pat: false`, recusa (código 3) se algum
-repositório ficaria sem token, a menos que você passe `--sem-pat-mesmo-assim`. Veja o que ele aplica na [referência do hermes-org.yml](hermes-org-yml.md#o-que-hermes-setup-org-aplica).
+repositório ficaria sem token, a menos que você passe `--sem-pat-mesmo-assim`. Desde a v0.42.0, com `governanca.quebra_vidro.time`, o ruleset da `main` ganha esse time como **único** bypass, e o plano avisa (`pendente`) se o time não existe ou se falta o caller `hermes-quebra-vidro.yml` num repositório. Veja o que ele aplica na [referência do hermes-org.yml](hermes-org-yml.md#o-que-hermes-setup-org-aplica).
+
+## `hermes quebra-vidro`
+
+```
+hermes quebra-vidro [--repo DIR]
+```
+
+Desde a v0.42.0. Roda no push da branch padrão, pelo workflow `hermes-quebra-vidro`. Para cada
+commit que entrou **sem PR** ou **sem o `Hermes CI` verde** no PR, abre a issue de pós-morte
+`quebra-vidro: <sha7> <título>` e avisa no Teams. Só age com `governanca.quebra_vidro` ligado
+para o repositório; nunca reprova a entrega. Veja [Quebra-vidro](../guias/quebra-vidro.md).
 
 ## `hermes politicas auditar`
 

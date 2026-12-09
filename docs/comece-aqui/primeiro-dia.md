@@ -5,11 +5,21 @@ pular etapas.
 
 O exemplo usa o repositório `acme/loja` e o serviço `loja-api`. Troque pelos seus nomes.
 
+**Tempo:** cerca de 15 minutos, mais o tempo do CI.
+
 !!! note "O que você precisa"
     - Acesso de escrita ao repositório no GitHub.
     - `git` instalado e configurado.
     - Opcional: o [`gh`](https://cli.github.com/), o CLI do GitHub. Tudo o que ele faz aqui
       também dá para fazer pelo site.
+    - Opcional: o CLI `hermes`, para os comandos `hermes ...` desta página. Sem ele, tudo aparece
+      no PR. Para instalar: `uv tool install git+https://github.com/acme/hermes-engine@hermes/vX.Y.Z`
+      (a mesma versão do `engine.ref` do `hermes.yml`).
+
+!!! warning "Antes de começar: o repositório já usa o Hermes?"
+    Confira se existem, na raiz do repositório, o arquivo `hermes.yml` **e** o workflow
+    `.github/workflows/hermes.yml`. Se algum faltar, o Hermes ainda não roda ali: siga antes
+    [Adotar um repositório](../guias/adotar-repositorio.md) (ou peça à plataforma).
 
 ## Visão geral
 
@@ -281,7 +291,7 @@ Onde olhar no GitHub:
 | O PR de dev | Aba **Pull requests**, título começando com `hermes: promover dev` |
 | Onde a sua mudança está agora | O comentário **Caminho até produção** no seu PR, ou `hermes ambientes` no terminal |
 | Qual imagem está em dev | `infra/kubernetes/kustomize/loja-api/overlays/dev/hermes-origem.yaml` |
-| Tudo junto, com histórico | O [portal do Hermes](../guias/ler-portal.md) |
+| Tudo junto, com histórico | O portal do Hermes da sua org: o endereço vem da plataforma (pergunte no canal do time de plataforma). Como ler: [Ler o portal](../guias/ler-portal.md) |
 
 !!! warning "O PR de dev não entrou sozinho?"
     - **Hermes CI vermelho no PR de dev:** leia o comentário do Hermes, como no passo 5.

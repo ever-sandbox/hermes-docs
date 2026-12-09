@@ -64,6 +64,19 @@ Desde a v0.41.0, as três garantias trunk-based têm waiver pelo **nome** abaixo
 | `pr-grande` | `TBD002` (PR com mais linhas que o limite) | Mover uma pasta inteira de lugar, renomear um pacote |
 | `main-vermelha` | `TBD003` (PR comum com a `main` vermelha) | A `main` está vermelha por causa de um serviço externo e o time combinou seguir entregando |
 
+### Migrações de banco
+
+Desde a v0.42.0, quatro regras de banco também têm waiver pelo **nome**, sempre sem `alvo`.
+Prefira corrigir: o waiver só faz sentido quando o risco foi entendido e combinado com o time de
+banco. Veja [Migrações de banco](migracoes-de-banco.md).
+
+| `regra:` | Achado que ele dispensa | Exemplo de uso |
+|---|---|---|
+| `changeset-alterado` | `DB001` (changeSet antigo alterado) | O changeSet nunca rodou em nenhum banco ainda |
+| `sem-rollback` | `DB002` (changeSet novo sem rollback) | Carga de dados que não tem como desfazer |
+| `destrutivo` | `DB003` (mudança destrutiva fora do label `pos`) | Apagar uma tabela que nenhuma versão da aplicação usa mais |
+| `fora-da-pasta` | `DB004` (arquivo de fora da pasta do target) | Período de transição de um changelog compartilhado |
+
 ```yaml title=".hermes/waivers.yml"
 version: 1
 waivers:

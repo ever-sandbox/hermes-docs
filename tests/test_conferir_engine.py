@@ -39,8 +39,8 @@ class Conferencia(unittest.TestCase):
         original = (self.docs / "referencia/regras.md").read_text(encoding="utf-8")
         for regra in INV["regras"]:
             with self.subTest(regra):
-                self.mudar("referencia/regras.md", rf"^\| `{regra}` \|.*\n")
-                self.assertEqual(self.faltas(), [f"regra {regra} sem linha em referencia/regras.md"])
+                self.mudar("referencia/regras.md", rf"^### `{regra}`.*\n")
+                self.assertEqual(self.faltas(), [f"regra {regra} sem seção em referencia/regras.md"])
                 (self.docs / "referencia/regras.md").write_text(original, encoding="utf-8")
 
     def test_cada_adr_removida_e_acusada(self) -> None:
@@ -52,8 +52,30 @@ class Conferencia(unittest.TestCase):
                 (self.docs / "explicacao/adrs.md").write_text(original, encoding="utf-8")
 
     def test_regra_que_nao_existe_no_engine(self) -> None:
-        self.mudar("referencia/regras.md", r"^\| `CFG001` \|", "| `XYZ999` | x |\n| `CFG001` |")
+        self.mudar("referencia/regras.md", r"^### `CFG001`", "### `XYZ999` · x {#xyz999}\n\n### `CFG001`")
         self.assertIn("XYZ999", "".join(self.faltas()))
+
+    def test_regra_sem_ancora_e_acusada(self) -> None:
+        self.mudar("referencia/regras.md", r"^(### `DB003` .*) \{#db003\}$", r"\1")
+        self.assertEqual(self.faltas(), ["regra DB003 sem a âncora {#db003} em referencia/regras.md"])
+
+    def test_inventario_le_ids_de_duas_letras(self) -> None:
+        with tempfile.TemporaryDirectory() as pasta:
+            engine = Path(pasta)
+            (engine / "docs/referencia").mkdir(parents=True)
+            (engine / "docs/adr").mkdir()
+            (engine / "schemas").mkdir()
+            (engine / "docs/referencia/regras.md").write_text(
+                "| DB001 | warn | sim | x |\n| TBD001 | warn | sim | x |\n", encoding="utf-8"
+            )
+            (engine / "docs/referencia/cli.md").write_text(
+                "| `hermes quebra-vidro [--repo DIR]` | x |\n", encoding="utf-8"
+            )
+            for nome in conferir_engine.SCHEMAS:
+                (engine / "schemas" / nome).write_text("{}", encoding="utf-8")
+            inv = conferir_engine.inventario(engine, "hermes/v0.0.0")
+        self.assertEqual(inv["regras"], ["DB001", "TBD001"])
+        self.assertEqual(inv["comandos"], ["hermes quebra-vidro"])
 
     def test_comando_campo_e_versao(self) -> None:
         self.mudar("referencia/cli.md", r"^\| `hermes assinar.*\n")

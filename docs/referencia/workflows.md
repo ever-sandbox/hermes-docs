@@ -30,9 +30,9 @@ permissions:
 
 jobs:
   hermes:
-    uses: acme/hermes-engine/.github/workflows/ci.yml@hermes/v0.41.0
+    uses: acme/hermes-engine/.github/workflows/ci.yml@hermes/v0.42.1
     with:
-      engine-ref: hermes/v0.41.0
+      engine-ref: hermes/v0.42.1
     secrets:
       HERMES_ENTREGA_CHAVE: ${{ secrets.HERMES_ENTREGA_CHAVE }}   # App Hermes Entrega
       hermes-token: ${{ secrets.HERMES_PAT }}                     # PAT de reserva
@@ -73,6 +73,7 @@ também repassam o `HERMES_LEITURA_CHAVE`, usado só com o `.github` privado.
     | v0.40.0: versão é conteúdo, menos etiquetas na imagem, sem `+build.N` | Nada: só a versão |
     | v0.40.0: caminho até produção no PR de código, etapa no título dos PRs, `hermes ambientes` | Nada: só a versão |
     | v0.41.0: garantias trunk-based (`TBD001`–`TBD003`) e job `métricas` | Nada: só a versão. A Política passa a usar `statuses: read` e o job novo `pull-requests: read` e `statuses: read`, que o caller já concede |
+    | v0.42.0: migrações de banco, `hermes bump`, `hermes org simular` e quebra-vidro | Nada: só a versão. O quebra-vidro usa um caller **à parte**, `hermes-quebra-vidro.yml`, que o `hermes init` cria (veja [Quebra-vidro](../guias/quebra-vidro.md)) |
 
     O `hermes doctor` confere a versão, as permissões e os secrets repassados. A ordem completa está
     em [Atualizar e voltar a versão do engine](../operacao/versao-do-engine.md).

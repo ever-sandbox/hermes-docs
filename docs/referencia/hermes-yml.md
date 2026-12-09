@@ -50,7 +50,7 @@ alvos:
       caminho: /health
 
 engine:
-  ref: hermes/v0.41.0
+  ref: hermes/v0.42.1
 
 modo_dev:                     # opcional; só vale se a org permitir
   expira: 2027-02-28
@@ -70,6 +70,7 @@ modo_dev:                     # opcional; só vale se a org permitir
 | `notificacoes` | objeto ou nulo | não | Avisos no Teams deste repositório. Veja [abaixo](#notificacoesteams) |
 | `modo_dev` | objeto ou nulo | não | [Modo desenvolvimento](../guias/modo-dev.md) só deste repositório. Veja [abaixo](#modo_dev) (desde a `hermes/v0.27.0`) |
 | `trunk` | objeto ou nulo | não | Garantias trunk-based deste repositório (`TBD001` a `TBD003`). Veja [abaixo](#trunk) (desde a v0.41.0) |
+| `banco` | objeto ou nulo | não | Migrações de banco (Liquibase) deste repositório. Veja [abaixo](#banco) (desde a v0.42.0) |
 
 ## `ciclo`
 
@@ -309,6 +310,40 @@ trunk:
   [o que é afrouxar](../explicacao/governanca-da-base.md#afrouxar-o-ciclo-pede-a-org).
 - Como o resto da governança, vale o `trunk` da **branch base**: a mudança passa a valer nos PRs
   seguintes.
+
+## `banco`
+
+As migrações de banco (Liquibase) **deste repositório** (desde a v0.42.0,
+[ADR 0037](../explicacao/adrs.md)).
+Um target com a pasta `infra/database/liquibase/<target>/` entra sozinho: este bloco só ajusta. Os
+campos de cima sobrescrevem o [`banco` do `hermes-org.yml`](hermes-org-yml.md#banco) **campo a
+campo**, e `alvos` ajusta um target. Passo a passo em
+[Migrações de banco](../guias/migracoes-de-banco.md).
+
+| Campo | Valores | Padrão | O que faz |
+|---|---|---|---|
+| `ferramenta` | `liquibase` | `liquibase` | Ferramenta de migração. Só o Liquibase, por enquanto |
+| `imagem_base` | imagem OCI | herda da org (sem ela, `DB006`) | O `FROM` da imagem de migração de cada target, `<registry>/<target>-banco`. Ex.: `ghcr.io/acme/hermes-liquibase:0.42.1` |
+| `modo` | `aplicar`, `plano`, `desligado` | `plano` | `aplicar`: o Job do Argo CD roda o `liquibase update` antes da aplicação. `plano`: só mostra no log o SQL que rodaria, sem tocar no banco. `desligado`: sem Job e sem imagem de migração |
+| `regras` | `warn`, `block`, `desligado` | herda da org (`warn`) | Rigor de [`DB001` a `DB005`](regras.md#banco-de-dados) no PR |
+| `contextos` | ambiente → texto | todos | O `--contexts` do Liquibase em cada ambiente (ex.: `{dev: dev, prod: prod}`) |
+| `timeout_min` | 1 a 240 | `15` | Limite do Job, em minutos |
+| `alvos.<id>` | objeto | — | Ajustes de um target: `modo`, `contextos`, `timeout_min`, `changelog` e `segredo` |
+| `alvos.<id>.changelog` | caminho | `infra/database/liquibase/<target>/changelog-master.xml` | O changelog mestre, relativo à raiz do repositório |
+| `alvos.<id>.segredo` | nome de Secret | `<target>-banco` | O Secret do cluster com a URL, o usuário e a senha de migração. Nunca no git nem no Actions |
+
+```yaml
+banco:
+  modo: aplicar               # este repositório já aplica as migrações
+  contextos: {dev: dev, homolog: homolog, prod: prod}
+  alvos:
+    relatorios-api:
+      modo: plano             # este target ainda só mostra o SQL
+```
+
+- **Endurecer é livre.** Ligar `block` em `regras` entra num PR comum.
+- **Afrouxar pede a org.** Baixar o rigor de `regras` espera a aprovação de alguém de
+  `aprovadores_padrao` da org no próprio PR (`GOV010`).
 
 ## Identificadores e aprovadores
 
