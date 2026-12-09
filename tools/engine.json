@@ -1,5 +1,5 @@
 {
- "ref": "hermes/v0.43.1",
+ "ref": "hermes/v0.44.0",
  "regras": [
   "ACE001",
   "APR001",
@@ -116,7 +116,8 @@
   "0035-garantias-trunk-based",
   "0036-ciclo-de-vida-e-operacao",
   "0037-migracoes-de-banco-no-argo",
-  "0038-criacao-de-repositorios"
+  "0038-criacao-de-repositorios",
+  "0039-imagem-por-repositorio"
  ],
  "comandos": [
   "hermes ambientes",

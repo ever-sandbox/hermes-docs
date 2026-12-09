@@ -30,9 +30,9 @@ permissions:
 
 jobs:
   hermes:
-    uses: acme/hermes-engine/.github/workflows/ci.yml@hermes/v0.43.1
+    uses: acme/hermes-engine/.github/workflows/ci.yml@hermes/v0.44.0
     with:
-      engine-ref: hermes/v0.43.1
+      engine-ref: hermes/v0.44.0
     secrets:
       HERMES_ENTREGA_CHAVE: ${{ secrets.HERMES_ENTREGA_CHAVE }}   # App Hermes Entrega
       hermes-token: ${{ secrets.HERMES_PAT }}                     # PAT de reserva
