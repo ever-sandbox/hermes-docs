@@ -19,7 +19,7 @@ Os exemplos levam tudo de `acme-sandbox` para `acme`. Troque pelos seus nomes.
 | Pergunta | Por que importa |
 |---|---|
 | Qual o **plano** da org nova? | No GitHub Free, repositório privado ou interno não tem rulesets, fila de merge, environments nem secret scanning: nada obriga o `Hermes CI`. Com Free, os repositórios precisam ser públicos |
-| Quais **repositórios** vão? | Os da plataforma (`hermes-engine`, `.github`, `hermes-portal`, `hermes-docs`, `hermes-politicas`) e os produtos reais. Repositórios de teste e demonstração podem ficar |
+| Quais **repositórios** vão? | Os da plataforma (`hermes-engine`, `.github`, `hermes-portal`, `hermes-docs`, `hermes-politicas`) e os produtos. `--todos` leva todos os não arquivados; `--repo` escolhe |
 | Quem **aprova** e quem é **admin**? | Na org de teste costumam ser logins pessoais; na oficial, times. Times como aprovadores exigem o App Leitura |
 | Que **registry** o cluster alcança? | O GHCR da org nova ou um registry interno. Os pacotes do GHCR **não** mudam de org: cada repositório publica de novo no primeiro push da `main`, em `<registry>/<repositório>/<ID>` (um pacote por imagem; o cluster precisa ler cada um). IDs de target só precisam ser únicos no repositório ([Registry por repositório](../referencia/hermes-org-yml.md#registry-por-repositorio)) |
 
@@ -45,16 +45,30 @@ flowchart LR
     ```
 
 2. **Leve os repositórios.** O script cria cada um vazio na org nova, desliga o Actions durante a
-   cópia, copia branches e tags (sem *force*), confere as tags e recria as Releases. Sem `--repo`,
-   leva os repositórios da plataforma; repita `--repo` para escolher.
+   cópia, copia branches e tags (sem *force*), confere as tags e recria as Releases. Com
+   `--todos`, leva todos os repositórios não arquivados da org antiga, plataforma e produtos
+   (ele mostra qual é qual e copia a plataforma primeiro); sem `--todos`, só a plataforma, e
+   `--repo` escolhe. Com `--copiar-imagens`, copia também as imagens que estão implantadas
+   (os digests dos overlays, aplicação e `-banco`) para `<registry novo>/<repositório>/<ID>`,
+   com o **mesmo digest**: o cluster novo roda o que já rodava, sem build. As assinaturas não vão
+   (são da org antiga); a próxima promoção usa um build novo, assinado na org nova.
 
     ```bash
-    scripts/migrar-repos.sh --org acme --from acme-sandbox --repo loja --repo pagamentos
-    scripts/migrar-repos.sh --org acme --from acme-sandbox --repo loja --repo pagamentos --apply
+    scripts/migrar-repos.sh --org acme --from acme-sandbox --todos --copiar-imagens
+    scripts/migrar-repos.sh --org acme --from acme-sandbox --todos --copiar-imagens --apply
     ```
+
+    **Congele a org antiga** entre a cópia e o merge dos PRs do passo 4: sem merge, promoção nem
+    bump lá. O que entrar depois da cópia não vai.
 
     Antes de copiar, ele confere e lista como pendência:
 
+    - PRs abertos (os de promoção e candidata do Hermes: faça o merge ou feche antes; PRs não
+      vão com a cópia), issues com etiqueta `hermes*`, environments com regras ou secrets
+      próprios, histórico de deployments (as métricas DORA recomeçam), alertas de segurança,
+      webhooks, deploy keys e GitHub Pages;
+    - a versão do engine de cada repositório: antes da v0.43.4 ela quebra com engine privado, e
+      antes da v0.44.0 a imagem tem o nome antigo (o passo 4 resolve as duas);
     - repositório não público numa org Free;
     - `overlays/prod` sem digest (repositórios criados pelo `hermes novo` até a v0.43.1). Apague
       o overlay: a primeira promoção para produção o cria de novo, já com o digest;
@@ -72,12 +86,15 @@ flowchart LR
 
 4. **Troque as referências à org antiga.** Com o ruleset no lugar, o script abre em cada
    repositório o PR `chore: referências da org acme`: callers (`uses:`), `engine.repo`, registry,
-   `CODEOWNERS`, aprovadores no formato `org*time` e o endereço do site. `CHANGELOG.md` e ADRs ficam
-   como estão (são histórico). O que sobrar citando a org antiga aparece como pendência, para
-   revisar no próprio PR.
+   `CODEOWNERS`, aprovadores no formato `org*time` e o endereço do site. Ele também fixa a versão
+   do engine (`--engine-ref`, padrão: a tag mais nova) em todos os callers e no `engine.ref`, e
+   aponta os overlays para o registry novo com o mesmo digest: o `name` fica e a imagem nova vai
+   em `newName`, como a promoção do Hermes faz. `CHANGELOG.md`, ADRs e candidatas ficam como
+   estão (são histórico). O que sobrar citando a org antiga aparece como pendência, para revisar
+   no próprio PR.
 
     ```bash
-    scripts/migrar-repos.sh --org acme --from acme-sandbox --repo loja --trocar-refs --apply
+    scripts/migrar-repos.sh --org acme --from acme-sandbox --todos --trocar-refs --apply
     ```
 
 5. **Faça o merge dos PRs** pela fila (`gh pr merge N`, sem `--squash`: com fila de merge, o `gh`
