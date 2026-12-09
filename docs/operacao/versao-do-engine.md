@@ -42,6 +42,19 @@ repositório atrasado para.
 5. Suba o `engine.ref` do `hermes-org.yml` e rode `hermes setup org acme --config hermes-org.yml --apply`.
 6. Só então use os campos novos na org.
 
+### Subindo para a v0.46.0
+
+Os callers **não mudam**: só a versão. A novidade é o `hermes setup org` que não apaga nem
+sobrescreve o que não criou (útil numa org que já está em uso, veja
+[Configurar a org](configurar-org.md#org-nova-que-ja-esta-em-uso)).
+
+| O que muda | O que fazer |
+|---|---|
+| Arquivos do `.github` sempre por PR; arquivo que o Hermes não gerou vira `pendente` | Nada. Faça o merge do PR `hermes/governanca` quando ele aparecer |
+| Revisores e espera dos environments `hermes-governanca`/`hermes-entrega` ficam (com aviso); só sai regra de branch do Hermes | Nada. Se o aviso aparecer, um admin tira os revisores |
+| `governanca.ruleset_org` no `hermes-org.yml` (padrão `true`) | Só se a org quiser proteger o `.github` do jeito dela: `false`, depois que todos os repositórios estiverem na v0.46.0 |
+| Simulação e resumo da governança com antes → depois | Nada |
+
 ### Subindo para a v0.45.0
 
 Os callers **não mudam**: só a versão. A novidade é a fila de merge por repositório

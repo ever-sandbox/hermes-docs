@@ -92,7 +92,7 @@ O caminho até produção está em [Do merge à produção](ate-producao.md#onde
 Com o CLI instalado, você vê na sua máquina o que o Hermes vai testar:
 
 ```bash
-uv tool install git+https://github.com/acme/hermes-engine@hermes/v0.45.0
+uv tool install git+https://github.com/acme/hermes-engine@hermes/v0.46.0
 hermes plan --base origin/main --why    # quais targets entram e por quê
 hermes doctor                           # confere o repositório
 ```
