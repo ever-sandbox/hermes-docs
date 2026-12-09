@@ -50,7 +50,7 @@ alvos:
       caminho: /health
 
 engine:
-  ref: hermes/v0.44.0
+  ref: hermes/v0.45.0
 
 modo_dev:                     # opcional; só vale se a org permitir
   expira: 2027-02-28
@@ -69,6 +69,7 @@ modo_dev:                     # opcional; só vale se a org permitir
 | `engine` | objeto | sim | Versão fixa do engine |
 | `notificacoes` | objeto ou nulo | não | Avisos no Teams deste repositório. Veja [abaixo](#notificacoesteams) |
 | `modo_dev` | objeto ou nulo | não | [Modo desenvolvimento](../guias/modo-dev.md) só deste repositório. Veja [abaixo](#modo_dev) (desde a `hermes/v0.27.0`) |
+| `fila_de_merge` | bool | não | Fila de merge deste repositório no ruleset `hermes-main`: `true` liga, `false` desliga. Ausente: a da org (`governanca.fila_de_merge`). Vale na próxima governança da org (todo dia, ou o workflow `hermes-governanca` do `.github` à mão), se a org deixar (`governanca.fila_de_merge_no_repo`). Desde a v0.45.0, [ADR 0040]({hermes_github}/hermes-engine/blob/main/docs/adr/0040-fila-de-merge-por-repositorio.md) |
 | `trunk` | objeto ou nulo | não | Garantias trunk-based deste repositório (`TBD001` a `TBD003`). Veja [abaixo](#trunk) (desde a v0.41.0) |
 | `banco` | objeto ou nulo | não | Migrações de banco (Liquibase) deste repositório. Veja [abaixo](#banco) (desde a v0.42.0) |
 
@@ -323,7 +324,7 @@ campo**, e `alvos` ajusta um target. Passo a passo em
 | Campo | Valores | Padrão | O que faz |
 |---|---|---|---|
 | `ferramenta` | `liquibase` | `liquibase` | Ferramenta de migração. Só o Liquibase, por enquanto |
-| `imagem_base` | imagem OCI | herda da org (sem ela, `DB006`) | O `FROM` da imagem de migração de cada target, `<registry>/<repositório>/<target>-banco`. Ex.: `ghcr.io/acme/hermes-liquibase:0.44.0` |
+| `imagem_base` | imagem OCI | herda da org (sem ela, `DB006`) | O `FROM` da imagem de migração de cada target, `<registry>/<repositório>/<target>-banco`. Ex.: `ghcr.io/acme/hermes-liquibase:0.45.0` |
 | `modo` | `aplicar`, `plano`, `desligado` | `plano` | `aplicar`: o Job do Argo CD roda o `liquibase update` antes da aplicação. `plano`: só mostra no log o SQL que rodaria, sem tocar no banco. `desligado`: sem Job e sem imagem de migração |
 | `regras` | `warn`, `block`, `desligado` | herda da org (`warn`) | Rigor de [`DB001` a `DB005`](regras.md#banco-de-dados) no PR |
 | `contextos` | ambiente → texto | todos | O `--contexts` do Liquibase em cada ambiente (ex.: `{dev: dev, prod: prod}`) |

@@ -49,6 +49,7 @@ O pedido é um JSON (ou YAML) no contrato `schemas/hermes-novo.schema.json` do e
 | `alvos[].porta` | Porta HTTP do contêiner, 1024 a 65535 (padrão 8080) |
 | `seguranca.nivel` | `bronze` (padrão), `silver` ou `gold`. `wood` não é oferecido para repositório novo. Veja [Níveis e gates](niveis-e-gates.md) |
 | `seguranca.modo` | `warn` (padrão) ou `block`. Segredos bloqueiam sempre |
+| `fila_de_merge` | Opcional: `true` ou `false`, gravado no `hermes.yml` do repositório. Ausente: a fila da org. Dá para trocar depois no `hermes.yml` (desde a v0.45.0) |
 | `pedido_por` | Login do GitHub de quem pediu. No pedido por issue, o Hermes troca pelo autor da issue |
 
 IDs repetidos (inclusive entre um target direto `loja-api` e o subtarget `api` do bounded context
@@ -95,7 +96,7 @@ a org permitir em `governanca.permitir_pat`):
    da org não permitir vira aviso, e a governança tenta de novo;
 4. abre no `<org>/.github` (branch `hermes/novo-<nome>`) o PR que acrescenta o repositório a
    `governanca.repositorios`, sem mexer no resto do arquivo. O merge desse PR liga o ruleset
-   `hermes-main` com o check **Hermes CI**, a fila de merge e os environments;
+   `hermes-main` com o check **Hermes CI**, a fila de merge (a do `hermes.yml`, senão a da org) e os environments;
 5. avisa, no plano e no corpo do PR de governança, os times do `CODEOWNERS` que ainda não existem;
 6. com `--issue`, comenta na issue o link do repositório, o do PR de governança e os próximos
    passos.
