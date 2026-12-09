@@ -123,4 +123,4 @@ flowchart LR
   passa a exigir a mesma confiança que a `main`.
 
 Detalhes e o porquê de cada regra:
-[ADR 0026](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0026-linha-de-manutencao.md).
+[ADR 0026]({hermes_github}/hermes-engine/blob/main/docs/adr/0026-linha-de-manutencao.md).

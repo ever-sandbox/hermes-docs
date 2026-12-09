@@ -6,7 +6,7 @@ merge. Não existe `develop`: tudo sai da `main` e volta para ela.
 Curta quer dizer **até 3 dias** e PR de **até 400 linhas** (os padrões). O Hermes
 avisa quando passa disso (`TBD001` e `TBD002`) e quando você abre um PR com a `main` vermelha
 (`TBD003`). Trabalho maior entra aos poucos, atrás de uma
-[feature flag](https://ever-sandbox.github.io/hermes-docs/guias/feature-flags/).
+[feature flag](../../guias/feature-flags/).
 
 ```mermaid
 flowchart LR

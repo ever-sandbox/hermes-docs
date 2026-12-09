@@ -1,7 +1,7 @@
 # CLI hermes
 
 O CLI `hermes` é o engine. Os workflows só chamam estes comandos. A referência canônica é
-[`docs/referencia/cli.md`](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/referencia/cli.md)
+[`docs/referencia/cli.md`]({hermes_github}/hermes-engine/blob/main/docs/referencia/cli.md)
 no engine; as flags abaixo vêm do código (`src/hermes/entrypoints/`).
 
 ```bash
@@ -251,7 +251,7 @@ na `main`:
 | Merge de um rollback | Suspende a cadeia até o próximo build e roda o smoke dos targets que voltaram (desde a v0.33.0; falha só avisa) |
 | Merge de promoção ou rollback com [`implantacao.confirmar`](hermes-yml.md#cicloimplantacao) | **Antes** do smoke, do próximo passo e da Release, espera o GitHub Deployment `success` que o CD posta (consulta a cada 15 s, até `prazo_minutos` contados do merge). Sem ele: `DPL001`, sai com 1 e nada segue, sem rollback automático (desde a v0.35.0) |
 
-Desde a v0.33.0 ([ADR 0028](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0028-entrega-reconciliada.md)), tudo é calculado da **ponta da
+Desde a v0.33.0 ([ADR 0028]({hermes_github}/hermes-engine/blob/main/docs/adr/0028-entrega-reconciliada.md)), tudo é calculado da **ponta da
 `main` na hora da entrega**:
 
 - o PR novo leva os targets do que ele substitui; o que sai aparece em **Fora deste PR**, com o motivo;
@@ -265,7 +265,7 @@ Desde a v0.33.0 ([ADR 0028](https://github.com/ever-sandbox/hermes-engine/blob/m
 Grava `smoke` e `delivery` no relatório. Se o smoke não puder rodar (infraestrutura), nada é
 promovido e sai com 4.
 
-Desde a v0.40.0 ([ADR 0034](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0034-promocao-legivel.md)):
+Desde a v0.40.0 ([ADR 0034]({hermes_github}/hermes-engine/blob/main/docs/adr/0034-promocao-legivel.md)):
 
 - **Títulos.** O começo não muda (`hermes: promover <env> (<sha7>)`,
   `hermes: candidata <N> para <env> (<sha7>)`); o fim ganha a etapa e as versões:
@@ -595,7 +595,7 @@ hermes politicas auditar --org ORG --catalogo catalogo.yml --regras DIR --saida 
                          [--historico DIR] [--opa container|local] [--apenas-coletar]
 ```
 
-Desde a `hermes/v0.28.0` ([ADR 0023](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0023-politicas-da-org.md)).
+Desde a `hermes/v0.28.0` ([ADR 0023]({hermes_github}/hermes-engine/blob/main/docs/adr/0023-politicas-da-org.md)).
 Requer `GH_TOKEN`, com leitura da org (de um owner, para ver permissões e pacotes). Só faz
 chamadas `GET`: não muda nada na org. Grava o retrato da org em `<saida>/estado.json`, entrega
 catálogo e estado ao OPA e grava o resultado em `<saida>/conformidade.json`, com a proveniência (desde
@@ -606,7 +606,7 @@ conformes por domínio, se a coleta ficou incompleta e até quando o relatório 
 |---|---|---|
 | `--org` | obrigatório | Org do GitHub auditada |
 | `--catalogo` | obrigatório | O `catalogo.yml` com a política e os parâmetros da org |
-| `--regras` | obrigatório | Pasta `policy/` do [`hermes-politicas`](https://github.com/ever-sandbox/hermes-politicas) (checagens em Rego) |
+| `--regras` | obrigatório | Pasta `policy/` do [`hermes-politicas`]({hermes_github}/hermes-politicas) (checagens em Rego) |
 | `--saida` | obrigatório | Onde gravar os JSON |
 | `--opa` | `container` | `container`: OPA de uma imagem fixada por digest, via Dagger. `local`: o `opa` (1.x) do `PATH` |
 | `--historico` | — | Guarda também uma cópia datada em `DIR/<org>/`. Pasta privada (desde a v0.33.0) |

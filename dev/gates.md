@@ -88,10 +88,10 @@ Regras:
   valem**: só o waiver.
 
 Hoje podem ser dispensados os gates `test`, `sast`, `vulnerability` (HIGH), `sca` e `sbom`.
-Passo a passo em [Pedir um waiver](https://ever-sandbox.github.io/hermes-docs/guias/waivers/).
+Passo a passo em [Pedir um waiver](../../guias/waivers/).
 
 ## Segredo no código
 
 `SEC001` não se dispensa. Tire o segredo do código e **revogue a credencial**: depois do push, ela
 já vazou, mesmo que você apague o commit. Veja
-[Segredo vazado](https://ever-sandbox.github.io/hermes-docs/operacao/segredo-vazado/).
+[Segredo vazado](../../operacao/segredo-vazado/).

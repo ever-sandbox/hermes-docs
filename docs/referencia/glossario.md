@@ -86,7 +86,7 @@ uma candidata aberta antes do congelamento. A cadeia para ali; não pula para o 
 seguinte. Desde a v0.23.0, um PR já aberto que muda o ambiente congelado também reprova
 (regra `ENV001`); só o [rollback](#rollback) do Hermes passa. Serve, por exemplo, para segurar
 produção durante uma data crítica. Veja a
-[ADR 0016](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0016-squash-congelamento-e-docs.md).
+[ADR 0016]({hermes_github}/hermes-engine/blob/main/docs/adr/0016-squash-congelamento-e-docs.md).
 
 ## Aprovador
 
@@ -271,7 +271,7 @@ A parte entre parênteses na mensagem de commit: `feat(loja-api): ...`. No Herme
 O que cada ambiente deveria ter, calculado da `main` na hora da entrega: o que falta no primeiro ambiente
 e o que difere entre um ambiente e o anterior. Por isso um push que falhou não se perde e uma execução
 antiga não desfaz a nova. Desde a v0.33.0
-([ADR 0028](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0028-entrega-reconciliada.md)).
+([ADR 0028]({hermes_github}/hermes-engine/blob/main/docs/adr/0028-entrega-reconciliada.md)).
 
 ## Etapa
 
@@ -392,7 +392,7 @@ O visual comum de tudo o que o Hermes escreve no GitHub (desde a v0.22.0): cabe�
 "Hermes · <título>" e a organização; alertas coloridos do GitHub; tabelas; detalhes recolhidos;
 e rodapé com a versão, a execução e a documentação. O nome da organização, o ícone e o link da
 documentação vêm do bloco `identidade` do [hermes-org.yml](#hermes-orgyml). Veja a
-[ADR 0017](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0017-identidade-visual-nos-prs.md).
+[ADR 0017]({hermes_github}/hermes-engine/blob/main/docs/adr/0017-identidade-visual-nos-prs.md).
 
 ## Imagem
 
@@ -477,7 +477,7 @@ O **OPA** (Open Policy Agent) é uma ferramenta aberta que avalia regras; **Rego
 dessas regras. As checagens da [política da organização](#politica-da-organizacao) são escritas em
 Rego no repositório `hermes-politicas`, fora do Hermes. Por isso qualquer ferramenta, ou você no
 terminal, avalia as mesmas regras com `opa eval`. Veja a
-[ADR 0023](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0023-politicas-da-org.md).
+[ADR 0023]({hermes_github}/hermes-engine/blob/main/docs/adr/0023-politicas-da-org.md).
 
 ## Overlay
 

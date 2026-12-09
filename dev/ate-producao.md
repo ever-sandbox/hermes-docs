@@ -68,7 +68,7 @@ ACME · PR #210 · commit a1b2c3d
 
 No terminal, `hermes ambientes` mostra a versão de cada target em cada ambiente e, com um token
 do GitHub, os PRs que esperam alguém. Veja
-[`hermes ambientes`](https://ever-sandbox.github.io/hermes-docs/referencia/cli/#hermes-ambientes).
+[`hermes ambientes`](../../referencia/cli/#hermes-ambientes).
 
 ## A versão do seu target
 
@@ -108,8 +108,8 @@ próprios.
 
 | Situação | O que fazer |
 |---|---|
-| A versão nova quebrou | Peça um **rollback**: o Hermes abre um PR que volta para a imagem anterior. Veja [Fazer rollback](https://ever-sandbox.github.io/hermes-docs/guias/rollback/) |
-| Precisa corrigir produção já, sem esperar o ciclo | **Hotfix**: um PR de correção que vai direto para produção, com aprovação. Veja [Corrigir produção com hotfix](https://ever-sandbox.github.io/hermes-docs/guias/hotfix/) |
+| A versão nova quebrou | Peça um **rollback**: o Hermes abre um PR que volta para a imagem anterior. Veja [Fazer rollback](../../guias/rollback/) |
+| Precisa corrigir produção já, sem esperar o ciclo | **Hotfix**: um PR de correção que vai direto para produção, com aprovação. Veja [Corrigir produção com hotfix](../../guias/hotfix/) |
 
 Os detalhes de cada etapa estão em
-[O ciclo do Hermes](https://ever-sandbox.github.io/hermes-docs/comece-aqui/o-ciclo/).
+[O ciclo do Hermes](../../comece-aqui/o-ciclo/).

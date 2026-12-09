@@ -1,6 +1,6 @@
 # Ler o portal
 
-O [hermes-portal](https://github.com/ever-sandbox/hermes-portal) é um site que mostra, num lugar
+O [hermes-portal]({hermes_github}/hermes-portal) é um site que mostra, num lugar
 só, o que está acontecendo nos repositórios do Hermes: o que está em cada ambiente, o que está
 esperando alguém e por que um PR ficou vermelho.
 
@@ -167,7 +167,7 @@ Para ver dados reais, defina antes de subir:
   um portal anterior ignora os relatórios da v0.33.0.
 
 Todas as variáveis estão no
-[README do portal](https://github.com/ever-sandbox/hermes-portal/blob/main/README.md).
+[README do portal]({hermes_github}/hermes-portal/blob/main/README.md).
 
 ## Como saber que deu certo
 

@@ -5,7 +5,7 @@ a governança dos repositórios. Fica no repositório `<org>/.github` e é publi
 `hermes setup org`. Nenhum nome de org fica no código do engine: tudo que é específico da org
 mora aqui.
 
-- Schema: [`schemas/hermes-org.schema.json`](https://github.com/ever-sandbox/hermes-engine/blob/main/schemas/hermes-org.schema.json)
+- Schema: [`schemas/hermes-org.schema.json`]({hermes_github}/hermes-engine/blob/main/schemas/hermes-org.schema.json)
 - No CI, o engine lê `hermes-org.yml` do repositório `<org>/.github`. Localmente, passe `--org`.
 
 ## Exemplo
@@ -246,7 +246,7 @@ novo: só depois que **todos** os repositórios usarem a v0.41.0 ou mais nova.
 
 O modo desenvolvimento suspende a regra. O padrão vale mesmo sem escrever o campo. Detalhes em
 [Aprovar uma produção](../guias/aprovar-producao.md#quatro-olhos-quem-conta) e na
-[ADR 0030](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0030-quem-pode-aprovar.md).
+[ADR 0030]({hermes_github}/hermes-engine/blob/main/docs/adr/0030-quem-pode-aprovar.md).
 
 ## O que `hermes setup org` aplica
 
@@ -277,7 +277,7 @@ próxima execução.
 
 Desde a v0.22.0, todo texto que o Hermes escreve no GitHub (PRs de promoção, candidata,
 produção e rollback, o aviso de PR substituído, o resumo do job e o comentário do relatório)
-tem o mesmo visual ([ADR 0017](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0017-identidade-visual-nos-prs.md)):
+tem o mesmo visual ([ADR 0017]({hermes_github}/hermes-engine/blob/main/docs/adr/0017-identidade-visual-nos-prs.md)):
 
 - **cabeçalho:** ícone, "Hermes · <título>" e, logo abaixo, o nome da organização;
 - **alertas do GitHub** (`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`) para o

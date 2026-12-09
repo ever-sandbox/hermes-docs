@@ -111,4 +111,4 @@ flowchart LR
 | `QUA003` | Falta a aprovação, ou aprovou quem não conta | Peça a outro aprovador de produção |
 | Erro de clone raso | O histórico do Git está cortado | `git fetch --unshallow` |
 
-O porquê: [ADR 0028](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0028-entrega-reconciliada.md).
+O porquê: [ADR 0028]({hermes_github}/hermes-engine/blob/main/docs/adr/0028-entrega-reconciliada.md).

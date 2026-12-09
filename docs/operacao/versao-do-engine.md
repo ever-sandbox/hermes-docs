@@ -89,7 +89,7 @@ Para voltar à v0.41.0, reverta o PR da atualização. Antes, tire do `hermes-or
 Nenhuma configuração obrigatória. Os callers **não mudam**: só a versão (a tag no `uses:`, o
 `engine-ref` e o `engine.ref` do `hermes.yml`). Atualize os repositórios e o `engine.ref` da org
 na ordem de sempre. A novidade são as **garantias trunk-based e as métricas DORA**
-([ADR 0035](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0035-garantias-trunk-based.md)).
+([ADR 0035]({hermes_github}/hermes-engine/blob/main/docs/adr/0035-garantias-trunk-based.md)).
 O que muda:
 
 | O que muda | O que fazer |
@@ -109,7 +109,7 @@ Para voltar à v0.40.0, reverta o PR da atualização inteiro, como sempre. Ante
 Nenhuma configuração nova. Os callers **não mudam**: só a versão (a tag no `uses:`, o `engine-ref`
 e o `engine.ref` do `hermes.yml`). Atualize os repositórios e o `engine.ref` da org na ordem de
 sempre. A novidade é a **promoção legível, com os 5 PRs**
-([ADR 0034](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0034-promocao-legivel.md)).
+([ADR 0034]({hermes_github}/hermes-engine/blob/main/docs/adr/0034-promocao-legivel.md)).
 O que muda:
 
 | O que muda | O que fazer |
@@ -127,7 +127,7 @@ já escritos ficam nos PRs, mas param de ser atualizados.
 Nenhuma configuração nova. Os callers **não mudam**: só a versão (a tag no `uses:`, o `engine-ref`
 e o `engine.ref` do `hermes.yml`). Atualize os repositórios e o `engine.ref` da org na ordem de
 sempre. A regra nova é **versão é conteúdo, imagem é digest**
-([ADR 0033](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0033-versao-e-conteudo.md)).
+([ADR 0033]({hermes_github}/hermes-engine/blob/main/docs/adr/0033-versao-e-conteudo.md)).
 O que muda:
 
 | O que muda | O que fazer |
@@ -148,7 +148,7 @@ baixar o engine. Pule também a v0.38.1: no nível `wood`, o push da `main` não
 
 | O que muda | O que fazer |
 |---|---|
-| Cada gate roda no seu job (`hermes / Política`, `hermes / Segredos`, `hermes / Build e testes`...), com resumo, log inteiro e anotações na linha do arquivo. O job `plano e gates` não existe mais ([ADR 0032](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0032-um-job-por-gate.md)) | Nada. O check obrigatório continua `Hermes CI`. Se alguma automação sua esperava o job `plano e gates` ou o artefato só dele, use o artefato `hermes-report` (mesmo contrato). Veja [Hermes CI vermelho](../guias/diagnosticar-hermes-ci.md) |
+| Cada gate roda no seu job (`hermes / Política`, `hermes / Segredos`, `hermes / Build e testes`...), com resumo, log inteiro e anotações na linha do arquivo. O job `plano e gates` não existe mais ([ADR 0032]({hermes_github}/hermes-engine/blob/main/docs/adr/0032-um-job-por-gate.md)) | Nada. O check obrigatório continua `Hermes CI`. Se alguma automação sua esperava o job `plano e gates` ou o artefato só dele, use o artefato `hermes-report` (mesmo contrato). Veja [Hermes CI vermelho](../guias/diagnosticar-hermes-ci.md) |
 | O status `Hermes CI` diz o gate e a regra (`1 gate falhou: Segredos (SEC001)`) e fica *pending* quando só falta aprovação (PRD001, ACE001, HOT006, GOV010) | Nada: o merge continua bloqueado até o `success` |
 | Mais jobs por execução: cada um sobe o próprio Dagger (cerca de 30 a 60 s a mais por job, em paralelo) | Se a org usa runner próprio ou tem limite de minutos, acompanhe o consumo na primeira semana |
 
@@ -351,7 +351,7 @@ continua existindo, mas **não roda mais sozinho**, nem antes da tag: demorava c
 por versão e atrasava as correções
 ([ADR 0036](../explicacao/adrs.md), adendo de 09/12/2026). Agora ele só roda por disparo
 manual, para investigar um defeito. Detalhes:
-[E2E do engine](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/referencia/e2e.md).
+[E2E do engine]({hermes_github}/hermes-engine/blob/main/docs/referencia/e2e.md).
 
 ### A versão do engine é que está ruim
 

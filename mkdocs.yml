@@ -11,6 +11,16 @@ edit_uri: edit/main/docs/
 docs_dir: docs
 copyright: Documentação do Hermes. Exemplos com a org fictícia acme.
 
+# Endereços da org (hooks/org.py): as páginas escrevem {hermes_github}/hermes-engine/... e
+# {hermes_site}/... Trocar de org = mudar estas duas linhas, site_url e repo_url (e os do
+# mkdocs.site.yml e mkdocs.dev.yml).
+extra:
+  hermes_github: https://github.com/ever-sandbox
+  hermes_site: https://ever-sandbox.github.io/hermes-docs
+
+hooks:
+  - hooks/org.py
+
 theme:
   # O techdocs-core zera theme.palette; as cores da marca ficam em docs/stylesheets/extra.css.
   name: material

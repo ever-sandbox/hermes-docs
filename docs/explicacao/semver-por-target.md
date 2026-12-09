@@ -60,7 +60,7 @@ target na raiz, desde a v0.20.5):
     muda a imagem, então gera versão nova. `feat:` continua subindo MINOR, e `!` ou
     `BREAKING CHANGE` continuam subindo MAJOR. Só a documentação do target fica de fora (a mesma
     lista do parágrafo acima). Até a v0.38, `chore:`, `ci:` e parecidos não subiam nada. Veja o
-    [ADR 0033](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0033-versao-e-conteudo.md).
+    [ADR 0033]({hermes_github}/hermes-engine/blob/main/docs/adr/0033-versao-e-conteudo.md).
 
 **3. Sem tag nenhuma.** O target parte de `0.0.0` e nunca fica abaixo de `0.1.0`. Um repositório
 sem tags tem todos os targets em `0.1.0`.
@@ -261,4 +261,4 @@ bloqueia**: a versão final aparece no Release depois de produção. Passo a pas
 - [Os padrões da plataforma](../comece-aqui/padroes.md) (Conventional Commits)
 - [Candidata e aceite](candidata-e-aceite.md)
 - [Referência de tags](../referencia/tags.md)
-- ADR: [0013](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0013-semver-por-target.md)
+- ADR: [0013]({hermes_github}/hermes-engine/blob/main/docs/adr/0013-semver-por-target.md)

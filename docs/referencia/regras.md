@@ -4,7 +4,7 @@ Todo achado do Hermes tem um ID (duas a quatro letras e três números, como `DB
 `TBD003`), uma severidade, uma mensagem e um **como corrigir**. Cada regra tem a sua seção nesta
 página, com o endereço `#<id em minúsculas>`: o comentário do Hermes no PR leva direto para
 `regras/#tbd003`, por exemplo. Este catálogo espelha o
-[catálogo canônico do engine](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/referencia/regras.md).
+[catálogo canônico do engine]({hermes_github}/hermes-engine/blob/main/docs/referencia/regras.md).
 
 - **Severidade:** `block` bloqueia (respeitando o modo do gate), `warn` avisa, `info` informa.
   `block/warn` depende do modo (`seguranca.modo`).
@@ -176,7 +176,7 @@ Há uma aprovação pendente e o aprovador é um **time**, mas o CI não tem com
 
 ## Trunk-based
 
-Desde a v0.41.0 ([ADR 0035](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0035-garantias-trunk-based.md)).
+Desde a v0.41.0 ([ADR 0035]({hermes_github}/hermes-engine/blob/main/docs/adr/0035-garantias-trunk-based.md)).
 Rodam no job Política, só no evento `pull_request` (não na fila de merge). Começam em `warn`; a
 org liga `block` no bloco [`trunk`](hermes-org-yml.md#trunk). Só em PR para a branch padrão: um PR
 empilhado sobre outra branch é avaliado quando chega à `main`, e os PRs para `release/*` ficam

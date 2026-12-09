@@ -85,16 +85,16 @@ regras:
 ```
 
 O exemplo completo (catálogo, estado e relatório) está em
-[`hermes-politicas/exemplos/acme`](https://github.com/ever-sandbox/hermes-politicas/tree/main/exemplos/acme).
+[`hermes-politicas/exemplos/acme`]({hermes_github}/hermes-politicas/tree/main/exemplos/acme).
 
 ## Por que as regras ficam fora do Hermes (OPA e Rego)
 
 As checagens não estão no código do Hermes. Elas ficam no repositório
-[`hermes-politicas`](https://github.com/ever-sandbox/hermes-politicas), escritas em
+[`hermes-politicas`]({hermes_github}/hermes-politicas), escritas em
 [Rego](https://www.openpolicyagent.org/docs/latest/policy-language/), a linguagem do
 [OPA (Open Policy Agent)](https://www.openpolicyagent.org/), uma ferramenta aberta e muito usada
 para avaliar regras. A decisão está na
-[ADR 0023](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0023-politicas-da-org.md).
+[ADR 0023]({hermes_github}/hermes-engine/blob/main/docs/adr/0023-politicas-da-org.md).
 
 Isso traz três vantagens:
 
@@ -118,7 +118,7 @@ Isso traz três vantagens:
 Toda regra começa em `modo: {atual: auditar}`. A ideia é **auditar por pelo menos 30 dias**: ver o
 que está fora, corrigir com calma e combinar exceções. Depois, a regra que estiver pronta passa para
 `impor`, e quem aplica a configuração na org é o **Terraform** (provider `integrations/github`), na
-pasta [`terraform/`](https://github.com/ever-sandbox/hermes-politicas/tree/main/terraform) do
+pasta [`terraform/`]({hermes_github}/hermes-politicas/tree/main/terraform) do
 `hermes-politicas`, com um módulo por regra.
 
 ```mermaid
@@ -137,7 +137,7 @@ flowchart LR
 | Só auditoria | Regras que o GitHub não impõe ou que são por repositório (nomes, arquivos) |
 
 !!! warning "Antes do primeiro `apply`"
-    Leia o [README do Terraform](https://github.com/ever-sandbox/hermes-politicas/blob/main/terraform/README.md):
+    Leia o [README do Terraform]({hermes_github}/hermes-politicas/blob/main/terraform/README.md):
     quais regras têm módulo, o que precisa do plano do GitHub, onde guardar o state e como voltar
     atrás. O tfvars, o state e o catálogo reais ficam fora dos repositórios públicos. O Hermes e o
     CI **nunca** rodam `apply`.
@@ -161,7 +161,7 @@ flowchart LR
 1. Baixe as regras:
 
     ```sh
-    git clone https://github.com/ever-sandbox/hermes-politicas.git
+    git clone {hermes_github}/hermes-politicas.git
     ```
 
 2. Escreva o catálogo da sua org numa pasta **fora** de qualquer repositório público. O jeito
@@ -339,7 +339,7 @@ Uma regra com `checagem: null` fica sempre `a_verificar`. Para automatizar:
 3. Rode a auditoria de novo.
 
 O passo a passo completo (formato dos achados, auxiliares, testes e `make tudo`) está no
-[README do `hermes-politicas`](https://github.com/ever-sandbox/hermes-politicas#como-adicionar-uma-checagem).
+[README do `hermes-politicas`]({hermes_github}/hermes-politicas#como-adicionar-uma-checagem).
 O Hermes não muda: ele encontra a checagem pelo nome.
 
 ## Problemas comuns

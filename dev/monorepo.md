@@ -112,4 +112,4 @@ O resto da pasta do target conta, inclusive o `README.md`.
 Crie a pasta no lugar certo, com o arquivo da stack, o `Dockerfile` e a base do Kustomize em
 `infra/kubernetes/kustomize/<ID>/base/`. Sem essa base, o `Hermes CI` bloqueia com `CFG012`. O
 passo a passo está em
-[Adicionar um target](https://ever-sandbox.github.io/hermes-docs/guias/adicionar-target/).
+[Adicionar um target](../../guias/adicionar-target/).

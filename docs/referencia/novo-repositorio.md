@@ -5,7 +5,7 @@ padrão de monorepo ou como single repo (um target na raiz, ID `root`). É o mot
 "Criar monorepo" e "Criar single repo" do portal (desde a v0.43.0,
 [ADR 0038](../explicacao/adrs.md)). O passo a passo para quem pede está em
 [Criar um repositório](../guias/criar-repositorio.md). A referência canônica é
-[`docs/referencia/novo.md`](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/referencia/novo.md)
+[`docs/referencia/novo.md`]({hermes_github}/hermes-engine/blob/main/docs/referencia/novo.md)
 no engine.
 
 ## O pedido (`hermes-novo.schema.json`)

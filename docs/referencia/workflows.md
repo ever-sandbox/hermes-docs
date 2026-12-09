@@ -184,7 +184,7 @@ job pulado conta como aprovado no GitHub; por isso o job final roda sempre e dec
 Se o status nunca for publicado, o merge fica bloqueado. Desde a v0.32.0, ele só é publicado em
 eventos avaliados contra a branch padrão (ou uma linha de manutenção ligada): um PR empilhado sobre
 outra branch roda os gates, mas só ganha o `Hermes CI` quando você muda a base para a `main`. Veja o
-[ADR 0006](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0006-status-hermes-ci.md).
+[ADR 0006]({hermes_github}/hermes-engine/blob/main/docs/adr/0006-status-hermes-ci.md).
 
 Desde a v0.40.0, a descrição do status diz o gate e a regra que falharam:
 
@@ -194,4 +194,4 @@ Desde a v0.40.0, a descrição do status diz o gate e a regra que falharam:
 | `failure` | `infraestrutura, rode de novo: 1 gate falhou: Vulnerabilidades (INF001)` | Uma ferramenta não conseguiu rodar; não é o código do PR |
 | `pending` | `aguardando aprovação (PRD001); nada a corrigir` | O único motivo é esperar alguém (`PRD001`, `ACE001`, `HOT006`, `GOV010`). O merge continua bloqueado: o ruleset exige `success` |
 
-Veja o [ADR 0032](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0032-um-job-por-gate.md).
+Veja o [ADR 0032]({hermes_github}/hermes-engine/blob/main/docs/adr/0032-um-job-por-gate.md).

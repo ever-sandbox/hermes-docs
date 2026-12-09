@@ -131,7 +131,7 @@ aprovado por um aprovador de produção. Não muda nem some depois do merge (`QU
 | `motivo` | Por que pode voltar (20 a 500 caracteres) |
 
 Veja [Liberar um digest em quarentena](../guias/liberar-quarentena.md). Schema:
-[`hermes-quarentena.schema.json`](https://github.com/ever-sandbox/hermes-engine/blob/main/schemas/hermes-quarentena.schema.json).
+[`hermes-quarentena.schema.json`]({hermes_github}/hermes-engine/blob/main/schemas/hermes-quarentena.schema.json).
 
 ## PRs do Hermes
 
