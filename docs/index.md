@@ -99,7 +99,7 @@ produção é exatamente o que foi testado em dev e homolog.
 
 </div>
 
-### A trilha de quem está chegando
+### O roteiro de quem está chegando
 
 Se você é novo no Hermes, faça só isto antes do primeiro PR:
 
@@ -120,7 +120,8 @@ Se você é novo no Hermes, faça só isto antes do primeiro PR:
 !!! tip "Abrir o portal da sua org"
     O portal do Hermes mostra, num lugar só, o que roda em cada ambiente, as execuções e quem
     aprovou. O endereço é da sua org: pergunte ao time de plataforma. Como ler o portal:
-    [Ler o portal](guias/ler-portal.md).
+    [Ler o portal](guias/ler-portal.md). Ainda não tem repositório? Peça um pelo portal:
+    [Criar um repositório](guias/criar-repositorio.md).
 
 Depois disso, use as outras seções conforme a necessidade:
 
@@ -143,7 +144,7 @@ Você não precisa disto no dia a dia, mas ajuda a entender o que aparece no Git
 | Repositório | O que é |
 |---|---|
 | [`hermes-engine`](https://github.com/ever-sandbox/hermes-engine) | O CLI `hermes`, as regras, os workflows reutilizáveis e os templates |
-| [`hermes-portal`](https://github.com/ever-sandbox/hermes-portal) | Portal somente leitura: relatórios, ambientes, candidatas e versões |
+| [`hermes-portal`](https://github.com/ever-sandbox/hermes-portal) | Portal: relatórios, ambientes, candidatas e versões. Só escreve para disparar uma promoção e para abrir o pedido de um repositório novo |
 | `hermes-docs` (este) | Esta documentação |
 | [`hermes-politicas`](https://github.com/ever-sandbox/hermes-politicas) | As políticas de uso do GitHub em Rego e Terraform |
 | `<org>/.github` | Guarda o `hermes-org.yml`, a política da org |

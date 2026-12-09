@@ -3,7 +3,7 @@
 O fluxo é sempre o mesmo: uma branch curta, um PR, o `Hermes CI` verde, a revisão de um colega e o
 merge. Não existe `develop`: tudo sai da `main` e volta para ela.
 
-Curta quer dizer **até 3 dias** e PR de **até 400 linhas** (os padrões). Desde a v0.41.0, o Hermes
+Curta quer dizer **até 3 dias** e PR de **até 400 linhas** (os padrões). O Hermes
 avisa quando passa disso (`TBD001` e `TBD002`) e quando você abre um PR com a `main` vermelha
 (`TBD003`). Trabalho maior entra aos poucos, atrás de uma
 [feature flag](https://ever-sandbox.github.io/hermes-docs/guias/feature-flags/).
@@ -33,7 +33,7 @@ git switch -c feat/cupom-desconto
 ## 2. Escreva o título do PR no padrão
 
 O merge é sempre **squash**: o título do PR vira a mensagem do commit na `main`. E é dessa mensagem
-que sai a **versão** do serviço. Por isso o título é cobrado (`CMT001`).
+que sai a **versão** do target. Por isso o título é cobrado (`CMT001`).
 
 ```text
 <tipo>(<ID do target>): <o que mudou>
@@ -44,8 +44,8 @@ que sai a **versão** do serviço. Por isso o título é cobrado (`CMT001`).
 | `feat` | Algo novo para quem usa | `1.5.0` |
 | `fix` | Correção de defeito | `1.4.1` |
 | `feat!` ou `fix!` | Quebra quem usa (campo removido, rota mudou) | `2.0.0` |
-| `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `style`, `revert` | O resto | `1.4.1`, se mudou arquivo do serviço |
-| `docs` | Só a documentação do serviço (`docs/`, `mkdocs.yml`) | não muda |
+| `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `style`, `revert` | O resto | `1.4.1`, se mudou arquivo do target |
+| `docs` | Só a documentação do target (`docs/`, `mkdocs.yml`) | não muda |
 
 Exemplos:
 

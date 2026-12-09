@@ -105,7 +105,7 @@ flowchart LR
 |---|---|---|
 | `QUA001` | O PR traz um digest (ou o mesmo código) rejeitado | Promova um build corrigido ou libere o digest |
 | `QUA002` `precisa de um PR só dela` | Há outro arquivo no PR | Deixe só arquivos novos de `.hermes/quarentena/` |
-| `QUA002` `não corresponde a um digest em quarentena` | Digest, ambiente, alvo ou commit errado, ou já liberado | Copie de `hermes quarentena` |
+| `QUA002` `não corresponde a um digest em quarentena` | Digest, ambiente, target ou commit errado, ou já liberado | Copie de `hermes quarentena` |
 | `QUA002` `liberação que já existe não muda nem some` | Você editou ou apagou uma liberação antiga | Desfaça; crie um arquivo novo |
 | `QUA002` `inválida (...)` | Digest ou commit curto, motivo curto, campo a mais | Siga o exemplo do passo 2 |
 | `QUA003` | Falta a aprovação, ou aprovou quem não conta | Peça a outro aprovador de produção |

@@ -95,7 +95,7 @@ já rodou**, e apague coisas só na versão seguinte (expandir e contrair).
 ### 2. Quebra-vidro: a porta de emergência
 
 Se o **próprio Hermes** cair e uma correção não puder esperar, um time pequeno de emergência pode
-entrar na `main` sem PR. Todo uso abre uma issue de pós-morte, com prazo de 4 horas para voltar ao
+entrar na `main` sem PR. Todo uso abre uma issue de pós-mortem, com prazo de 4 horas para voltar ao
 normal e 48 horas para explicar o que houve. Veja [Quebra-vidro](guias/quebra-vidro.md).
 
 ### 3. Versões novas do Hermes chegam por PR, em anéis

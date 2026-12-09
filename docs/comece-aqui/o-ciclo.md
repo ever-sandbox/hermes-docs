@@ -7,7 +7,7 @@ liberada em produção. Para cada etapa você vê:
 - **quem age** (você, o Hermes, um revisor, o QA ou um aprovador);
 - **o que aparece no GitHub.**
 
-Os exemplos usam o serviço `loja-api` e os ambientes padrão `dev`, `homolog` e `prod`.
+Os exemplos usam o target `loja-api` e os ambientes padrão `dev`, `homolog` e `prod`.
 
 ## O ciclo em uma imagem
 
@@ -77,7 +77,7 @@ sequenceDiagram
 
 ## Onde está a minha mudança?
 
-Desde a v0.40.0. Do seu PR até produção são **5 PRs**, sempre na mesma ordem. Cada PR é uma
+Do seu PR até produção são **5 PRs**, sempre na mesma ordem. Cada PR é uma
 **etapa**:
 
 ```mermaid
@@ -117,7 +117,7 @@ ACME · PR #210 · commit a1b2c3d
   Próximo passo: merge manual do PR #212 (qualquer pessoa com acesso
   de escrita).
 ─────────────────────────────────────────────
-Hermes v0.40.0 · ACME · execução · documentação · atualizado pelo
+Hermes vX.Y.Z · ACME · execução · documentação · atualizado pelo
 Hermes a cada etapa da entrega
 ```
 
@@ -125,7 +125,7 @@ Como ler:
 
 - **✅** a etapa já tem a sua mudança; **⏳** a etapa que espera alguém agora; **○** ainda não
   chegou lá.
-- **Versão:** a versão de cada serviço que você mudou, no ambiente mais adiantado que já tem a
+- **Versão:** a versão de cada target que você mudou, no ambiente mais adiantado que já tem a
   mudança. `—` quer dizer que ela ainda não chegou a nenhum ambiente.
 - **Próximo passo:** o número do PR e quem precisa agir.
 
@@ -142,7 +142,7 @@ O comentário só aparece quando:
 
 - o seu PR entrou por **squash** com `(#N)` no fim do título do commit (o GitHub põe isso
   sozinho no squash);
-- o seu PR mudou um serviço **com imagem** (que tem `Dockerfile`). Uma mudança só de
+- o seu PR mudou um target **com imagem** (que tem `Dockerfile`). Uma mudança só de
   documentação ou de configuração não gera imagem, então não tem caminho.
 
 O comentário nunca segura a entrega. Se o Hermes não consegue escrevê-lo, ele só deixa um aviso
@@ -160,7 +160,7 @@ hermes: promover homolog (a1b2c3d) · etapa 3/5 · loja-api 1.3.2 → 1.4.0
 |---|---|
 | `hermes: promover homolog (a1b2c3d)` | O que o PR faz e o commit que o disparou. Este começo não muda |
 | `etapa 3/5` | Em que ponto do caminho ele está |
-| `loja-api 1.3.2 → 1.4.0` | A versão que o ambiente tem hoje e a que vai entrar. Com mais de dois serviços, aparecem os dois primeiros e `+N` |
+| `loja-api 1.3.2 → 1.4.0` | A versão que o ambiente tem hoje e a que vai entrar. Com mais de dois targets, aparecem os dois primeiros e `+N` |
 
 A candidata e a produção seguem o mesmo jeito:
 
@@ -195,7 +195,7 @@ alguém** só aparece com um token do GitHub (`GITHUB_TOKEN` ou `HERMES_TOKEN`).
 
 Este é o ponto mais importante do ciclo. Leia com calma.
 
-**A imagem do seu serviço é construída uma única vez**, logo depois do merge na `main`. Depois
+**A imagem do seu target é construída uma única vez**, logo depois do merge na `main`. Depois
 disso, **ninguém a reconstrói**. A mesma imagem, com o mesmo digest (a "impressão digital"),
 passa por `dev`, `homolog` e `prod`.
 
@@ -217,7 +217,7 @@ flowchart LR
 | Merge do PR de prod | `v1.4.0` | "Esta é a versão 1.4.0, liberada em produção" |
 
 Para uma pessoa, só duas etiquetas importam: `v1.4.0-rc.3` (candidata) e `v1.4.0` (liberada).
-Desde a v0.40.0, o Hermes não grava mais `1.4.0-build...` nem `rc.3` sozinho.
+O Hermes não grava mais `1.4.0-build...` nem `rc.3` sozinho.
 
 Três regras resumem tudo:
 
@@ -249,17 +249,17 @@ Como fazer: [Seu primeiro dia](primeiro-dia.md).
 ### 2. O Hermes CI verifica
 
 - **Quem age:** o Hermes, sozinho.
-- **O que acontece:** o Hermes descobre quais serviços a sua mudança afeta, roda os testes
+- **O que acontece:** o Hermes descobre quais targets a sua mudança afeta, roda os testes
   deles e as verificações de segurança do nível do repositório. Depois **constrói a imagem**
-  de cada serviço afetado que tem `Dockerfile`, **sem publicar**: nada vai para o registry. É só
+  de cada target afetado que tem `Dockerfile`, **sem publicar**: nada vai para o registry. É só
   para ter certeza de que o `Dockerfile` funciona antes do merge. Também confere se o **título
   do PR** segue Conventional Commits (regra `CMT001`) e calcula a versão prevista de cada
-  serviço.
+  target.
 - **O que você vê:** o check **`Hermes CI`** verde ou vermelho e um **comentário do Hermes**
   no PR, atualizado a cada push, com o veredito, cada bloqueio com o **como corrigir**, os
   gates e a versão prevista. O mesmo conteúdo está no resumo do job (botão **Details**). Veja
   [como ler o comentário](../guias/diagnosticar-hermes-ci.md#como-ler-o-comentario-do-hermes-no-seu-pr).
-  Desde a v0.40.0, cada gate roda no seu próprio job, visível na lista de checks do PR
+  Cada gate roda no seu próprio job, visível na lista de checks do PR
   (`hermes / Segredos`, por exemplo), com o log inteiro dele.
 - **O que me bloqueia:** check vermelho. Veja
   [Hermes CI vermelho](../guias/diagnosticar-hermes-ci.md): onde clicar, que vermelho é e qual
@@ -267,7 +267,7 @@ Como fazer: [Seu primeiro dia](primeiro-dia.md).
   basta editar o título do PR: o check roda de novo sozinho. Se for o `BLD001`, o build da
   imagem quebrou: veja [como reproduzir](../guias/diagnosticar-hermes-ci.md#bld001-o-build-da-imagem-falhou).
 
-!!! note "Build sem publicar (desde a v0.26.0)"
+!!! note "Build sem publicar"
     No comentário do Hermes, o gate aparece como **Build da imagem (sem publicar)**. Ele usa o
     mesmo `Dockerfile` e os mesmos parâmetros do build da `main`. A diferença: no PR a imagem é
     descartada; na `main` ela é publicada, etiquetada e assinada. O PR fica um pouco mais lento
@@ -287,20 +287,19 @@ Como fazer: [Seu primeiro dia](primeiro-dia.md).
 - **O que acontece:** o PR entra na `main` como um commit só (squash). A mensagem desse
   commit é o **título do PR** seguido da **descrição do PR**, e é dela que sai a versão. Os
   commits intermediários da branch não entram.
-- **O que você vê:** o PR como **Merged** e uma execução nova na aba **Actions**. Desde a
-  v0.40.0, se o PR mudou um serviço com imagem, aparece nele o comentário
+- **O que você vê:** o PR como **Merged** e uma execução nova na aba **Actions**. Se o PR mudou um target com imagem, aparece nele o comentário
   [Caminho até produção](#o-comentario-caminho-ate-producao), atualizado a cada etapa.
 
 ### 4. Build único da imagem
 
 - **Quem age:** o Hermes, sozinho.
-- **O que acontece:** o Hermes roda os testes de novo e constrói a imagem de cada serviço
+- **O que acontece:** o Hermes roda os testes de novo e constrói a imagem de cada target
   afetado. A imagem é assinada, para provar que saiu do pipeline oficial.
 - **Cache por conteúdo:** antes de construir, o Hermes calcula uma "impressão digital" dos
-  arquivos do serviço. Se já existe uma imagem com esse mesmo conteúdo, ele **reaproveita** a
+  arquivos do target. Se já existe uma imagem com esse mesmo conteúdo, ele **reaproveita** a
   imagem pronta. Por isso, uma mudança só de configuração (`hermes.yml`, `infra/`,
   `.github/`) ou só de documentação (o `docs/`, o `mkdocs.yml` e o `catalog-info.yaml`, na
-  raiz ou no topo da pasta de qualquer serviço) não gera imagem nova nem versão nova.
+  raiz ou no topo da pasta de qualquer target) não gera imagem nova nem versão nova.
 - **O que você vê:** a execução na aba **Actions**, com o resumo do build.
 
 Saiba mais: [Cache por conteúdo](../explicacao/cache-por-conteudo.md).
@@ -323,7 +322,7 @@ Saiba mais: [Cache por conteúdo](../explicacao/cache-por-conteudo.md).
 Depois do merge, a ferramenta de deploy do cluster (por exemplo, Argo CD) aplica a mudança. O
 Hermes só muda o arquivo no Git.
 
-!!! tip "Esperar o cluster aplicar (desde a v0.35.0)"
+!!! tip "Esperar o cluster aplicar"
     Com `implantacao.confirmar: true` no `hermes.yml`, o Hermes espera o Argo CD avisar que aplicou
     (um GitHub Deployment `success`) antes do smoke e do próximo PR. Sem o aviso no prazo, ele para
     com `DPL001`. Veja [Como o Hermes sabe que o cluster aplicou](../explicacao/promocao-por-pr.md#como-o-hermes-sabe-que-o-cluster-aplicou).
@@ -351,7 +350,7 @@ Hermes só muda o arquivo no Git.
 - **O que você vê:** o PR esperando merge. A descrição do PR tem o cabeçalho do Hermes, o
   aviso **Promoção manual. Faça o merge para promover.**, a linha
   **Caminho (etapa 3/5):** `código ✅ → dev ✅ → homolog ⏳ → candidata ○ → prod ○`, o
-  ambiente, a origem (`promoção de dev`) e a tabela de serviços, versões (`1.3.2 → 1.4.0`) e
+  ambiente, a origem (`promoção de dev`) e a tabela de targets, versões (`1.3.2 → 1.4.0`) e
   digests. No fim, a seção **O que acontece** diz quem aprova, o que vem depois do merge e como
   voltar atrás:
 
@@ -373,18 +372,18 @@ de `homolog`.
   direto. Ele tira a foto congelada do que está em `homolog` e abre o PR
   `hermes: candidata 3 para prod (a1b2c3d) · etapa 4/5 · loja-api 1.3.2 → 1.4.0`, com o arquivo
   `infra/releases/candidata-3.yaml`.
-  - A candidata só lista os serviços cuja imagem é diferente da que está em `prod`.
+  - A candidata só lista os targets cuja imagem é diferente da que está em `prod`.
   - As imagens ganham a etiqueta `v1.4.0-rc.3`.
 - **O que me bloqueia:** o achado `ACE001` deixa o `Hermes CI` vermelho até alguém que pode
-  aceitar aprovar o PR (desde a v0.40.0, pendente, amarelo, com `aguardando aprovação`: nada a
+  aceitar aprovar o PR (pendente, amarelo, com `aguardando aprovação`: nada a
   corrigir, mas o merge continua travado). **O autor do PR não conta**, nem quem
   [participou da mudança](../guias/aprovar-producao.md#quatro-olhos-quem-conta).
 - **Como avançar:** o QA valida em `homolog`, clica em **Approve** na revisão e faz o merge.
 - **Uma caixa que pode aparecer:** **"Versão já liberada (REL003)"**. Quer dizer que a versão do
-  serviço já tem tag em outro commit. Desde a v0.40.0, o Hermes compara o conteúdo. Se é o
+  target já tem tag em outro commit. O Hermes compara o conteúdo. Se é o
   **mesmo** (a imagem só foi reconstruída), a caixa diz que ele vai como imagem reconstruída da
   mesma versão, sem tag nem Release novos. Se é **outro**, vem o aviso `REL003`: na liberação, o
-  serviço recebe a **próxima versão livre** (por exemplo `1.4.1`). Nenhum dos dois bloqueia
+  target recebe a **próxima versão livre** (por exemplo `1.4.1`). Nenhum dos dois bloqueia
   ([o que fazer](../guias/diagnosticar-hermes-ci.md#rel003-a-versao-ja-foi-liberada)).
 
 A descrição do PR da candidata diz tudo o que o QA precisa: em que etapa ela está, o caminho
@@ -393,7 +392,7 @@ que vai entrar) e, no fim, **O que acontece**: quem aceita, o que vem depois do 
 reprovar. No Markdown, ela fica assim (no GitHub, aparece formatada):
 
 ```markdown
-<h3><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.40.0/assets/hermes-icon.png" width="26" height="26" align="top" alt="Hermes"> Hermes · Candidata 3 para prod</h3>
+<h3><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/vX.Y.Z/assets/hermes-icon.png" width="26" height="26" align="top" alt="Hermes"> Hermes · Candidata 3 para prod</h3>
 <sub><b>ACME</b> · foto congelada do que vai para produção</sub>
 
 > [!IMPORTANT]
@@ -434,7 +433,7 @@ ghcr.io/acme/loja-api@sha256:e6209169297c7e74f184bab25c881fa46f381f244199499b304
 | Para voltar atrás | feche o PR para reprovar: nada muda em `prod` |
 
 ---
-<sub><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.40.0/assets/hermes-icon.png" width="14" height="14" align="top" alt="Hermes"> Hermes v0.40.0 · ACME · <a href="https://github.com/acme/loja/actions/runs/123456789">execução</a> · <a href="https://docs.acme.example.com/hermes/">documentação</a> · aberto automaticamente: não edite os arquivos deste PR à mão</sub>
+<sub><img src="https://raw.githubusercontent.com/acme/hermes-engine/hermes/vX.Y.Z/assets/hermes-icon.png" width="14" height="14" align="top" alt="Hermes"> Hermes vX.Y.Z · ACME · <a href="https://github.com/acme/loja/actions/runs/123456789">execução</a> · <a href="https://docs.acme.example.com/hermes/">documentação</a> · aberto automaticamente: não edite os arquivos deste PR à mão</sub>
 ```
 
 O cabeçalho mostra que é o Hermes e de qual organização. A caixa **IMPORTANT** diz o que se
@@ -462,15 +461,15 @@ Saiba mais: [Candidata e aceite](../explicacao/candidata-e-aceite.md).
 
 | Regra | O que exige |
 |---|---|
-| `PRD001` | Aprovação de um aprovador permitido que não seja o autor |
+| `PRD001` | Aprovação de um aprovador permitido, exceto quem abriu o PR |
 | `REL002` | Toda imagem nova em `prod` precisa estar numa candidata aceita |
 
 - **Como avançar:** peça a aprovação. O `Hermes CI` é reavaliado sozinho depois da revisão.
   Verde, faça o merge.
 - **O que você vê:** a descrição do PR traz a caixa **IMPORTANT** "Produção. O `Hermes CI` só
-  passa com a aprovação de um aprovador permitido que não seja o autor", a linha
+  passa com a aprovação de um aprovador permitido, exceto quem abriu o PR", a linha
   **Caminho (etapa 5/5)**, uma linha com o ambiente, a candidata e quem deu o aceite (em qual
-  PR), a tabela de imagens e a seção **O que acontece**: quem aprova (nunca o autor do PR), que
+  PR), a tabela de imagens e a seção **O que acontece**: quem aprova (qualquer aprovador, exceto quem abriu o PR), que
   depois do merge o Hermes grava a tag de versão e o Release, e que para voltar atrás é o
   workflow **hermes-rollback** para `prod`.
 
@@ -486,14 +485,14 @@ Como aprovar: [Aprovar uma produção](../guias/aprovar-producao.md).
 ### 11. Liberação (tag e GitHub Release)
 
 - **Quem age:** o Hermes, sozinho, logo depois do merge do PR de prod.
-- **O que acontece:** para cada serviço da candidata, o Hermes grava:
-  - a tag Git `loja-api/v1.4.0`, no commit do build (num repositório com um serviço só na
+- **O que acontece:** para cada target da candidata, o Hermes grava:
+  - a tag Git `loja-api/v1.4.0`, no commit do build (num repositório com um target só na
     raiz, a tag é `v1.4.0`);
   - a etiqueta `v1.4.0` na imagem, no mesmo digest;
   - um **GitHub Release** `loja-api v1.4.0`, com as notas desde a versão anterior, separadas em
     quebras, novidades e correções.
-- **O que você vê:** a versão nova na página **Releases** do repositório. Desde a v0.40.0, um
-  serviço que chegou com o aviso `REL003` (outro conteúdo com a mesma versão) ganha a **próxima
+- **O que você vê:** a versão nova na página **Releases** do repositório. Um
+  target que chegou com o aviso `REL003` (outro conteúdo com a mesma versão) ganha a **próxima
   versão livre**, por exemplo `loja-api/v1.4.1`, e as notas dizem que a `1.4.0` já era de outro
   conteúdo. Uma imagem só reconstruída, com o mesmo conteúdo, não ganha tag nem Release novos:
   a versão continua a mesma.
@@ -501,7 +500,7 @@ Como aprovar: [Aprovar uma produção](../guias/aprovar-producao.md).
 !!! note "De onde vem o número da versão"
     O Hermes calcula a versão a partir das mensagens dos commits da `main`, que são os títulos
     e as descrições dos PRs: `feat` sobe a versão do meio, `fix` sobe a última, `!` ou `BREAKING CHANGE` sobe a
-    primeira. Desde a v0.40.0, qualquer outro commit que muda arquivo do serviço (um `chore:`, por
+    primeira. Qualquer outro commit que muda arquivo do target (um `chore:`, por
     exemplo) também sobe a última. Por isso o título do PR segue o padrão (e o `CMT001` cobra). Veja [SemVer por target](../explicacao/semver-por-target.md).
 
 ## Os estados de uma imagem
@@ -568,7 +567,7 @@ O que o Hermes faz:
    **último digest não rejeitado**, tirado do histórico do próprio arquivo no Git. Nada é reconstruído.
 2. **Não** abre a etapa seguinte para o que falhou. A imagem quebrada para ali.
 
-Desde a v0.34.0, só entra no smoke (e no rollback) o que **a promoção mudou**. Se outro target do
+Só entra no smoke (e no rollback) o que **a promoção mudou**. Se outro target do
 ambiente está instável por outro motivo, ele não é revertido junto.
 
 Quem faz o merge do rollback:
@@ -578,7 +577,7 @@ Quem faz o merge do rollback:
 - **Produção:** precisa da aprovação de outra pessoa, como qualquer PR de prod.
 
 Depois do merge de um rollback, a cadeia **fica parada até o próximo build**. A correção vem
-num PR novo e segue o ciclo desde o começo. Desde a v0.33.0, a imagem que saiu fica em
+num PR novo e segue o ciclo desde o começo. A imagem que saiu fica em
 [quarentena](../guias/liberar-quarentena.md) naquele ambiente, e o smoke confere os targets que
 voltaram.
 
@@ -594,7 +593,7 @@ caso, peça o rollback manual:
 
 1. No GitHub, vá em **Actions → hermes-rollback → Run workflow**.
 2. Informe o ambiente (por exemplo, `prod`) e o motivo. `target` e `digest` são opcionais: sem
-   `target`, voltam os targets da **última promoção** do ambiente; `*` volta todos (desde a v0.34.0).
+   `target`, voltam os targets da **última promoção** do ambiente; `*` volta todos.
 3. O Hermes abre o PR `hermes: rollback prod (<sha7>)`, com o motivo no corpo.
 4. Revise e faça o merge. Em `prod`, a aprovação de outra pessoa (não quem pediu) continua obrigatória, e a
    imagem de destino precisa ter estado numa candidata aceita.
@@ -609,7 +608,7 @@ Passo a passo completo: [Fazer rollback](../guias/rollback.md).
 
 ## Correção urgente: hotfix
 
-Desde a `hermes/v0.26.0`, uma correção urgente pode pular `homolog`, a candidata e o aceite.
+Uma correção urgente pode pular `homolog`, a candidata e o aceite.
 Primeiro, tire o problema do ar com o rollback. Depois, se a correção não pode esperar:
 
 1. Um declarante abre um PR da branch `hotfix/<nome>`, com título
@@ -641,7 +640,7 @@ O time precisa ter ligado o hotfix no `hermes.yml` antes. Passo a passo completo
 
 ## Quanto tempo, quem e o que eu vejo no GitHub
 
-Os tempos dependem do tamanho dos testes do seu serviço e da agenda das pessoas. A tabela dá
+Os tempos dependem do tamanho dos testes do seu target e da agenda das pessoas. A tabela dá
 uma ideia da ordem de grandeza.
 
 | Etapa | Quanto tempo | Quem | O que eu vejo no GitHub |
@@ -701,16 +700,16 @@ produção e até o rollback. Lendo o histórico, você vê a história completa
 | Situação | O que acontece | O que eu faço |
 |---|---|---|
 | Dois merges seguidos na `main` | Cada build abre o seu PR de dev. O PR mais novo substitui o anterior ainda aberto e leva os targets dele | Nada |
-| O push anterior falhou e não chegou a dev | O próximo push leva também o que faltou (desde a v0.33.0) | Nada, ou reexecute o run |
+| O push anterior falhou e não chegou a dev | O próximo push leva também o que faltou | Nada, ou reexecute o run |
 | `QUA001` | O digest foi rejeitado por um rollback | Corrija num build novo ou [libere o digest](../guias/liberar-quarentena.md) |
 | Candidata nova enquanto a anterior está aberta | A anterior é fechada com `hermes:substituido` e um comentário "Hermes · PR substituído" que aponta o PR novo | O QA testa a nova |
 | O QA encontrou um problema na candidata | Feche o PR da candidata (é a reprovação) | Corrija num PR novo |
-| Ambiente congelado (`entrega.pausar` no `hermes.yml`) | O Hermes não abre promoção, candidata nem PR de prod para esse ambiente, nem para uma candidata aberta antes do congelamento. A cadeia para ali: não pula para o ambiente seguinte. Desde a v0.23.0, um PR já aberto que muda o ambiente reprova com `ENV001`; só o rollback do Hermes passa | Espere o time descongelar |
+| Ambiente congelado (`entrega.pausar` no `hermes.yml`) | O Hermes não abre promoção, candidata nem PR de prod para esse ambiente, nem para uma candidata aberta antes do congelamento. A cadeia para ali: não pula para o ambiente seguinte. Um PR já aberto que muda o ambiente reprova com `ENV001`; só o rollback do Hermes passa | Espere o time descongelar |
 | `CMT001` no seu PR | O título do PR não segue Conventional Commits | Edite o título; o check roda de novo |
 | `BLD001` no seu PR | O build da imagem (sem publicar) quebrou: `Dockerfile` errado, arquivo que não existe, imagem base errada | Rode `docker build -f <target>/Dockerfile .` na raiz do repo, corrija e faça push |
 | Produção quebrada e a correção não pode esperar | O ciclo normal leva horas ou dias até `prod` | Rollback primeiro; depois, se preciso, [hotfix](../guias/hotfix.md) |
 | Smoke falhou | PR de rollback aberto, cadeia parada | Corrija num PR novo |
-| `DPL001` depois de um merge de promoção | Com a confirmação da implantação ligada, o cluster não avisou que aplicou (ou avisou que falhou). Nada segue e nada volta sozinho (desde a v0.35.0) | Veja [Hermes CI vermelho](../guias/diagnosticar-hermes-ci.md#dpl001-a-implantacao-nao-foi-confirmada) |
+| `DPL001` depois de um merge de promoção | Com a confirmação da implantação ligada, o cluster não avisou que aplicou (ou avisou que falhou). Nada segue e nada volta sozinho | Veja [Hermes CI vermelho](../guias/diagnosticar-hermes-ci.md#dpl001-a-implantacao-nao-foi-confirmada) |
 
 ## Próximos passos
 

@@ -4,10 +4,52 @@ As palavras que aparecem no Hermes, explicadas sem jargão e em ordem alfabétic
 palavra usa outra do glossário, ela tem link. Para ver as regras em ação, leia
 [os padrões da plataforma](../comece-aqui/padroes.md).
 
+## Termos oficiais {#termos-oficiais}
+
+O Hermes aparece em vários lugares: o portal, o comentário do PR, os avisos do Teams, o CLI e esta
+documentação. Para a mesma coisa ter o mesmo nome em todos eles, estes são os termos oficiais. A
+lista também está em `tools/termos.json`, e o CI da documentação reprova as variantes da coluna
+"Evite" quando aparecem fora de código.
+
+| Termo oficial | Para quê | Evite |
+|---|---|---|
+| [target](#target) | Parte do repositório que se constrói, testa e implanta sozinha | "alvo" no texto (só em nomes de campo: `alvos`, `<alvo>`); "serviço" como sinônimo de target |
+| [onda](#onda) | Grupo de targets do plano que roda junto | "wave" (só no campo `waves`) |
+| [etapa](#etapa) | Cada passo do caminho até produção | "onda" para esses passos |
+| [caminho até produção](#caminho-ate-producao) | O trajeto de uma mudança, do merge até produção | "trilha", "esteira" |
+| [cadeia de promoção](#promocao) | O mecanismo que abre um PR de promoção depois do outro (explicação e referência) | — |
+| [waiver](#waiver) | Exceção escrita a um gate ou regra, com dono e prazo. O verbo é **dispensar**: "dispensado por waiver" | "isenção"; "dispensa" como nome do pedido ou do arquivo |
+| [Hermes CI](#hermes-ci) verde ou vermelho | O resultado do check obrigatório | "aprovado" ou "reprovado" para o CI |
+| [aprovação](#aprovador) | A revisão de uma pessoa no PR (*Approve*) | "aprovado" para dizer que o CI passou |
+| merge | Entrar o PR na branch: "faça o merge" | — |
+| [candidata](#candidata) (rc) | O pacote congelado que vai para produção | "release candidate", fora da explicação da sigla `rc` |
+| [aceite](#aceite-uat) | O "pode ir" de QA ou do negócio na candidata | "homologação" para o aceite (homolog é um ambiente) |
+| [versão liberada](#liberacao) | Versão que chegou a produção, com tag e Release | — |
+| exceto quem abriu o PR | Quem não pode aprovar o próprio PR ([quatro olhos](#quatro-olhos)) | "o autor não conta", "nunca o autor", "que não seja o autor" |
+| [pós-mortem](#pos-mortem) | A análise depois de um incidente, hotfix ou quebra-vidro | "pós-morte" (só no nome da etiqueta do engine) |
+| regra | O ID de um achado (`CFG001`, `TBD003`) | "código" para o ID |
+| código de saída | O número de 0 a 4 com que um comando termina | — |
+
+**Por que estes termos.** Cada um é o que o engine e o portal já usam mais, para que nenhuma
+superfície tenha de mudar de nome:
+
+- **target**, e não alvo: o portal e os títulos dos PRs dizem target; "alvo" ficou só nos nomes
+  de campo do `hermes.yml` (`alvos`), que são contrato e não mudam.
+- **waiver**, e não dispensa: o arquivo é `.hermes/waivers.yml` e o engine diz waiver em todas as
+  mensagens. "Dispensar" fica como verbo, que é como o PR mostra ("dispensado por waiver").
+- **onda**, e não etapa, para a ordem dos targets: a revisão sugeria "etapa", mas "etapa" já é o
+  nome oficial dos passos do caminho até produção (`· etapa 3/5 ·` no título dos PRs). Usar a
+  mesma palavra para as duas coisas confundiria.
+- **caminho até produção** para o trajeto que a pessoa acompanha (é o nome do comentário no PR);
+  "cadeia de promoção" continua como o nome do mecanismo, que é como o engine o chama no log
+  (`cadeia de promoção suspensa`).
+- **pós-mortem**: é a forma do dicionário. A etiqueta "pós-morte" do engine é um identificador e
+  fica como está.
+
 ## Aceite (UAT)
 
 A aprovação do PR da [candidata](#candidata) por alguém da lista `aceite` do ambiente de
-produção (ou de `aprovadores`, se `aceite` estiver vazia). O autor do PR não conta, nem quem participou
+produção (ou de `aprovadores`, se `aceite` estiver vazia), exceto quem abriu o PR e quem participou
 da mudança ([quatro olhos](#quatro-olhos)). Sem aceite,
 a regra `ACE001` trava. É o "ok, testei e pode ir" de quem representa o negócio.
 
@@ -26,8 +68,15 @@ Desde a `hermes/v0.28.0`.
 
 ## Alvo
 
-O mesmo que [target](#target). Os arquivos do Hermes usam a palavra em português (`alvos`,
-`<alvo>`).
+O mesmo que [target](#target), o termo oficial. A palavra em português aparece só em nomes de
+campo e de pasta dos arquivos do Hermes (`alvos`, `<alvo>`); no texto, use target.
+
+## Ambiente
+
+Um lugar onde o software roda: `dev`, `homolog`, `prod`. No Hermes, um ambiente não é um
+servidor nem uma branch: é uma pasta no Git,
+`infra/kubernetes/kustomize/<alvo>/overlays/<ambiente>/`, que diz qual [digest](#digest) roda
+ali. A ordem dos ambientes fica em `ciclo.ambientes` do [hermes.yml](#hermesyml).
 
 ## Ambiente congelado
 
@@ -38,13 +87,6 @@ seguinte. Desde a v0.23.0, um PR já aberto que muda o ambiente congelado també
 (regra `ENV001`); só o [rollback](#rollback) do Hermes passa. Serve, por exemplo, para segurar
 produção durante uma data crítica. Veja a
 [ADR 0016](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0016-squash-congelamento-e-docs.md).
-
-## Ambiente
-
-Um lugar onde o software roda: `dev`, `homolog`, `prod`. No Hermes, um ambiente não é um
-servidor nem uma branch: é uma pasta no Git,
-`infra/kubernetes/kustomize/<alvo>/overlays/<ambiente>/`, que diz qual [digest](#digest) roda
-ali. A ordem dos ambientes fica em `ciclo.ambientes` do [hermes.yml](#hermesyml).
 
 ## Aprovador
 
@@ -154,18 +196,18 @@ Um resultado que aparece no PR (verde, vermelho ou amarelo). O Hermes publica v�
 O arquivo `.github/CODEOWNERS` diz qual time revisa cada pasta. O GitHub pede a revisão dessas
 pessoas automaticamente quando o PR mexe na pasta delas.
 
-## Compliance
-
-O gate que confere se o repositório segue as regras do próprio Hermes: contratos válidos,
-overlays só com digest, aprovações de produção, waivers dentro do prazo. **Trava sempre**, em
-qualquer nível e modo.
-
 ## Comentário do Hermes
 
 O comentário que o Hermes deixa no seu PR a cada execução do CI (desde a v0.22.0), sempre o
 mesmo, atualizado: veredito, bloqueios com "como corrigir", avisos, gates e, recolhidos, plano,
 versões e informações. Nunca muda o resultado do check e não aparece em PR de fork. Veja
 [como ler o comentário](../guias/diagnosticar-hermes-ci.md#como-ler-o-comentario-do-hermes-no-seu-pr).
+
+## Compliance
+
+O gate que confere se o repositório segue as regras do próprio Hermes: contratos válidos,
+overlays só com digest, aprovações de produção, waivers dentro do prazo. **Trava sempre**, em
+qualquer nível e modo.
 
 ## Conformidade (conformidade.json)
 
@@ -183,18 +225,18 @@ O padrão de mensagem de commit `<tipo>(<escopo>): <descrição>`, por exemplo
 `BREAKING CHANGE` sobe MAJOR. Desde a v0.21.0, o **título do PR** precisa seguir esse padrão
 (regra `CMT001`), porque ele vira a primeira linha do commit do [squash](#squash).
 
+## Dagger
+
+A ferramenta que o Hermes usa para rodar build, testes e verificações dentro de contêineres. Por
+causa dele, o mesmo comando roda igual no seu computador e no CI. Você não precisa instalar o
+SDK de cada linguagem para reproduzir uma falha.
+
 ## DEV001
 
 O aviso que aparece em **toda** execução do Hermes enquanto o
 [modo desenvolvimento](#modo-desenvolvimento) está ligado, na org ou só no repositório (aí o
 texto diz "DESTE REPOSITÓRIO"). Não trava nada: só lembra que a etiqueta `hermes:aprovado` está
 valendo como aprovação. Some quando o modo é desligado ou expira.
-
-## Dagger
-
-A ferramenta que o Hermes usa para rodar build, testes e verificações dentro de contêineres. Por
-causa dele, o mesmo comando roda igual no seu computador e no CI. Você não precisa instalar o
-SDK de cada linguagem para reproduzir uma falha.
 
 ## Digest
 
@@ -219,6 +261,11 @@ GitHub Actions só dispara e mostra o resultado. Cada repositório usa uma vers�
 O cadastro de um ambiente nas configurações do repositório no GitHub. O Hermes cria um para cada
 ambiente do `hermes.yml`, com o mesmo nome (`dev`, `homolog`, `prod`).
 
+## Escopo
+
+A parte entre parênteses na mensagem de commit: `feat(loja-api): ...`. No Hermes, o escopo é o
+[ID do target](#id-do-target) afetado. Vários targets vão separados por vírgula.
+
 ## Estado desejado
 
 O que cada ambiente deveria ter, calculado da `main` na hora da entrega: o que falta no primeiro ambiente
@@ -226,10 +273,11 @@ e o que difere entre um ambiente e o anterior. Por isso um push que falhou não 
 antiga não desfaz a nova. Desde a v0.33.0
 ([ADR 0028](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0028-entrega-reconciliada.md)).
 
-## Escopo
+## Etapa
 
-A parte entre parênteses na mensagem de commit: `feat(loja-api): ...`. No Hermes, o escopo é o
-[ID do target](#id-do-target) afetado. Vários targets vão separados por vírgula.
+Cada passo do [caminho até produção](#caminho-ate-producao): código, dev, homolog, candidata e
+prod, um PR cada. Os PRs do Hermes trazem a etapa no título (`· etapa 3/5 ·`). Não confundir
+com [onda](#onda), que é a ordem dos targets dentro de uma execução.
 
 ## Feature flag
 
@@ -294,15 +342,7 @@ Desde a v0.40.0, cada gate roda num job próprio (`hermes / Segredos`, `hermes /
 que aparece na lista de checks do PR, mas o merge depende só do `Hermes CI`. A descrição dele diz o
 gate e a regra que falharam (`1 gate falhou: Segredos (SEC001)`) e fica amarela (pendente), não
 vermelha, quando só falta uma aprovação. Veja
-[Entendendo o vermelho do Hermes](../guias/entender-o-vermelho.md).
-
-## HERMES_PAT
-
-O secret da org com o token pessoal que o Hermes usa como **reserva** para abrir PRs, criar tags e
-Releases, quando não há token de [GitHub App](#github-app). A org pode proibi-lo com
-`governanca.permitir_pat: false` (desde a v0.32.0). Tem que ser um token de pessoa (ou de conta de serviço), e não o `GITHUB_TOKEN` do
-Actions, porque PR aberto com o `GITHUB_TOKEN` não dispara o CI. Consequência: o dono do token
-vira o [autor dos PRs do Hermes](#autor-dos-prs-do-hermes). O valor nunca passa pelo Hermes.
+[Hermes CI vermelho](../guias/diagnosticar-hermes-ci.md).
 
 ## hermes-org.yml
 
@@ -323,6 +363,14 @@ O contrato do repositório com o Hermes, na raiz: ambientes e sua ordem, nível 
 segurança, smoke e versão do engine. Os targets não são listados ali. Veja
 [hermes.yml v2](hermes-yml.md).
 
+## HERMES_PAT
+
+O secret da org com o token pessoal que o Hermes usa como **reserva** para abrir PRs, criar tags e
+Releases, quando não há token de [GitHub App](#github-app). A org pode proibi-lo com
+`governanca.permitir_pat: false` (desde a v0.32.0). Tem que ser um token de pessoa (ou de conta de serviço), e não o `GITHUB_TOKEN` do
+Actions, porque PR aberto com o `GITHUB_TOKEN` não dispara o CI. Consequência: o dono do token
+vira o [autor dos PRs do Hermes](#autor-dos-prs-do-hermes). O valor nunca passa pelo Hermes.
+
 ## Hotfix
 
 Uma correção urgente que vai **direto para produção**, sem candidata e sem aceite (desde a
@@ -332,6 +380,12 @@ alguém em `ciclo.hotfix.aprovadores`. Fica um registro em `.hermes/hotfix/<N>.y
 para o [pós-mortem](#pos-mortem). Antes de um hotfix, considere o [rollback](#rollback). Veja
 [Corrigir produção com hotfix](../guias/hotfix.md).
 
+## ID do target
+
+O nome único de um target no repositório, tirado do caminho: `apps/backend/loja-api/` vira
+`loja-api`; `apps/backend/catalogo/api/` vira `catalogo-api`. O mesmo ID aparece na imagem, nos
+overlays, nas tags e no escopo dos commits.
+
 ## Identidade visual
 
 O visual comum de tudo o que o Hermes escreve no GitHub (desde a v0.22.0): cabeçalho com ícone,
@@ -339,12 +393,6 @@ O visual comum de tudo o que o Hermes escreve no GitHub (desde a v0.22.0): cabe�
 e rodapé com a versão, a execução e a documentação. O nome da organização, o ícone e o link da
 documentação vêm do bloco `identidade` do [hermes-org.yml](#hermes-orgyml). Veja a
 [ADR 0017](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0017-identidade-visual-nos-prs.md).
-
-## ID do target
-
-O nome único de um target no repositório, tirado do caminho: `apps/backend/loja-api/` vira
-`loja-api`; `apps/backend/catalogo/api/` vira `catalogo-api`. O mesmo ID aparece na imagem, nos
-overlays, nas tags e no escopo dos commits.
 
 ## Imagem
 
@@ -419,7 +467,9 @@ marcial, cada nível exige tudo do anterior e mais alguns [gates](#gate). Veja
 
 ## Onda
 
-O mesmo que [wave](#wave).
+Um grupo de targets do [plano](#plano) que não dependem um do outro e podem rodar ao mesmo
+tempo. As ondas seguem a ordem das dependências: primeiro as bibliotecas, depois quem as usa. No
+relatório e no portal o campo se chama `waves`.
 
 ## OPA e Rego
 
@@ -442,6 +492,14 @@ criar secrets e variables da org e rulesets nos repositórios. O `hermes setup o
 owner. Quem não é owner pede ao time da plataforma para incluir o repositório em
 `governanca.repositorios` e rodar o setup (veja [repositório governado](#repositorio-governado)).
 
+## Pedido de repositório
+
+A issue `hermes: criar <nome>` que o portal abre no `.github` da org quando alguém usa
+"Criar monorepo" ou "Criar single repo". O Hermes publica o plano na issue, um
+[administrador do Hermes](#administrador-do-hermes) que não seja quem pediu aceita com `/aprovar`, e o
+`hermes novo` cria o repositório. Desde a v0.43.0. Veja
+[Criar um repositório](../guias/criar-repositorio.md).
+
 ## Piso
 
 O mínimo de [nível](#nivel) e [modo](#modo-observe-warn-block) que a org exige, definido no
@@ -450,7 +508,7 @@ o piso vale mesmo assim.
 
 ## Plano
 
-A lista do que uma execução vai rodar: quais targets, em que ordem ([waves](#wave)) e por quê
+A lista do que uma execução vai rodar: quais targets, em que ordem ([ondas](#onda)) e por quê
 (o que mudou). O mesmo commit sempre gera o mesmo plano. Rode `hermes plan` para ver.
 
 ## Política da organização
@@ -468,6 +526,9 @@ O documento que o time escreve depois de um [hotfix](#hotfix): o que aconteceu, 
 evitar. O Hermes não escreve o pós-mortem, só cobra o link: um PR que preenche `posmortem_url`
 no registro `.hermes/hotfix/<N>.yml` até o prazo (`posmortem_horas`). Vencido, nenhum hotfix novo
 entra (`HOT005`).
+
+No [quebra-vidro](../guias/quebra-vidro.md), cada commit que entrou sem PR abre uma issue de
+pós-mortem (a etiqueta da issue, no engine, se chama "pós-morte").
 
 ## Promoção
 
@@ -651,8 +712,7 @@ e vulnerabilidades CRITICAL nunca podem ser dispensados. Veja [pedir um waiver](
 
 ## Wave
 
-Um grupo de targets que não dependem um do outro e podem rodar ao mesmo tempo. As waves seguem a
-ordem das dependências: primeiro as bibliotecas, depois quem as usa.
+O nome em inglês de [onda](#onda). Aparece só no campo `waves` do relatório.
 
 ## Webhook
 

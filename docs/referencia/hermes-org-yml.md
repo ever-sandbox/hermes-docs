@@ -165,7 +165,7 @@ banco:
 ## `governanca.quebra_vidro`
 
 Desde a v0.42.0. O time de emergência que pode entrar na `main` **sem PR** quando o próprio
-Hermes está fora do ar. Cada uso abre uma issue de pós-morte. Vazio: ninguém tem bypass. Passo a
+Hermes está fora do ar. Cada uso abre uma issue de pós-mortem. Vazio: ninguém tem bypass. Passo a
 passo em [Quebra-vidro](../guias/quebra-vidro.md).
 
 | Campo | Valores | O que faz |

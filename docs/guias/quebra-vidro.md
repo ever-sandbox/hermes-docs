@@ -3,7 +3,7 @@
 Na `main`, todo merge passa pelo `Hermes CI`. Se o **próprio Hermes** cair (engine quebrado,
 runner fora, GitHub Actions parado) e uma correção não puder esperar, um time pequeno da org pode
 **passar por cima do ruleset**. É como o martelinho atrás do vidro do extintor: dá para usar, mas
-todo mundo fica sabendo. Cada uso abre uma issue de pós-morte, com prazo. Desde a v0.42.0
+todo mundo fica sabendo. Cada uso abre uma issue de pós-mortem, com prazo. Desde a v0.42.0
 ([ADR 0036](../explicacao/adrs.md)).
 
 ## Quando usar este guia
@@ -32,7 +32,7 @@ flowchart LR
     C --> D["workflow hermes-quebra-vidro"]
     D --> E["issue quebra-vidro: sha7 título"]
     D --> F["aviso no Teams"]
-    E --> G["4 horas: voltar ao normal<br/>48 horas: pós-morte"]
+    E --> G["4 horas: voltar ao normal<br/>48 horas: pós-mortem"]
 ```
 
 ## Passo a passo: usar
@@ -42,7 +42,7 @@ flowchart LR
 3. Abra a issue `quebra-vidro: ...` que chegou para você e cumpra os prazos:
     - em até **4 horas**, a `main` volta ao caminho normal (o próximo PR entra com o `Hermes CI`
       verde);
-    - em até **48 horas**, o pós-morte está respondido (o que aconteceu, por que o Hermes não
+    - em até **48 horas**, o pós-mortem está respondido (o que aconteceu, por que o Hermes não
       serviu, o que foi feito, o que muda) e a issue fechada.
 
 ## Passo a passo: ligar (plataforma)
@@ -64,7 +64,7 @@ flowchart LR
 3. Rode `hermes setup org acme --config hermes-org.yml` (plano) e depois com `--apply`. O time
    vira o **único** bypass do ruleset da `main` de cada repositório governado.
 4. Ponha o caller `hermes-quebra-vidro.yml` em cada repositório: o `hermes init` cria (sem
-   sobrescrever nada). Sem ele, o bypass funciona **sem** a issue de pós-morte, e o plano do
+   sobrescrever nada). Sem ele, o bypass funciona **sem** a issue de pós-mortem, e o plano do
    `hermes setup org` avisa com `pendente <repo> quebra-vidro`.
 
 ## Como saber que deu certo

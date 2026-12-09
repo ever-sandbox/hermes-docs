@@ -7,7 +7,7 @@ A produção está com problema **agora**.
 ## O que você precisa
 
 - Permissão de escrita no repositório.
-- Um aprovador de produção disponível, que não seja o autor do PR nem quem vai pedir o rollback.
+- Um aprovador de produção disponível, exceto quem abriu o PR e quem vai pedir o rollback.
 
 ## Passo a passo
 

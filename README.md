@@ -92,6 +92,16 @@ python tools/conferir_engine.py verificar     # o que falta escrever
 python -m unittest discover -s tests
 ```
 
+## Termos oficiais
+
+A mesma coisa tem o mesmo nome no portal, no PR, no Teams, no CLI e aqui: target (não alvo),
+waiver (o verbo é dispensar), onda, etapa, caminho até produção, candidata (rc), aceite,
+pós-mortem... A tabela e o porquê de cada escolha estão em
+[Glossário › Termos oficiais](docs/referencia/glossario.md#termos-oficiais); a mesma lista, legível
+por máquina, em `tools/termos.json`. O CI (`python tools/conferir_vocabulario.py`) reprova as
+variantes proibidas fora de código e confere que cada termo do glossário dos devs (`dev/`) linka a
+sua seção no glossário completo.
+
 ## Contribuir
 
 - Escreva em português do Brasil; identificadores de código em inglês.

@@ -202,7 +202,7 @@ já esteve numa candidata aceita.
 
 ## Consequências
 
-- São dois PRs humanos até produção (aceite e aprovação), ambos com trilha no Git.
+- São dois PRs humanos até produção (aceite e aprovação), ambos registrados no Git.
 - O que vai para prod é exatamente o que foi aceito.
 - O histórico de candidatas e aceites fica em `infra/releases/`, para sempre.
 

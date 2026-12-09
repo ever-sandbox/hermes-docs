@@ -99,10 +99,10 @@ As ADRs do Hermes ficam no engine, em
 | 0029 | [Cache por conteúdo](cache-por-conteudo.md#a-prova) e [Aprovar uma produção](../guias/aprovar-producao.md#mudou-a-base-tambem-e-producao) |
 | 0030 | [Aprovar uma produção](../guias/aprovar-producao.md#quatro-olhos-quem-conta), [Governança lida da base](governanca-da-base.md#afrouxar-o-ciclo-pede-a-org) e [Modo desenvolvimento](../guias/modo-dev.md#renovar-e-o-total-acumulado) |
 | 0031 | [Promoção por PR](promocao-por-pr.md#como-o-hermes-sabe-que-o-cluster-aplicou) e [Ver o deploy num cluster local](../guias/cluster-local.md#avisar-o-hermes-que-a-promocao-foi-implantada) |
-| 0032 | [Entendendo o vermelho do Hermes](../guias/entender-o-vermelho.md) e [Workflows e caller](../referencia/workflows.md) |
+| 0032 | [Hermes CI vermelho](../guias/diagnosticar-hermes-ci.md) e [Workflows e caller](../referencia/workflows.md) |
 | 0034 | [O ciclo do Hermes](../comece-aqui/o-ciclo.md#onde-esta-a-minha-mudanca), [Promoção por PR](promocao-por-pr.md#o-caminho-no-pr-de-codigo) e [CLI](../referencia/cli.md#hermes-ambientes) |
 | 0023 | [Auditar as políticas da organização](../guias/politicas-da-org.md) |
-| 0035 | [Os padrões da plataforma](../comece-aqui/padroes.md#as-quatro-promessas-e-quem-cobra-cada-uma), [Entendendo o vermelho do Hermes](../guias/entender-o-vermelho.md#avisos-trunk-based-tbd001-tbd002-e-tbd003), [Integrar com feature flag](../guias/feature-flags.md) e [Métricas (DORA)](../guias/metricas.md) |
+| 0035 | [Os padrões da plataforma](../comece-aqui/padroes.md#as-quatro-promessas-e-quem-cobra-cada-uma), [Hermes CI vermelho](../guias/diagnosticar-hermes-ci.md#avisos-trunk-based-tbd001-tbd002-e-tbd003), [Integrar com feature flag](../guias/feature-flags.md) e [Métricas (DORA)](../guias/metricas.md) |
 | 0036 | [Atualizar a versão do engine](../operacao/versao-do-engine.md#saida-em-aneis-hermes-bump), [Quebra-vidro](../guias/quebra-vidro.md) e [CLI](../referencia/cli.md#hermes-org-simular) |
 | 0037 | [Migrações de banco](../guias/migracoes-de-banco.md) e [Regras: Banco de dados](../referencia/regras.md#banco-de-dados) |
 | 0038 | [Criar um repositório](../guias/criar-repositorio.md) e [Pedido de repositório (`hermes novo`)](../referencia/novo-repositorio.md) |

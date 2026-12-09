@@ -37,7 +37,7 @@ hermes --version
 | `hermes notificar teste` | Manda um aviso de exemplo para um canal do Teams |
 | `hermes bump` | Abre, um anel de cada vez, os PRs que levam uma versão nova do engine aos repositórios da org (desde a v0.42.0) |
 | `hermes org simular` | Mostra o efeito de um `hermes-org.yml` novo em cada repositório da org, antes do merge (desde a v0.42.0) |
-| `hermes quebra-vidro` | No push da `main`: abre a issue de pós-morte de cada commit que entrou sem PR ou sem o `Hermes CI` verde (desde a v0.42.0) |
+| `hermes quebra-vidro` | No push da `main`: abre a issue de pós-mortem de cada commit que entrou sem PR ou sem o `Hermes CI` verde (desde a v0.42.0) |
 | `hermes politicas auditar` | Coleta o estado da org (só leitura) e avalia as políticas no OPA; grava `estado.json` e `conformidade.json` |
 | `hermes-schemas` | `export`, `check` e `validate` dos contratos |
 
@@ -432,7 +432,7 @@ Desde a v0.40.0, com o relatório da execução, a descrição diz o gate e a re
 `1 gate falhou: Segredos (SEC001)`, e começa com `infraestrutura, rode de novo:` quando a falha é de
 infraestrutura. Quando o único motivo é esperar alguém (`PRD001`, `ACE001`, `HOT006`, `GOV010`), o
 estado fica `pending` com `aguardando aprovação`, e não `failure`. Veja
-[Entendendo o vermelho do Hermes](../guias/entender-o-vermelho.md).
+[Hermes CI vermelho](../guias/diagnosticar-hermes-ci.md).
 
 ## `hermes comment`
 
@@ -584,7 +584,7 @@ hermes quebra-vidro [--repo DIR]
 ```
 
 Desde a v0.42.0. Roda no push da branch padrão, pelo workflow `hermes-quebra-vidro`. Para cada
-commit que entrou **sem PR** ou **sem o `Hermes CI` verde** no PR, abre a issue de pós-morte
+commit que entrou **sem PR** ou **sem o `Hermes CI` verde** no PR, abre a issue de pós-mortem
 `quebra-vidro: <sha7> <título>` e avisa no Teams. Só age com `governanca.quebra_vidro` ligado
 para o repositório; nunca reprova a entrega. Veja [Quebra-vidro](../guias/quebra-vidro.md).
 

@@ -3,7 +3,7 @@
 Nesta página você faz uma mudança pequena e acompanha o caminho dela até o ambiente `dev`. Sem
 pular etapas.
 
-O exemplo usa o repositório `acme/loja` e o serviço `loja-api`. Troque pelos seus nomes.
+O exemplo usa o repositório `acme/loja` e o target `loja-api`. Troque pelos seus nomes.
 
 **Tempo:** cerca de 15 minutos, mais o tempo do CI.
 
@@ -96,7 +96,7 @@ Edite o código. Se o repositório tiver o `Makefile` padrão, rode antes os mes
 vai rodar:
 
 ```bash
-make test    # testes dos serviços que a sua mudança afeta
+make test    # testes dos targets que a sua mudança afeta
 make plan    # o que o CI vai rodar neste PR e por quê
 ```
 
@@ -110,14 +110,14 @@ git commit -m "feat(loja-api): frete grátis acima de 200 reais"
 | Parte | No exemplo | O que significa |
 |---|---|---|
 | tipo | `feat` | Funcionalidade nova. Outros comuns: `fix` (correção), `chore`, `docs`, `refactor` |
-| escopo | `loja-api` | O serviço que você mudou (o ID do target) |
+| escopo | `loja-api` | O ID do target que você mudou |
 | descrição | `frete grátis...` | O que muda, em uma frase |
 
 !!! warning "O tipo decide a versão"
     `feat` sobe a versão do meio (1.**4**.0), `fix` sobe a última (1.4.**1**) e `!` ou
-    `BREAKING CHANGE` sobe a primeira (**2**.0.0). Desde a v0.40.0, os outros tipos
-    (`chore`, `refactor`...) sobem a última quando mudam arquivo do serviço. Só mexer na
-    documentação do serviço não sobe a versão.
+    `BREAKING CHANGE` sobe a primeira (**2**.0.0). Os outros tipos
+    (`chore`, `refactor`...) sobem a última quando mudam arquivo do target. Só mexer na
+    documentação do target não sobe a versão.
 
     De onde o Hermes tira o tipo:
 
@@ -127,7 +127,7 @@ git commit -m "feat(loja-api): frete grátis acima de 200 reais"
       verdade sai desse commit. Isso vale **desde que o setup da org esteja aplicado** no
       repositório (só squash, com o título do PR). Sem ele, o merge pode usar a mensagem dos
       commits e a versão sai diferente do previsto.
-    - **Se a versão calculada já existe** (já tem tag), a liberação daquele serviço é pulada: não
+    - **Se a versão calculada já existe** (já tem tag), a liberação daquele target é pulada: não
       sai tag nem Release nova.
 
 ## 4. Abra o PR
@@ -149,7 +149,7 @@ Na descrição, conte o que muda e por quê. Se precisar de um rodapé como `Ver
 Veja [os padrões](padroes.md#o-titulo-do-pr-importa).
 
 !!! warning "Título fora do padrão bloqueia (`CMT001`)"
-    Desde a v0.21.0, o `Hermes CI` reprova o PR cujo título não segue Conventional Commits,
+    O `Hermes CI` reprova o PR cujo título não segue Conventional Commits,
     com o achado `CMT001`. Para corrigir, **edite o título do PR** no GitHub (ou
     `gh pr edit <número> --title "feat(loja-api): frete grátis"`). O check roda de novo sozinho,
     sem push. As mensagens dos commits da branch não são cobradas nem mudam a versão.
@@ -192,7 +192,7 @@ Gates
 ▶ 🧭 Plano: 1 de 4 target(s)                (clique para abrir)
 ▶ 🏷️ Versões que este código vai gerar      (clique para abrir)
 ─────────────────────────────────────────────
-Hermes v0.40.0 · ACME · execução · documentação
+Hermes vX.Y.Z · ACME · execução · documentação
 ```
 
 O que cada parte diz:
@@ -201,15 +201,15 @@ O que cada parte diz:
   impedem o merge. Quando há bloqueio, logo abaixo vem a tabela **⛔ Bloqueios**, com o
   **como corrigir** de cada um.
 - **Gates:** as verificações (testes, segredos no código, segurança...).
-- **Plano** (recolhido): quais serviços a sua mudança afeta. Mudou só o `docs/` da raiz do
-  repositório? Nenhum serviço roda.
-- **Versões** (recolhido): a versão prevista de cada serviço. É só informação, nunca reprova.
+- **Plano** (recolhido): quais targets a sua mudança afeta. Mudou só o `docs/` da raiz do
+  repositório? Nenhum target roda.
+- **Versões** (recolhido): a versão prevista de cada target. É só informação, nunca reprova.
 - **Rodapé:** o link **execução** leva ao log completo (o mesmo que o **Details** do check).
 
 O mesmo conteúdo está no resumo do check (clique em **Details**). Os detalhes estão em
 [como ler o comentário do Hermes](../guias/diagnosticar-hermes-ci.md#como-ler-o-comentario-do-hermes-no-seu-pr).
 
-Desde a v0.40.0, cada gate também aparece como um check próprio na lista do PR (`hermes / Política`,
+Cada gate também aparece como um check próprio na lista do PR (`hermes / Política`,
 `hermes / Segredos`, `hermes / Build e testes`...). O que falhou fica com ❌, e a descrição do
 `Hermes CI` já diz qual gate e qual regra, por exemplo `1 gate falhou: Segredos (SEC001)`.
 
@@ -234,7 +234,7 @@ de merge.
 
 A partir daqui você só observa. O Hermes:
 
-1. **Constrói a imagem** do serviço que mudou. Se o conteúdo é igual a um build anterior, ele
+1. **Constrói a imagem** do target que mudou. Se o conteúdo é igual a um build anterior, ele
    reaproveita a imagem pronta.
 2. **Abre o PR** `hermes: promover dev (<sha7>) · etapa 2/5 · loja-api 1.4.0 → 1.5.0`. O
    `<sha7>` são os 7 primeiros caracteres do commit, por exemplo `a1b2c3d`. `etapa 2/5` diz que
@@ -248,7 +248,7 @@ A partir daqui você só observa. O Hermes:
    chama o endereço de saúde do serviço (por exemplo, `/health`) e confere se ele responde.
 5. Smoke ok (ou desligado): abre o próximo PR,
    `hermes: promover homolog (<sha7>) · etapa 3/5 · ...`. Sua mudança está em `dev`.
-6. **Atualiza o comentário Caminho até produção no seu PR.** Desde a v0.40.0, o seu PR (já
+6. **Atualiza o comentário Caminho até produção no seu PR.** O seu PR (já
    mergeado) ganha um comentário que mostra onde a mudança está, por exemplo
    `código ✅ → dev ✅ → homolog ⏳ → candidata ○ → prod ○`, e o próximo passo, com o número do
    PR e quem precisa agir. Ele muda sozinho a cada etapa, até **Chegou a produção.** ✅. Veja
@@ -280,7 +280,7 @@ O que acontece
   Para voltar atrás   rode o workflow hermes-rollback para dev (volta
                       ao digest anterior)
 ─────────────────────────────────────────────
-Hermes v0.40.0 · ACME · execução · documentação · aberto automaticamente:
+Hermes vX.Y.Z · ACME · execução · documentação · aberto automaticamente:
 não edite os arquivos deste PR à mão
 ```
 

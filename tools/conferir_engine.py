@@ -28,7 +28,9 @@ SCHEMAS = {
     "hermes-org.schema.json": "hermes-org-yml.md",
     "hermes-waivers.schema.json": "waivers-yml.md",
 }
-_VERSAO_EM_USO = re.compile(r"(?:@|\bref: |engine-ref: |hermes-engine@)(hermes/v\d+\.\d+\.\d+)")
+_VERSAO_EM_USO = re.compile(
+    r"(?:@|\bref: |engine-ref: |hermes-engine@|hermes-engine/)(hermes/v\d+\.\d+\.\d+)"
+)
 
 
 def _propriedades(no: Any) -> set[str]:

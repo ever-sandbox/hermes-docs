@@ -130,7 +130,7 @@ O PR afrouxa `seguranca` em relação à base.
 
 **Severidade:** block · **Dispensável:** não
 
-O PR afrouxa o `ciclo` do `hermes.yml`, o bloco `trunk` (desde a v0.41.0) ou liga/renova o `modo_dev` sem a aprovação, no próprio PR, de alguém de `aprovadores_padrao` da org que não seja o autor nem tenha empurrado commit. Só o modo dev da **org** aceita a etiqueta aqui (desde a v0.33.0). Veja [o que é afrouxar](../explicacao/governanca-da-base.md#afrouxar-o-ciclo-pede-a-org).
+O PR afrouxa o `ciclo` do `hermes.yml`, o bloco `trunk` (desde a v0.41.0) ou liga/renova o `modo_dev` sem a aprovação, no próprio PR, de alguém de `aprovadores_padrao` da org, exceto quem abriu o PR ou empurrou commit nele. Só o modo dev da **org** aceita a etiqueta aqui (desde a v0.33.0). Veja [o que é afrouxar](../explicacao/governanca-da-base.md#afrouxar-o-ciclo-pede-a-org).
 
 **O que fazer:** peça a aprovação de alguém de `aprovadores_padrao` da org no próprio PR (qualquer aprovador, exceto quem abriu o PR ou empurrou commit nele), ou desfaça a mudança no `ciclo`, no `trunk` ou no `modo_dev`.
 
@@ -181,7 +181,7 @@ Rodam no job Política, só no evento `pull_request` (não na fila de merge). Co
 org liga `block` no bloco [`trunk`](hermes-org-yml.md#trunk). Só em PR para a branch padrão: um PR
 empilhado sobre outra branch é avaliado quando chega à `main`, e os PRs para `release/*` ficam
 de fora. Os PRs do Hermes (`hermes/*`) também. O que fazer em cada uma está em
-[Entendendo o vermelho do Hermes](../guias/entender-o-vermelho.md#avisos-trunk-based-tbd001-tbd002-e-tbd003).
+[Hermes CI vermelho](../guias/diagnosticar-hermes-ci.md#avisos-trunk-based-tbd001-tbd002-e-tbd003).
 
 ### `TBD001` · Branch de vida longa {#tbd001}
 
@@ -189,7 +189,7 @@ de fora. Os PRs do Hermes (`hermes/*`) também. O que fazer em cada uma está em
 
 Branch de vida longa: o commit mais antigo do PR (data de autoria; rebase não zera) tem mais dias que `trunk.branch_idade_max_dias` (padrão 3). PR `hotfix/*` fica de fora.
 
-**O que fazer:** quebre o trabalho em PRs menores que entram na `main` em poucos dias, protegendo o que não está pronto com [feature flag](../guias/feature-flags.md). Veja [os avisos trunk-based](../guias/entender-o-vermelho.md#avisos-trunk-based-tbd001-tbd002-e-tbd003).
+**O que fazer:** quebre o trabalho em PRs menores que entram na `main` em poucos dias, protegendo o que não está pronto com [feature flag](../guias/feature-flags.md). Veja [os avisos trunk-based](../guias/diagnosticar-hermes-ci.md#avisos-trunk-based-tbd001-tbd002-e-tbd003).
 
 ### `TBD002` · PR grande {#tbd002}
 
@@ -197,7 +197,7 @@ Branch de vida longa: o commit mais antigo do PR (data de autoria; rebase não z
 
 PR grande: linhas acrescentadas + removidas desde o ancestral comum, sem binários e sem `trunk.ignorar` (padrão: `**/*.lock`, `**/package-lock.json`, `**/pnpm-lock.yaml`, `**/packages.lock.json` (NuGet), `**/go.sum` e `**/generated/**`; a lista do repositório **substitui** a padrão), acima de `trunk.pr_linhas_max` (padrão 400).
 
-**O que fazer:** divida o PR em partes menores, cada uma com o Hermes CI verde. Veja [os avisos trunk-based](../guias/entender-o-vermelho.md#avisos-trunk-based-tbd001-tbd002-e-tbd003).
+**O que fazer:** divida o PR em partes menores, cada uma com o Hermes CI verde. Veja [os avisos trunk-based](../guias/diagnosticar-hermes-ci.md#avisos-trunk-based-tbd001-tbd002-e-tbd003).
 
 ### `TBD003` · main vermelha {#tbd003}
 
@@ -208,7 +208,7 @@ PR grande: linhas acrescentadas + removidas desde o ancestral comum, sem binári
 `warn/block` segue `trunk.modo` (`TBD001`, `TBD002`) e `trunk.main_vermelha` (`TBD003`); com
 `desligado`, a regra não roda.
 
-**O que fazer:** primeiro destrave a `main`: abra um PR `fix` com a correção ou `revert` do commit que a quebrou, como em [A main está vermelha](../guias/entender-o-vermelho.md#a-main-esta-vermelha-corrija-ou-desfaca).
+**O que fazer:** primeiro destrave a `main`: abra um PR `fix` com a correção ou `revert` do commit que a quebrou, como em [A main está vermelha](../guias/diagnosticar-hermes-ci.md#a-main-esta-vermelha-corrija-ou-desfaca).
 
 ## Banco de dados
 
@@ -402,7 +402,7 @@ Liberação em `.hermes/quarentena/` inválida, que não corresponde a uma rejei
 
 **Severidade:** block · **Dispensável:** não
 
-Liberação sem APPROVED de um aprovador de produção (sem lista, qualquer revisor) que não seja o autor nem tenha empurrado commit no PR.
+Liberação sem APPROVED de um aprovador de produção (sem lista, qualquer revisor), exceto quem abriu o PR ou empurrou commit nele.
 
 **O que fazer:** peça a aprovação de um aprovador de produção (qualquer aprovador, exceto quem abriu o PR ou empurrou commit nele).
 
