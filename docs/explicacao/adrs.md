@@ -71,6 +71,8 @@ As ADRs do Hermes ficam no engine, em
 | [0034](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0034-promocao-legivel.md) | Promoção legível, com os 5 PRs | Desde a v0.40.0. Os 5 PRs (código, dev, homolog, candidata, prod) ficam, e cada um se explica: o PR de código ganha o comentário **Caminho até produção**, o título dos PRs do Hermes ganha a etapa e as versões, o corpo diz quem aprova, o que vem depois e como voltar atrás, e o `hermes ambientes` mostra o que roda em cada ambiente. |
 
 | [0035](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0035-garantias-trunk-based.md) | Garantias trunk-based e métricas DORA | Desde a v0.41.0. Branch curta (`TBD001`, padrão 3 dias), PR pequeno (`TBD002`, padrão 400 linhas) e, com a `main` vermelha, só `fix`/`revert` (`TBD003`). Começam em aviso; a org decide quando bloqueiam, com o relatório "teriam bloqueado" do `hermes metricas` (lead time, entregas, taxa de falha e MTTR). |
+| [0036](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0036-ciclo-de-vida-e-operacao.md) | Ciclo de vida e operação do próprio Hermes | Desde a v0.42.0. Versões novas do engine chegam aos repositórios por PR, em anéis (`hermes bump`); mudar o `hermes-org.yml` mostra antes o efeito em cada repositório (`hermes org simular`); e, se o próprio Hermes cair, um time de emergência pode entrar na `main` sem PR, com pós-morte obrigatório (quebra-vidro). |
+| [0037](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0037-migracoes-de-banco-no-argo.md) | Migrações de banco (Liquibase) rodadas pelo Argo CD | Desde a v0.42.0. A migração vira uma imagem (`<target>-banco`) promovida junto com a aplicação, e o Argo CD a roda num Job **antes** da aplicação nova subir: se falha, a versão antiga continua no ar. O PR avisa sobre changeSet alterado, sem rollback ou destrutivo (`DB001`–`DB006`). |
 
 ## Onde cada ADR é explicada aqui
 
@@ -101,6 +103,8 @@ As ADRs do Hermes ficam no engine, em
 | 0034 | [O ciclo do Hermes](../comece-aqui/o-ciclo.md#onde-esta-a-minha-mudanca), [Promoção por PR](promocao-por-pr.md#o-caminho-no-pr-de-codigo) e [CLI](../referencia/cli.md#hermes-ambientes) |
 | 0023 | [Auditar as políticas da organização](../guias/politicas-da-org.md) |
 | 0035 | [Os padrões da plataforma](../comece-aqui/padroes.md#as-quatro-promessas-e-quem-cobra-cada-uma), [Entendendo o vermelho do Hermes](../guias/entender-o-vermelho.md#avisos-trunk-based-tbd001-tbd002-e-tbd003), [Integrar com feature flag](../guias/feature-flags.md) e [Métricas (DORA)](../guias/metricas.md) |
+| 0036 | [Atualizar a versão do engine](../operacao/versao-do-engine.md#saida-em-aneis-hermes-bump), [Quebra-vidro](../guias/quebra-vidro.md) e [CLI](../referencia/cli.md#hermes-org-simular) |
+| 0037 | [Migrações de banco](../guias/migracoes-de-banco.md) e [Regras: Banco de dados](../referencia/regras.md#banco-de-dados) |
 
 ## Quero propor uma decisão
 

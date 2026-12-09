@@ -34,6 +34,7 @@ Todos os guias têm as mesmas partes, na mesma ordem:
 | ...ver a promoção virar pod num cluster local com Argo CD | [Ver o deploy num cluster local](cluster-local.md) |
 | ...liberar um gate por um tempo, com justificativa | [Pedir um waiver](waivers.md) |
 | ...entregar uma funcionalidade grande aos poucos, sem mostrar nada pela metade | [Integrar com feature flag](feature-flags.md) |
+| ...mudar o banco de dados (Liquibase) com segurança, junto com a aplicação | [Migrações de banco](migracoes-de-banco.md) |
 | ...saber qual gate falhou, onde está o log e se o erro é meu, da infraestrutura ou espera de alguém | [Entendendo o vermelho do Hermes](entender-o-vermelho.md) |
 | ...entender por que o `Hermes CI` do meu PR está vermelho | [Diagnosticar o Hermes CI vermelho](diagnosticar-hermes-ci.md) |
 | ...saber qual versão está em cada ambiente e quem aprovou | [Ler o portal](ler-portal.md) |
@@ -41,6 +42,7 @@ Todos os guias têm as mesmas partes, na mesma ordem:
 | ...receber no Teams o que precisa de ação | [Receber avisos no Teams](teams.md) |
 | ...criar os GitHub Apps que o Hermes usa na org (administradores) | [Criar os GitHub Apps](configurar-apps.md) |
 | ...conferir se a org segue a política de uso do GitHub (administradores) | [Auditar as políticas da organização](politicas-da-org.md) |
+| ...entrar na `main` numa emergência em que o próprio Hermes está fora do ar (time de emergência) | [Quebra-vidro](quebra-vidro.md) |
 
 Deu problema agora (produção quebrada, segredo vazado, GitHub fora)? Vá direto para a
 [Operação](../operacao/index.md).

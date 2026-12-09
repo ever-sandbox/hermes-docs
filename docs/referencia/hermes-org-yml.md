@@ -14,7 +14,7 @@ mora aqui.
 version: 1
 engine:
   repo: acme/hermes-engine
-  ref: hermes/v0.41.0
+  ref: hermes/v0.42.1
 registry: ghcr.io/acme
 runner: ubuntu-latest
 aprovadores_padrao: [acme*plataforma]
@@ -35,6 +35,8 @@ governanca:
   # quatro_olhos: estrito       # estrito | cruzado | sem_autoria | desligado (desde a v0.33.0)
   # modo_dev_total_dias: 180    # total do modo dev de um repositório (desde a v0.33.0)
   # linhas_de_manutencao: true  # padrão da org para release/X.Y (desde a v0.31.0)
+  # quebra_vidro:               # time de emergência (desde a v0.42.0). Veja abaixo
+  #   time: hermes-emergencia
   # modo_dev:
   #   expira: 2026-12-31
   #   motivo: validação inicial do sandbox com uma única pessoa
@@ -52,6 +54,10 @@ identidade:                     # opcional (desde a v0.22.0)
 # trunk:                       # opcional (desde a v0.41.0): garantias trunk-based. Veja abaixo
 #   modo: warn                 # TBD001 e TBD002: warn | block | desligado
 #   main_vermelha: warn        # TBD003: warn | block | desligado
+# hermes:                      # opcional (desde a v0.42.0): saída do engine em anéis. Veja abaixo
+#   aneis: {0: [loja]}
+# banco:                       # opcional (desde a v0.42.0): migrações de banco. Veja abaixo
+#   imagem_base: ghcr.io/acme/hermes-liquibase:0.42.1
 ```
 
 ## Campos
@@ -95,10 +101,13 @@ identidade:                     # opcional (desde a v0.22.0)
 | `trunk.pr_linhas_max` | 50–10000 | não | `400` | `TBD002`: linhas acrescentadas + removidas (desde a v0.41.0) |
 | `trunk.ignorar` | lista de globs | não | lockfiles (inclusive NuGet) e `**/generated/**` | Arquivos que não contam no tamanho do PR. **Substitui** a lista padrão (desde a v0.41.0) |
 | `trunk.main_vermelha` | `warn`, `block`, `desligado` | não | `warn` | `TBD003`: PR que não é `fix`/`revert` com a `main` vermelha (desde a v0.41.0) |
+| `governanca.quebra_vidro` | objeto ou nulo | não | `null` | Time de emergência com bypass no ruleset da `main`. Veja [abaixo](#governancaquebra_vidro) (desde a v0.42.0) |
+| `hermes` | objeto | não | anel 2 para todos | Saída do engine em anéis (`aneis`, `anel_padrao`, `espera_dias_uteis`, `automerge`, `segurar`). Veja [abaixo](#hermes-saida-em-aneis) (desde a v0.42.0) |
+| `banco` | objeto | não | `modo: plano`, `regras: warn` | Padrão da org para as migrações de banco. Veja [abaixo](#banco) (desde a v0.42.0) |
 
 !!! warning "Campo novo? Primeiro os repositórios, depois a org"
     O arquivo é lido em modo estrito: um engine antigo **recusa** um campo que não conhece, e o CI
-    daquele repositório para. Só publique `trunk`, `implantacao`, `quatro_olhos`, `modo_dev_total_dias`, `permitir_pat`, `linhas_de_manutencao` ou `notificacoes`
+    daquele repositório para. Só publique `hermes`, `banco`, `governanca.quebra_vidro`, `trunk`, `implantacao`, `quatro_olhos`, `modo_dev_total_dias`, `permitir_pat`, `linhas_de_manutencao` ou `notificacoes`
     quando **todos** os repositórios usarem um engine que os conheça. Veja
     [Atualizar e voltar a versão do engine](../operacao/versao-do-engine.md).
 
@@ -108,6 +117,66 @@ identidade:                     # opcional (desde a v0.22.0)
     privado. Duas saídas: deixe o `.github` legível (o arquivo não tem segredo nenhum) ou, desde a
     v0.34.0, configure o App Hermes Leitura: ele lê o arquivo em **todos** os jobs (plano, assinatura,
     entrega, promoção e rollback). Veja [`.github` privado](../guias/configurar-apps.md#github-privado).
+
+## `hermes`: saída em anéis
+
+Desde a v0.42.0 ([ADR 0036](../explicacao/adrs.md)).
+Diz em que ordem uma versão nova do engine chega aos repositórios. O
+[`hermes bump`](cli.md#hermes-bump-saida-em-aneis) abre o PR de versão em cada repositório
+quando o anel dele chega.
+
+| Campo | Valores | Padrão | O que faz |
+|---|---|---|---|
+| `hermes.aneis` | anel (`0` a `9`) → lista de repositórios | `{}` | Quem está em cada anel (só o nome do repositório). O anel 0 recebe no dia da Release |
+| `hermes.anel_padrao` | 0 a 9 | `2` | Anel de quem não está listado |
+| `hermes.espera_dias_uteis` | anel → 0 a 60 | `{1: 3, 2: 5}` | Dias úteis de espera **depois do anel anterior**. Dia útil é de segunda a sexta, sem feriados |
+| `hermes.automerge` | bool | `false` | `true`: o PR de versão entra sozinho com o `Hermes CI` verde |
+| `hermes.segurar` | bool | `false` | `true`: nenhum PR de versão sai. Uma issue aberta com a etiqueta `hermes-segurar-anel` faz o mesmo |
+
+```yaml
+hermes:
+  aneis:
+    0: [sandbox-a, sandbox-b]   # no dia da Release
+    1: [loja-web, catalogo]     # times voluntários
+  anel_padrao: 2
+```
+
+## `banco`
+
+Desde a v0.42.0 ([ADR 0037](../explicacao/adrs.md)).
+O padrão da org para as migrações de banco. Os campos são os mesmos do
+[`banco` do `hermes.yml`](hermes-yml.md#banco) (menos `alvos`), e o `hermes.yml` sobrescreve
+campo a campo.
+
+| Campo | Valores | Padrão | O que faz |
+|---|---|---|---|
+| `banco.ferramenta` | `liquibase` | `liquibase` | Ferramenta de migração |
+| `banco.imagem_base` | imagem OCI | — | Base da imagem de migração de cada target. Sem ela, `DB006` e nada de banco é construído |
+| `banco.modo` | `aplicar`, `plano`, `desligado` | `plano` | O que o Job do Argo CD faz |
+| `banco.regras` | `warn`, `block`, `desligado` | `warn` | Rigor de `DB001` a `DB005` |
+| `banco.contextos` | ambiente → texto | todos | O `--contexts` do Liquibase por ambiente |
+| `banco.timeout_min` | 1 a 240 | `15` | Limite do Job, em minutos |
+
+```yaml
+banco:
+  imagem_base: ghcr.io/acme/hermes-liquibase:0.42.1   # ou um espelho que o cluster alcança
+```
+
+## `governanca.quebra_vidro`
+
+Desde a v0.42.0. O time de emergência que pode entrar na `main` **sem PR** quando o próprio
+Hermes está fora do ar. Cada uso abre uma issue de pós-morte. Vazio: ninguém tem bypass. Passo a
+passo em [Quebra-vidro](../guias/quebra-vidro.md).
+
+| Campo | Valores | O que faz |
+|---|---|---|
+| `governanca.quebra_vidro.time` | slug de um time da org | O time com bypass no ruleset da `main` (ex.: `hermes-emergencia`). Crie o time antes; o `hermes setup org` só o põe no ruleset |
+
+```yaml
+governanca:
+  quebra_vidro:
+    time: hermes-emergencia
+```
 
 ## `trunk`
 

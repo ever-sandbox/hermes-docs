@@ -42,6 +42,7 @@ extra_css:
 
 nav:
   - Início: index.md
+  - Novidades: novidades.md
   - Comece aqui:
       - comece-aqui/index.md
       - Seu primeiro dia: comece-aqui/primeiro-dia.md
@@ -66,6 +67,7 @@ nav:
       - Ver o deploy num cluster local: guias/cluster-local.md
       - Pedir um waiver: guias/waivers.md
       - Integrar com feature flag: guias/feature-flags.md
+      - Migrações de banco (Liquibase): guias/migracoes-de-banco.md
       - Entendendo o vermelho do Hermes: guias/entender-o-vermelho.md
       - Diagnosticar o Hermes CI vermelho: guias/diagnosticar-hermes-ci.md
       - Ler o portal: guias/ler-portal.md
@@ -73,6 +75,7 @@ nav:
       - Receber avisos no Teams: guias/teams.md
       - Auditar as políticas da org: guias/politicas-da-org.md
       - Criar os GitHub Apps: guias/configurar-apps.md
+      - Quebra-vidro (emergência): guias/quebra-vidro.md
   - Operação:
       - operacao/index.md
       - Incidente de produção: operacao/incidente-producao.md

@@ -28,7 +28,9 @@ jobs:
       - run: python -m unittest discover -s tests
       # Regras, ADRs, comandos e campos do engine estão nas páginas? Sem rede: usa tools/engine.json.
       - run: python tools/conferir_engine.py verificar
-      # O inventário é mesmo o da versão documentada? Sem rede para o engine, estes passos são pulados.
+      # O inventário é mesmo o da versão documentada? E a main do engine não tem nada que a
+      # documentação ainda não cobre? Sem rede para o engine, estes passos são pulados; com rede,
+      # diferença reprova (antes era só aviso, e os IDs DB001–DB006 passaram sem ninguém ver).
       - id: ref
         run: python tools/conferir_engine.py ref
       - id: engine
@@ -49,7 +51,7 @@ jobs:
           path: .engine-main
           persist-credentials: false
       - if: steps.engine-main.outcome == 'success'
-        run: python tools/conferir_engine.py inventario --engine .engine-main --conferir --aviso
+        run: python tools/conferir_engine.py inventario --engine .engine-main --conferir
       - run: python -m pip install -r requirements.txt
       # TechDocs (Backstage): mkdocs.yml com o plugin techdocs-core. Só valida; não é publicado.
       - run: mkdocs build --strict --site-dir ${{ runner.temp }}/techdocs
