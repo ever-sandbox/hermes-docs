@@ -19,10 +19,9 @@ Os exemplos levam tudo de `acme-sandbox` para `acme`. Troque pelos seus nomes.
 | Pergunta | Por que importa |
 |---|---|
 | Qual o **plano** da org nova? | No GitHub Free, repositório privado ou interno não tem rulesets, fila de merge, environments nem secret scanning: nada obriga o `Hermes CI`. Com Free, os repositórios precisam ser públicos |
-| Os **IDs dos targets** são únicos na org? | A imagem é `<registry>/<ID>` para a org inteira. Dois repositórios com um target `loja-api` disputam o mesmo pacote, e o segundo leva 403 no push. Renomeie um deles ou dê a ele um [registry próprio](../referencia/hermes-org-yml.md#registry-por-repositorio) |
 | Quais **repositórios** vão? | Os da plataforma (`hermes-engine`, `.github`, `hermes-portal`, `hermes-docs`, `hermes-politicas`) e os produtos reais. Repositórios de teste e demonstração podem ficar |
 | Quem **aprova** e quem é **admin**? | Na org de teste costumam ser logins pessoais; na oficial, times. Times como aprovadores exigem o App Leitura |
-| Que **registry** o cluster alcança? | O GHCR da org nova ou um registry interno. Os pacotes do GHCR **não** mudam de org: cada repositório publica de novo no primeiro push da `main` |
+| Que **registry** o cluster alcança? | O GHCR da org nova ou um registry interno. Os pacotes do GHCR **não** mudam de org: cada repositório publica de novo no primeiro push da `main`, em `<registry>/<repositório>/<ID>` (um pacote por imagem; o cluster precisa ler cada um). IDs de target só precisam ser únicos no repositório ([Registry por repositório](../referencia/hermes-org-yml.md#registry-por-repositorio)) |
 
 ## Passo a passo
 
@@ -57,12 +56,11 @@ flowchart LR
     Antes de copiar, ele confere e lista como pendência:
 
     - repositório não público numa org Free;
-    - o mesmo ID de target em dois repositórios, ou um pacote com esse nome já de outro
-      repositório na org nova;
     - `overlays/prod` sem digest (repositórios criados pelo `hermes novo` até a v0.43.1). Apague
       o overlay: a primeira promoção para produção o cria de novo, já com o digest;
     - variables e secrets do próprio repositório, que não vão com a cópia. Recrie à mão; os
-      valores de secret nunca são lidos.
+      valores de secret nunca são lidos. A variable `HERMES_REGISTRY` de repositório não precisa
+      ser recriada: desde a v0.44.0 a imagem já leva o nome do repositório.
 
 3. **Crie os GitHub Apps e aplique a governança** ([Criar os GitHub Apps](../guias/configurar-apps.md)),
    com o `hermes-org.yml` da org nova:
@@ -92,6 +90,6 @@ flowchart LR
 - [ ] `scripts/migrar-repos.sh ... ` sem `--apply` mostra só `ok` e "nada pendente".
 - [ ] `hermes doctor` verde num clone de cada repositório da org nova.
 - [ ] Um PR pequeno passa no `Hermes CI` e entra pela fila; o push na `main` publica as imagens em
-      `<registry da org nova>/<ID>` e abre a promoção de dev.
+      `<registry da org nova>/<repositório>/<ID>` e abre a promoção de dev.
 - [ ] A org antiga continua de pé até o primeiro ciclo completo na nova: ela é o caminho de volta.
       Só depois marque os repositórios dela como somente leitura.
