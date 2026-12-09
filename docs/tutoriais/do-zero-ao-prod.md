@@ -1,5 +1,10 @@
 # Do zero à produção
 
+!!! warning "Para administradores"
+    Este tutorial prepara uma org do GitHub: você precisa ser **dono (owner) da org** e reservar
+    de 75 a 90 minutos. Quer só aprender o ciclo de um PR num repositório que já usa o Hermes?
+    Faça o [Seu primeiro PR](primeiro-pr.md) (cerca de 15 minutos).
+
 Neste tutorial você vai, passo a passo:
 
 1. preparar uma org do GitHub para o Hermes;
@@ -465,7 +470,7 @@ O caller dispara o workflow do engine, que roda `hermes ci`.
     - o check **`Hermes CI`**, o único que importa para o merge;
     - desde a v0.40.0, um check por gate (`hermes / Política`, `hermes / Segredos`...), cada um
       com o resumo e o log inteiro dele. Eles ajudam a achar um erro, mas o merge depende só do
-      `Hermes CI` (veja [Entendendo o vermelho do Hermes](../guias/entender-o-vermelho.md));
+      `Hermes CI` (veja [Hermes CI vermelho](../guias/diagnosticar-hermes-ci.md));
     - o **comentário do Hermes** no PR (o mesmo conteúdo do resumo do job) com o veredito, os
       gates, o plano e os achados, cada um com "como corrigir";
     - o achado informativo `GOV001`: a base ainda não tem `hermes.yml`, então vale o do PR. Isso só
@@ -536,7 +541,7 @@ O `Hermes CI` agora roda o ciclo de PR completo:
     modo por repositório: peça `governanca.modo_dev_no_repo: true` à plataforma ou apague o
     bloco.
 
-Se o `Hermes CI` ficar vermelho, siga [diagnosticar o Hermes CI](../guias/diagnosticar-hermes-ci.md).
+Se o `Hermes CI` ficar vermelho, siga [Hermes CI vermelho](../guias/diagnosticar-hermes-ci.md).
 Com ele verde, faça o merge.
 
 ## 6. Build: a imagem é construída uma vez

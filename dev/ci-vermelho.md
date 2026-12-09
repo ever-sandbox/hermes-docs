@@ -1,7 +1,8 @@
 # Hermes CI vermelho
 
-Comece pelo **comentário do Hermes** no PR: cada problema tem uma **regra** (um ID como `CMT001`) e uma dica. Esta página
-cobre os que mais aparecem para quem desenvolve.
+Comece pelo **comentário do Hermes** no PR: cada problema tem uma **regra** (um ID como `CMT001`,
+com um nome curto) e o **como corrigir**. Esta página é um resumo com os casos que mais aparecem
+para quem desenvolve; o guia completo é o [Hermes CI vermelho](https://ever-sandbox.github.io/hermes-docs/guias/diagnosticar-hermes-ci/).
 
 ```mermaid
 flowchart TD
@@ -16,7 +17,7 @@ flowchart TD
 
 ## Onde olhar
 
-Desde a v0.40.0, cada gate roda no seu próprio job. Na lista de checks do PR você vê um item por
+Cada gate roda no seu próprio job. Na lista de checks do PR você vê um item por
 gate: `hermes / Política`, `hermes / Segredos`, `hermes / Build e testes`... O que falhou fica com
 ❌, e a descrição do `Hermes CI` já diz o gate e a regra, por exemplo
 `1 gate falhou: Segredos (SEC001)`.
@@ -35,7 +36,7 @@ gate: `hermes / Política`, `hermes / Segredos`, `hermes / Build e testes`... O 
 | Aguardando alguém | `⏸️ aguardando alguém` no comentário; `Hermes CI` amarelo com `aguardando aprovação` | Peça a aprovação. Nada a corrigir |
 
 O passo a passo completo está em
-[Entendendo o vermelho do Hermes](https://ever-sandbox.github.io/hermes-docs/guias/entender-o-vermelho/).
+[Hermes CI vermelho](https://ever-sandbox.github.io/hermes-docs/guias/diagnosticar-hermes-ci/#passo-a-passo).
 
 ## Os mais comuns
 
@@ -68,15 +69,16 @@ O passo a passo completo está em
 | [`TBD003`](../../referencia/regras/#tbd003) | A `main` está vermelha. Só entram PRs `fix:` ou `revert:`; o aviso diz o commit e o `git revert` que destrava |
 | [`DB001`](../../referencia/regras/#db001) a [`DB005`](../../referencia/regras/#db005) | Algo arriscado nas migrações do banco (changeSet antigo alterado, sem rollback, destrutivo...). Veja [Migrações de banco](../../guias/migracoes-de-banco/) |
 | [`DB006`](../../referencia/regras/#db006) | O target tem migrações, mas a org ainda não ligou a imagem de migração |
+| [`DB007`](../../referencia/regras/#db007) | A cópia do componente `liquibase` do repositório é antiga: uma promoção que só troca a migração não a roda. Copie o componente de novo do engine |
 
-Os `TBD` (desde a v0.41.0) só avisam até a org decidir bloquear. Quando ela ligar o bloqueio, eles
+Os `TBD` só avisam até a org decidir bloquear. Quando ela ligar o bloqueio, eles
 deixam o `Hermes CI` vermelho. Veja
-[Avisos trunk-based](https://ever-sandbox.github.io/hermes-docs/guias/entender-o-vermelho/#avisos-trunk-based-tbd001-tbd002-e-tbd003).
+[Avisos trunk-based](https://ever-sandbox.github.io/hermes-docs/guias/diagnosticar-hermes-ci/#avisos-trunk-based-tbd001-tbd002-e-tbd003).
 
 ## Ainda travado?
 
 - Rode `hermes doctor` e `hermes plan --base origin/main --why` na sua máquina.
 - A lista completa de regras, cada uma com o seu endereço, está em
   [Regras](https://ever-sandbox.github.io/hermes-docs/referencia/regras/).
-- O guia longo de diagnóstico está em
-  [Diagnosticar o Hermes CI](https://ever-sandbox.github.io/hermes-docs/guias/diagnosticar-hermes-ci/).
+- O guia completo, com todos os casos, está em
+  [Hermes CI vermelho](https://ever-sandbox.github.io/hermes-docs/guias/diagnosticar-hermes-ci/).

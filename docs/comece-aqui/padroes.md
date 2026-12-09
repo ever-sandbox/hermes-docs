@@ -271,7 +271,7 @@ flowchart LR
   pela metade para o usuário.
 
 O que cada aviso diz e como resolver está em
-[Entendendo o vermelho do Hermes](../guias/entender-o-vermelho.md#avisos-trunk-based-tbd001-tbd002-e-tbd003).
+[Hermes CI vermelho](../guias/diagnosticar-hermes-ci.md#avisos-trunk-based-tbd001-tbd002-e-tbd003).
 
 ### Nome da branch
 
@@ -895,7 +895,7 @@ administradores pulam.
 
 Não tem como não seguir: o botão de merge fica desabilitado. Quando o `Hermes CI` estiver
 vermelho, leia o comentário do Hermes no PR (ou o resumo da execução) e procure o ID da regra. O guia
-[diagnosticar o Hermes CI vermelho](../guias/diagnosticar-hermes-ci.md) mostra o caminho.
+[Hermes CI vermelho](../guias/diagnosticar-hermes-ci.md) mostra o caminho.
 
 ---
 

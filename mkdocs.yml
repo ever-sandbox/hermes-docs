@@ -51,7 +51,8 @@ nav:
       - "Do commit à produção: imagens e rc": explicacao/o-que-vai-para-producao.md
   - Tutoriais:
       - tutoriais/index.md
-      - Do zero à produção: tutoriais/do-zero-ao-prod.md
+      - Seu primeiro PR: tutoriais/primeiro-pr.md
+      - "Do zero à produção (administradores)": tutoriais/do-zero-ao-prod.md
   - Guias:
       - guias/index.md
       - Preparar uma org nova: guias/preparar-org.md
@@ -68,8 +69,7 @@ nav:
       - Pedir um waiver: guias/waivers.md
       - Integrar com feature flag: guias/feature-flags.md
       - Migrações de banco (Liquibase): guias/migracoes-de-banco.md
-      - Entendendo o vermelho do Hermes: guias/entender-o-vermelho.md
-      - Diagnosticar o Hermes CI vermelho: guias/diagnosticar-hermes-ci.md
+      - Hermes CI vermelho: guias/diagnosticar-hermes-ci.md
       - Ler o portal: guias/ler-portal.md
       - Métricas (DORA): guias/metricas.md
       - Receber avisos no Teams: guias/teams.md

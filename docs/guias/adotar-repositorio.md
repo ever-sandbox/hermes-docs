@@ -153,4 +153,4 @@ flowchart TD
 | `SIG002` na promoção | O digest não foi assinado pelo workflow do engine | Promova a partir de um build novo do Hermes |
 | Mudei o `hermes.yml` no PR e nada mudou | A governança vem da base | Faça o merge; vale nos próximos PRs |
 
-Outro problema? Veja [Diagnosticar o Hermes CI vermelho](diagnosticar-hermes-ci.md).
+Outro problema? Veja [Hermes CI vermelho](diagnosticar-hermes-ci.md).

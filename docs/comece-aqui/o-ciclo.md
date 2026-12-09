@@ -260,10 +260,10 @@ Como fazer: [Seu primeiro dia](primeiro-dia.md).
   gates e a versão prevista. O mesmo conteúdo está no resumo do job (botão **Details**). Veja
   [como ler o comentário](../guias/diagnosticar-hermes-ci.md#como-ler-o-comentario-do-hermes-no-seu-pr).
   Desde a v0.40.0, cada gate roda no seu próprio job, visível na lista de checks do PR
-  (`hermes / Segredos`, por exemplo), com o log inteiro dele. Veja
-  [Entendendo o vermelho do Hermes](../guias/entender-o-vermelho.md).
+  (`hermes / Segredos`, por exemplo), com o log inteiro dele.
 - **O que me bloqueia:** check vermelho. Veja
-  [Diagnosticar o Hermes CI vermelho](../guias/diagnosticar-hermes-ci.md). Se for o `CMT001`,
+  [Hermes CI vermelho](../guias/diagnosticar-hermes-ci.md): onde clicar, que vermelho é e qual
+  regra. Se for o `CMT001`,
   basta editar o título do PR: o check roda de novo sozinho. Se for o `BLD001`, o build da
   imagem quebrou: veja [como reproduzir](../guias/diagnosticar-hermes-ci.md#bld001-o-build-da-imagem-falhou).
 
@@ -710,7 +710,7 @@ produção e até o rollback. Lendo o histórico, você vê a história completa
 | `BLD001` no seu PR | O build da imagem (sem publicar) quebrou: `Dockerfile` errado, arquivo que não existe, imagem base errada | Rode `docker build -f <target>/Dockerfile .` na raiz do repo, corrija e faça push |
 | Produção quebrada e a correção não pode esperar | O ciclo normal leva horas ou dias até `prod` | Rollback primeiro; depois, se preciso, [hotfix](../guias/hotfix.md) |
 | Smoke falhou | PR de rollback aberto, cadeia parada | Corrija num PR novo |
-| `DPL001` depois de um merge de promoção | Com a confirmação da implantação ligada, o cluster não avisou que aplicou (ou avisou que falhou). Nada segue e nada volta sozinho (desde a v0.35.0) | Veja [Diagnosticar o Hermes CI](../guias/diagnosticar-hermes-ci.md#dpl001-a-implantacao-nao-foi-confirmada) |
+| `DPL001` depois de um merge de promoção | Com a confirmação da implantação ligada, o cluster não avisou que aplicou (ou avisou que falhou). Nada segue e nada volta sozinho (desde a v0.35.0) | Veja [Hermes CI vermelho](../guias/diagnosticar-hermes-ci.md#dpl001-a-implantacao-nao-foi-confirmada) |
 
 ## Próximos passos
 

@@ -122,7 +122,7 @@ aparecem na lista de checks do PR com o nome do job do caller na frente, como `h
 mas o único check obrigatório continua o `Hermes CI`: o ruleset não depende desses nomes. O caller
 não muda, só o `engine-ref`. Cada job sobe o próprio Dagger, então o consumo de minutos do Actions
 cresce, mas o tempo total do PR quase não muda. Veja
-[Entendendo o vermelho do Hermes](../guias/entender-o-vermelho.md).
+[Hermes CI vermelho](../guias/diagnosticar-hermes-ci.md).
 
 O relatório passa de um job para o outro com a impressão digital (SHA-256) conferida. Os artefatos
 são `hermes-report` (o que o portal lê), `hermes-report-plano`, `hermes-report-assinado`,

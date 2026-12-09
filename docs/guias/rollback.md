@@ -199,7 +199,7 @@ abre a porta em 180 s ou não responde é falha do app: aí, sim, volta.
 | `não sei em qual repositório agir` (código 2) no CLI | O clone não tem `origin` no github.com e não há `GITHUB_REPOSITORY` | Rode num clone do GitHub ou exporte `GITHUB_REPOSITORY=acme/loja` |
 | O PR de rollback de prod não fica verde | Falta aprovação (`PRD001`) ou o digest antigo não está numa candidata aceita (`REL002`) | Peça a aprovação a alguém da lista de `aprovadores` |
 | `✗ rode a partir da branch padrão (main)` | O workflow foi disparado em outra branch | Rode de novo escolhendo a `main` |
-| `HERMES_TOKEN ausente` | Nem o App Hermes Entrega nem o `HERMES_PAT` chegam ao workflow | Veja [Diagnosticar o Hermes CI](diagnosticar-hermes-ci.md) |
+| `HERMES_TOKEN ausente` | Nem o App Hermes Entrega nem o `HERMES_PAT` chegam ao workflow | Veja [Hermes CI vermelho](diagnosticar-hermes-ci.md) |
 | Erro de clone raso no CLI | O checkout não tem o histórico completo | `git fetch --unshallow` |
 | O PR de rollback foi fechado sozinho | Uma promoção dos mesmos targets entrou no ambiente | Se ainda precisar, rode o `hermes-rollback` de novo |
 | `⚠ <target>: sem digest anterior não rejeitado para voltar` | Esse target não tem para onde voltar no ambiente | Normal: os outros voltam |

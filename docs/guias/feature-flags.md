@@ -134,4 +134,4 @@ problema), abra um PR que:
 | Ninguém lembra se a flag pode sair | Faltou prazo de remoção | Veja se ela está ligada em todos os ambientes há tempo. Se sim, apague |
 
 Veja também [os padrões da plataforma](../comece-aqui/padroes.md#as-quatro-promessas-e-quem-cobra-cada-uma)
-e [Entendendo o vermelho do Hermes](entender-o-vermelho.md#avisos-trunk-based-tbd001-tbd002-e-tbd003).
+e [Hermes CI vermelho](diagnosticar-hermes-ci.md#avisos-trunk-based-tbd001-tbd002-e-tbd003).

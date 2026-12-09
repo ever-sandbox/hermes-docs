@@ -56,7 +56,7 @@ Os exemplos são de um repositório do sandbox, numa janela de 30 dias.
 
 No exemplo, a entrega é rápida (lead time de minutos) e os PRs são pequenos. O ponto fraco é a
 `main`: ficou vermelha mais de um quarto do tempo, e 2 PRs entraram com ela vermelha. É exatamente o
-que o `TBD003` cobra (veja [A `main` está vermelha](entender-o-vermelho.md#a-main-esta-vermelha-corrija-ou-desfaca)).
+que o `TBD003` cobra (veja [A `main` está vermelha](diagnosticar-hermes-ci.md#a-main-esta-vermelha-corrija-ou-desfaca)).
 
 ### Leia com cuidado
 
@@ -152,7 +152,7 @@ flowchart TB
    [`trunk`](../referencia/hermes-org-yml.md#trunk)). Só depois que todos os repositórios usarem a
    v0.41.0 ou mais nova.
 5. **Avise os times** antes do dia, com o link de
-   [Entendendo o vermelho do Hermes](entender-o-vermelho.md#avisos-trunk-based-tbd001-tbd002-e-tbd003).
+   [Hermes CI vermelho](diagnosticar-hermes-ci.md#avisos-trunk-based-tbd001-tbd002-e-tbd003).
 
 Um time que já está pronto pode ligar antes, só no próprio repositório: `trunk.modo: block` no
 `hermes.yml` é endurecer e entra num PR comum. Um repositório que precisa de mais prazo pede à org:
