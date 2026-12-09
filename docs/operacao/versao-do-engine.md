@@ -42,6 +42,25 @@ repositório atrasado para.
 5. Suba o `engine.ref` do `hermes-org.yml` e rode `hermes setup org acme --config hermes-org.yml --apply`.
 6. Só então use os campos novos na org.
 
+### Subindo para a v0.43 (v0.43.1)
+
+Nos repositórios, os callers de CI, promoção e rollback **não mudam**: só a versão (a tag no
+`uses:`, o `engine-ref` e o `engine.ref` do `hermes.yml`). Use a v0.43.1: na v0.43.0, o workflow
+do pedido de repositório era recusado pelo GitHub e nenhum pedido era validado. A novidade é
+criar repositórios pelo portal
+([ADR 0038](../explicacao/adrs.md), guia [Criar um repositório](../guias/criar-repositorio.md)).
+Resumo em linguagem simples: [Novidades](../novidades.md).
+
+| O que muda | O que fazer |
+|---|---|
+| Comando `hermes novo`: cria um repositório inteiro, já no padrão e seguro desde o primeiro commit | Nada nos repositórios que já existem |
+| Pedido de repositório por issue no `.github` (botões "Criar monorepo" e "Criar single repo" do portal), aceito por um admin com `/aprovar` | Admins da org: rode o `hermes setup org` com o `engine.ref` na v0.43.1 (ou espere a governança diária). Ele instala o caller `hermes-novo-repo.yml` no `.github` e cria as etiquetas do pedido. Confira `administradores` no `hermes-org.yml` e o environment `hermes-governanca` com a chave da App. Se você instalou o caller na v0.43.0, troque a versão nele para a v0.43.1 |
+| Regra nova `DB007` (`warn`): cópia antiga do componente `liquibase`, sem o marcador que faz o Argo CD rodar a migração quando só ela muda | Quem usa migrações de banco: copie de novo `components/liquibase/` do engine para `infra/kubernetes/components/liquibase/`. Veja [DB007](../referencia/regras.md#db007) |
+| Comentário do PR: cada bloqueio em parágrafos ("O que aconteceu", "Como corrigir"), o trecho do log recolhido, a regra com nome e link (`TBD001` · branch longa) e os gates com o nome que você lê no job | Nada. Para o link da regra levar a esta documentação, preencha `identidade.documentacao` no `hermes-org.yml` |
+
+Para voltar à v0.42.1, reverta o PR da atualização inteiro, como sempre. No `.github`, o caller
+`hermes-novo-repo.yml` pode ficar: sem a v0.43, ninguém o usa.
+
 ### Subindo para a v0.42 (v0.42.1)
 
 Os callers de CI, promoção e rollback **não mudam**: só a versão (a tag no `uses:`, o
@@ -320,14 +339,19 @@ As imagens já publicadas continuam valendo: a assinatura aceita qualquer tag de
 
 ### Como uma versão do engine é lançada
 
-Antes de criar cada tag `hermes/vX.Y.Z`, quem mantém o engine roda o **E2E hermético** (desde a
-v0.34.0): o CLI de verdade, como os jobs rodam, com Dagger, registry, git e cosign de verdade, sem
-tocar na org nem em secrets. Ele percorre o ciclo inteiro (PR, `dev`, `homolog`, candidata, produção,
-tag e Release), o smoke com rollback e quarentena, o hotfix, job morto no meio, `.github` privado e, desde a v0.35.0,
-a confirmação da implantação (o CD imitado posta o GitHub Deployment).
-A tag só sai com o E2E verde naquele commit. Detalhes:
-[E2E do engine](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/referencia/e2e.md) e o
-`CONTRIBUTING.md` do engine.
+Uma versão nova é validada **no uso real**, não por um teste à parte. Quem mantém o engine faz o
+merge do PR da versão, cria a tag `hermes/vX.Y.Z` e a Release sai na hora, com o texto do
+`CHANGELOG.md`. Depois, a versão passa pelos anéis: primeiro os repositórios **sandbox do anel 0**,
+onde a plataforma roda um ciclo completo (PR, entrega até produção, migração de banco e rollback).
+Só depois disso ela chega aos outros anéis. Um defeito da entrega aparece no anel 0, e a espera
+entre os anéis segura o impacto nos times.
+
+O E2E hermético do engine (o CLI de verdade com Dagger, registry, git e cosign, sem tocar na org)
+continua existindo, mas **não roda mais sozinho**, nem antes da tag: demorava cerca de 40 minutos
+por versão e atrasava as correções
+([ADR 0036](../explicacao/adrs.md), adendo de 09/12/2026). Agora ele só roda por disparo
+manual, para investigar um defeito. Detalhes:
+[E2E do engine](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/referencia/e2e.md).
 
 ### A versão do engine é que está ruim
 

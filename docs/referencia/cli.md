@@ -17,6 +17,8 @@ hermes --version
 | `hermes plan` | Diz quais targets rodam, em que ordem e por quê |
 | `hermes init` | Cria os arquivos do Hermes no repositório, sem sobrescrever nada |
 | `hermes doctor` | Checklist local: git, contratos, caller, targets, padrão, kustomize |
+| `hermes novo` | Cria um repositório novo (monorepo ou single repo) pronto para o Hermes e seguro desde o primeiro commit; sem `--apply`, só mostra o plano (desde a v0.43.0) |
+| `hermes novo-pedido validar` · `decidir` · `extrair` · `concluir` | Pedido de repositório por issue no `.github`: plano ou erro na issue, `/aprovar` e `/recusar` de um admin, e o resultado (desde a v0.43.0) |
 | `hermes ci` | Ciclo completo de uma execução de CI; grava `hermes-report.json` e o resumo. Com `--gate`, só as regras ou um gate (desde a v0.40.0) |
 | `hermes relatorio juntar` | No job Relatório: junta as partes de cada job de gate num `hermes-report.json` (desde a v0.40.0) |
 | `hermes leitura` | No CI, com `.github` privado ou aprovador por time: lê o `hermes-org.yml` e os times com o App Leitura, antes do código do PR, e revoga o token (desde a v0.34.0) |
@@ -131,6 +133,41 @@ hermes doctor [--repo DIR] [--org hermes-org.yml]
 | `kustomize` | Todo target implantável tem base do Kustomize |
 
 Sai com 2 se alguma verificação bloqueante falhar.
+
+## `hermes novo`
+
+```
+hermes novo --spec novo.json --org ORG [--config hermes-org.yml] [--apply]
+            [--issue N --issue-repo OWNER/REPO] [--saida-md ARQ] [--materializar DIR]
+            [--versao-engine X.Y.Z]
+```
+
+Desde a v0.43.0 ([ADR 0038](../explicacao/adrs.md)). Cria, a partir de um pedido em JSON, um
+repositório inteiro no padrão: `hermes.yml`, callers, `CODEOWNERS`, app mínimo com teste e
+`Dockerfile` por stack, Kustomize, banco, `Makefile`, Dev Container e skills de IA. Sem `--apply`,
+só valida e mostra o plano; com `--apply` (requer `GH_TOKEN`, de preferência o da App Hermes
+Governança), cria o repositório, liga push protection e Dependabot e abre o PR de governança no
+`.github`. As opções, o formato do pedido e o que é gerado estão em
+[Pedido de repositório](novo-repositorio.md).
+
+## `hermes novo-pedido`
+
+```
+hermes novo-pedido validar|decidir|extrair|concluir
+```
+
+Desde a v0.43.0. Roda no workflow `hermes-novo-repo` do `.github`, a partir do evento do Actions,
+e não é para uso local:
+
+| Subcomando | Quando | O que faz |
+|---|---|---|
+| `validar` | Issue `hermes: criar <nome>` aberta ou editada | Lê o pedido do corpo, troca `pedido_por` pelo autor da issue e publica o plano (ou o erro, com a etiqueta `invalido`) |
+| `decidir` | Comentário `/aprovar` ou `/recusar <motivo>` | Confere se é um admin (`administradores`) e se não é o autor do pedido; põe `aprovado` e `criando`, ou `recusado` e fecha |
+| `extrair` | Job de criação | Entrega o pedido aceito ao `hermes novo --apply` |
+| `concluir` | Fim da criação | Põe `pronto` e fecha a issue, ou comenta a falha e tira `criando` |
+
+Veja [Criar um repositório](../guias/criar-repositorio.md) e
+[Pedido por issue](novo-repositorio.md#pedido-por-issue-hermes-novo-pedido).
 
 ## `hermes ci`
 
@@ -585,7 +622,8 @@ inválidos; `4` para falha do GitHub ou do OPA. Como ler o resultado está em
 hermes-schemas export|check|validate
 ```
 
-Gera os JSON Schemas a partir dos modelos, confere se estão em dia e valida arquivos contra eles.
+Gera os JSON Schemas a partir dos modelos, confere se estão em dia e valida arquivos contra eles. Desde a v0.43.0, `hermes-schemas validate novo.json novo` valida um
+[pedido de repositório](novo-repositorio.md).
 
 ## Variáveis de ambiente
 
@@ -597,7 +635,7 @@ Gera os JSON Schemas a partir dos modelos, confere se estão em dia e valida arq
 | `HERMES_SEM_ORG` | `ci`, `assinar`, `promote`, `rollback`, `status` | `true` = usar o Hermes sem org de propósito. Só vale se o `hermes-org.yml` não existir (404); erro de acesso continua parando |
 | `HERMES_RELATORIO_SHA256` | `assinar`, `promote` | Impressão digital do relatório passado entre os jobs |
 | `HERMES_TEAMS_WEBHOOK`, `HERMES_TEAMS_CANAIS` | `promote`, `rollback`, `status`, `notificar teste` | Endereços dos canais do Teams (secrets) |
-| `GH_TOKEN` | `setup org`, `politicas auditar` | Administração da org; leitura da org na auditoria de políticas |
+| `GH_TOKEN` | `setup org`, `politicas auditar`, `novo --apply` | Administração da org; leitura da org na auditoria de políticas; criar o repositório e abrir o PR de governança (token da App Hermes Governança) |
 | `NEEDS_JSON` | `status` | Resultado dos jobs |
 | `HERMES_ENGINE_REPO` | `ci` | Repositório do engine quando não há `hermes-org.yml` |
 | `GITHUB_*` | todos no CI | Evento, commit, repositório e execução |

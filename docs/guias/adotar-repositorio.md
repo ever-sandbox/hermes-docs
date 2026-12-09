@@ -8,8 +8,9 @@ e leva as imagens de `dev` até `prod`, sempre por PR.
 - O repositório já tem código e você quer que o Hermes passe a cuidar do CI/CD dele.
 - Você vai trocar um pipeline antigo pelo Hermes.
 
-Se o repositório ainda nem existe, comece pelo
-[tutorial do zero à produção](../tutoriais/do-zero-ao-prod.md).
+Se o repositório ainda nem existe, **crie pelo portal**: veja
+[Criar um repositório](criar-repositorio.md). Ele já nasce no padrão, sem precisar deste guia.
+Para montar tudo à mão, siga o [tutorial do zero à produção](../tutoriais/do-zero-ao-prod.md).
 
 ## O que você precisa antes
 

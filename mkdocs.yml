@@ -56,6 +56,7 @@ nav:
   - Guias:
       - guias/index.md
       - Preparar uma org nova: guias/preparar-org.md
+      - Criar um repositório: guias/criar-repositorio.md
       - Adotar um repositório: guias/adotar-repositorio.md
       - Adicionar um target: guias/adicionar-target.md
       - Aprovar uma produção: guias/aprovar-producao.md
@@ -90,6 +91,7 @@ nav:
       - .hermes/waivers.yml: referencia/waivers-yml.md
       - hermes-report.json: referencia/hermes-report.md
       - CLI hermes: referencia/cli.md
+      - Pedido de repositório (hermes novo): referencia/novo-repositorio.md
       - Workflows e caller: referencia/workflows.md
       - Regras (IDs): referencia/regras.md
       - Níveis e gates: referencia/niveis-e-gates.md
