@@ -27,7 +27,7 @@ kind: Kustomization
 resources:
   - ../../base
 images:
-  - name: ghcr.io/acme/loja-api
+  - name: ghcr.io/acme/loja/loja-api
     digest: sha256:f1087127d9d317f2d9bfd751ad70e631f3560a1005b644c3c5cf6e201aa8659f
 ```
 
@@ -46,7 +46,7 @@ portal para "de onde veio isto".
 
 ```yaml
 alvo: loja-api
-imagem: ghcr.io/acme/loja-api
+imagem: ghcr.io/acme/loja/loja-api
 digest: sha256:f1087127d9d317f2d9bfd751ad70e631f3560a1005b644c3c5cf6e201aa8659f
 commit: 96783b6f3e17facc97a78d7a35bf0c23500a339b
 execucao: https://github.com/acme/loja/actions/runs/123
@@ -78,7 +78,7 @@ sequencial; depois do merge, o número nunca é reaproveitado e o arquivo nunca 
 alvos:
   loja-api:
     digest: sha256:f108…
-    imagem: ghcr.io/acme/loja-api
+    imagem: ghcr.io/acme/loja/loja-api
     versao: 0.2.0
 candidata: 3
 commit: 3bef9dc59ae31fa0708805548b2f7922b95049fa

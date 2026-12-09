@@ -14,7 +14,7 @@ workflow do engine o publica como artefato `hermes-report`. O mesmo conteúdo, r
 ```json
 {
   "schema": "hermes-report/v1",
-  "engine": {"version": "0.43.1", "ref": "hermes/v0.43.1"},
+  "engine": {"version": "0.44.0", "ref": "hermes/v0.44.0"},
   "run": {
     "repo": "acme/loja",
     "sha": "96783b6f3e17facc97a78d7a35bf0c23500a339b",
@@ -40,7 +40,7 @@ workflow do engine o publica como artefato `hermes-report`. O mesmo conteúdo, r
   "findings": [],
   "versions": [{"target": "loja-api", "version": "0.2.0", "previous": "0.1.0", "level": "minor"}],
   "artifacts": [{
-    "target": "loja-api", "image": "ghcr.io/acme/loja-api",
+    "target": "loja-api", "image": "ghcr.io/acme/loja/loja-api",
     "digest": "sha256:…", "tags": ["hash-…", "sha-96783b6f3e17"],
     "signed": true, "version": "0.2.0", "content_hash": "3f2a…"
   }],

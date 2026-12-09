@@ -14,7 +14,7 @@ mora aqui.
 version: 1
 engine:
   repo: acme/hermes-engine
-  ref: hermes/v0.43.1
+  ref: hermes/v0.44.0
 registry: ghcr.io/acme
 runner: ubuntu-latest
 aprovadores_padrao: [acme*plataforma]
@@ -57,7 +57,7 @@ identidade:                     # opcional (desde a v0.22.0)
 # hermes:                      # opcional (desde a v0.42.0): saída do engine em anéis. Veja abaixo
 #   aneis: {0: [loja]}
 # banco:                       # opcional (desde a v0.42.0): migrações de banco. Veja abaixo
-#   imagem_base: ghcr.io/acme/hermes-liquibase:0.43.1
+#   imagem_base: ghcr.io/acme/hermes-liquibase:0.44.0
 ```
 
 ## Campos
@@ -67,7 +67,7 @@ identidade:                     # opcional (desde a v0.22.0)
 | `version` | `1` | sim | — | Versão do contrato |
 | `engine.repo` | `<owner>/<nome>` | sim | — | Repositório do engine (workflows, CLI e identidade da assinatura) |
 | `engine.ref` | `hermes/vX.Y.Z[-rc.N]` | sim | — | Versão padrão da org |
-| `registry` | texto | sim | — | Prefixo das imagens, ex.: `ghcr.io/<org>` |
+| `registry` | texto | sim | — | Raiz das imagens, ex.: `ghcr.io/<org>`. A imagem de cada target é `<registry>/<repositório>/<target>` ([abaixo](#registry-por-repositorio)) |
 | `runner` | texto | não | `ubuntu-latest` | Runner dos jobs do Hermes |
 | `aprovadores_padrao` | lista (mín. 1) | sim | — | Usuários ou `<org>*<time>`. Desde a v0.33.0, são eles que aprovam um PR que afrouxa o ciclo (`GOV010`) |
 | `administradores` | lista | não | `[]` (ninguém) | Administradores do Hermes: usuários ou `<org>*<time>`. Só eles veem o menu **Políticas** no portal; para os outros, as páginas respondem 404 (desde a `hermes/v0.28.0`). Veja [Auditar as políticas da organização](../guias/politicas-da-org.md#ver-no-portal). Também são eles que aceitam (`/aprovar`) ou recusam um pedido de repositório novo, nunca o próprio (desde a `hermes/v0.43.0`; times só com a App Hermes Leitura). Veja [Criar um repositório](../guias/criar-repositorio.md) |
@@ -159,7 +159,7 @@ campo a campo.
 
 ```yaml
 banco:
-  imagem_base: ghcr.io/acme/hermes-liquibase:0.43.1   # ou um espelho que o cluster alcança
+  imagem_base: ghcr.io/acme/hermes-liquibase:0.44.0   # ou um espelho que o cluster alcança
 ```
 
 ## `governanca.quebra_vidro`
@@ -250,22 +250,29 @@ O modo desenvolvimento suspende a regra. O padrão vale mesmo sem escrever o cam
 
 ## Registry por repositório {#registry-por-repositorio}
 
-O nome da imagem é `<registry>/<ID do target>`, o mesmo para a org inteira. Se dois repositórios
-têm um target com o mesmo ID, o segundo a publicar leva 403 no push (o pacote já é do primeiro). O
-`hermes novo` recusa um ID que já é imagem de outro repositório (desde a v0.43.2); num repositório
-que já existe, há duas saídas:
+Desde a v0.44.0, o nome da imagem já separa os repositórios: é `<registry>/<repositório>/<ID do
+target>` (e `<registry>/<repositório>/<ID>-banco`, com banco), por exemplo
+`ghcr.io/acme/loja/loja-api`. `<repositório>` é o nome do repositório no GitHub, em minúsculas.
+Então o ID do target só precisa ser único **no repositório**: dois repositórios com um target
+`loja-api` publicam em pacotes diferentes, e o `hermes novo` não recusa mais um ID que já existe
+em outro repositório.
 
-- **renomear o target** (o recomendado: o ID também é o nome no Kubernetes e no catálogo);
-- **dar ao repositório um prefixo próprio**: a variable `HERMES_REGISTRY` do repositório vale mais
-  que a da org. Use um prefixo dentro do `registry` da org, para a regra
-  [`CFG011`](regras.md#cfg011) aceitar, e aponte para ele as imagens das bases do Kustomize e dos
-  `banco.yaml`:
+O `registry` (e a variable `HERMES_REGISTRY` da org, que o `hermes setup org` grava a partir dele)
+é só a **raiz**. Não crie mais a variable `HERMES_REGISTRY` no repositório como prefixo próprio:
+com ela no formato `ghcr.io/acme/loja-nova`, a imagem vira `ghcr.io/acme/loja-nova/loja-nova/<ID>`.
+Se um repositório tem essa variable da v0.43, apague-a ao subir para a v0.44.0
+(`gh variable delete HERMES_REGISTRY -R acme/loja-nova`): o nome que a base dele já usa
+(`ghcr.io/acme/loja-nova/<ID>`) passa a ser exatamente o da v0.44.
 
-    ```bash
-    gh variable set HERMES_REGISTRY -R acme/loja-nova -b ghcr.io/acme/loja-nova
-    ```
+!!! note "Um pacote por imagem no GHCR"
+    O GHCR cria o pacote `<repositório>/<ID>` no primeiro push, privado e ligado ao repositório
+    que publicou. Visibilidade e acesso valem **por pacote**: o *pull secret* do cluster (ou do
+    Argo CD) precisa ler cada pacote novo, inclusive o `<repositório>/<ID>-banco`.
 
-    Com isso, as imagens viram `ghcr.io/acme/loja-nova/<ID>` e `ghcr.io/acme/loja-nova/<ID>-banco`.
+!!! note "Repositórios de antes da v0.44"
+    A base do Kustomize deles usa `<registry>/<ID>`. Não precisa de PR: a próxima promoção mantém
+    esse nome em `name` e grava a imagem nova em `newName`. Detalhes em
+    [Tags de imagem e Git](tags.md#nome-da-imagem).
 
 ## O que `hermes setup org` aplica
 

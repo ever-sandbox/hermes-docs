@@ -88,7 +88,7 @@ versão não sobe.
 
 ```
 hermes init [--produto X] [--engine-repo O/R] [--engine-ref hermes/vX.Y.Z] [--registry R]
-            [--nivel wood|bronze|silver|gold] [--modo observe|warn|block] [--dry-run]
+            [--repositorio NOME] [--nivel wood|bronze|silver|gold] [--modo observe|warn|block] [--dry-run]
             [--dias-modo-dev 1..90 | --sem-modo-dev] [--repo DIR] [--org hermes-org.yml]
 ```
 
@@ -98,6 +98,7 @@ hermes init [--produto X] [--engine-repo O/R] [--engine-ref hermes/vX.Y.Z] [--re
 | `--engine-repo` | `engine.repo` do `--org` | Obrigatório sem `--org` |
 | `--engine-ref` | `engine.ref` do `--org`, senão `hermes/v<versão do CLI>` | Versão fixa |
 | `--registry` | `registry` do `--org` | Sem registry, a base do Kustomize não é gerada |
+| `--repositorio` | o nome da pasta | Nome do repositório no GitHub: a imagem da base é `<registry>/<repositório>/<alvo>` (desde a v0.44.0) |
 | `--nivel` | `bronze` | Nível de segurança inicial |
 | `--modo` | `observe` | Modo de adoção inicial |
 | `--dias-modo-dev` | `90` | Validade, em dias (1 a 90), do bloco `modo_dev` gerado no `hermes.yml` (desde a `hermes/v0.27.0`) |
@@ -182,7 +183,7 @@ hermes ci [--report F] [--engine-ref R] [--org hermes-org.yml] [--execute] [--re
 | `--engine-ref` | `local` | Ref do engine registrada no relatório |
 | `--org` | — | `hermes-org.yml` local. No CI, sem a flag, lê `<org>/.github:hermes-org.yml` |
 | `--execute` | — | Roda testes e scans em contêiner (Dagger) |
-| `--registry` | — | Prefixo das imagens. Só publica em push confiável no branch padrão |
+| `--registry` | — | Raiz das imagens: cada target publica em `<raiz>/<repositório>/<alvo>` (desde a v0.44.0). Só publica em push confiável no branch padrão |
 | `--gate` | — | Desde a v0.40.0. `politica`: avalia só as regras, o plano e as versões, e grava a saída `gates` (os jobs de gate que rodam). `secrets`, `sast`, `vulnerability`, `sca`, `sbom`, `test`, `signature` ou `build`: roda só esse gate, com o log inteiro em grupos e anotações na linha. Sem a flag, tudo num processo só, como antes |
 | `--base`, `--head` | — | Só local: base e head da comparação |
 

@@ -80,9 +80,10 @@ O ID de cada target segue o [padrão de monorepo](../comece-aqui/padroes.md): se
 context, a pasta é `apps/<categoria>/<nome>/` e o ID é `<nome>`; com bounded context, a pasta é
 `apps/<categoria>/<bc>/<nome>/` e o ID é `<bc>-<nome>`. Angular não tem banco.
 
-O ID também é o nome da imagem no registry da org (`<registry>/<ID>`), então precisa ser único
-entre **todos** os repositórios da org. Se outro repositório já publicou uma imagem com esse nome,
-o Hermes recusa o pedido antes de criar o repositório e diz qual repositório usa o nome.
+O ID também é o nome da imagem, junto com o nome do repositório:
+`<registry>/<repositório>/<ID>` (por exemplo `ghcr.io/acme/loja/loja-api`). Por isso ele só
+precisa ser único **no repositório**: outro repositório da org pode ter um target com o mesmo ID
+(desde a v0.44.0; até a v0.43 o Hermes recusava um ID que já era imagem de outro repositório).
 
 ### 3. Acompanhe o pedido
 

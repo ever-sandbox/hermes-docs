@@ -423,7 +423,7 @@ O ID se espalha por tudo:
 ```mermaid
 flowchart LR
     ID["ID do target<br/>loja-api"] --> D["Pasta<br/>apps/backend/loja-api/"]
-    ID --> I["Imagem<br/>ghcr.io/acme/loja-api"]
+    ID --> I["Imagem<br/>ghcr.io/acme/loja/loja-api"]
     ID --> K["Kubernetes<br/>infra/kubernetes/kustomize/loja-api/"]
     ID --> C["Escopo do commit<br/>feat(loja-api)"]
     ID --> T["Tag Git<br/>loja-api/v1.5.0"]
@@ -437,8 +437,10 @@ Regras práticas:
 - **IDs são únicos** no repositório. Duas pastas que gerariam o mesmo ID são erro explícito: o
   plano não roda até você renomear uma delas.
 - Uma pasta só tem **uma stack**. `pom.xml` e `angular.json` na mesma pasta é erro.
-- A **imagem** de um target é sempre `<registry>/<ID>`, por exemplo `ghcr.io/acme/loja-api`. O
-  `registry` vem da configuração da org, não do repositório.
+- A **imagem** de um target é sempre `<registry>/<repositório>/<ID>`, por exemplo
+  `ghcr.io/acme/loja/loja-api` (desde a v0.44.0). O `registry` vem da configuração da org e o
+  nome do repositório entra sozinho: por isso o ID só precisa ser único no repositório, e outro
+  repositório da org pode ter um target com o mesmo ID.
 - Mudar só a configuração do repositório (`infra/`, `.github/`, `hermes.yml`) ou a
   documentação de fora dos targets (`docs/` da raiz, `observability/`) **não gera imagem nova**.
 - A **documentação no topo da pasta de qualquer target** (`docs/`, `mkdocs.yml`
@@ -497,7 +499,7 @@ alvos:
     loja-api: {porta: 8080, caminho: /health, contem: ok}
 
 engine:
-  ref: hermes/v0.43.1         # sempre uma versão fixa
+  ref: hermes/v0.44.0         # sempre uma versão fixa
 ```
 
 ### O que você pode e o que não pode mudar
@@ -765,7 +767,7 @@ digital** da imagem: se um único byte muda, o digest muda.
 
 ```mermaid
 flowchart LR
-    M["Merge na main"] --> B["Build único<br/>ghcr.io/acme/loja-api"]
+    M["Merge na main"] --> B["Build único<br/>ghcr.io/acme/loja/loja-api"]
     B --> D["digest sha256:8ca4..."]
     D --> DEV["dev"]
     DEV -- "PR de promoção" --> HML["homolog"]
@@ -786,14 +788,14 @@ Os ambientes moram em `infra/kubernetes/kustomize/<ID>/overlays/<ambiente>/kusto
 ```yaml
 # ✅ certo: só digest (o Hermes escreve isso na promoção)
 images:
-  - name: ghcr.io/acme/loja-api
+  - name: ghcr.io/acme/loja/loja-api
     digest: sha256:8ca45d656acdec84fc078ec06b9699aff3eedf22bb831671b521ee493d52bd91
 ```
 
 ```yaml
 # ❌ errado: tag
 images:
-  - name: ghcr.io/acme/loja-api
+  - name: ghcr.io/acme/loja/loja-api
     newTag: latest
 ```
 

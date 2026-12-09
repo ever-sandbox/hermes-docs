@@ -30,9 +30,9 @@ permissions:
 
 jobs:
   hermes:
-    uses: acme/hermes-engine/.github/workflows/ci.yml@hermes/v0.43.1
+    uses: acme/hermes-engine/.github/workflows/ci.yml@hermes/v0.44.0
     with:
-      engine-ref: hermes/v0.43.1
+      engine-ref: hermes/v0.44.0
     secrets:
       HERMES_ENTREGA_CHAVE: ${{ secrets.HERMES_ENTREGA_CHAVE }}   # App Hermes Entrega
       hermes-token: ${{ secrets.HERMES_PAT }}                     # PAT de reserva
@@ -161,7 +161,7 @@ para a [promoção sob demanda](../guias/promover-sob-demanda.md), com `ambiente
 |---|---|---|---|
 | `HERMES_ENGINE_REPO` | variable da org | `hermes setup org` | De onde baixar o CLI |
 | `HERMES_ENGINE_REF` | variable da org | `hermes setup org` | Versão padrão da org |
-| `HERMES_REGISTRY` | variable da org | `hermes setup org` | Prefixo das imagens |
+| `HERMES_REGISTRY` | variable da org | `hermes setup org` | Raiz das imagens: cada target publica em `<raiz>/<repositório>/<target>` |
 | `HERMES_RUNNER` | variable da org | `hermes setup org` | Runner dos jobs |
 | `HERMES_ENTREGA_AMBIENTE` | variable do repo | `hermes setup org`, com tudo pronto | Liga o environment `hermes-entrega` no workflow |
 | `HERMES_ENTREGA_CHAVE` | secret do environment `hermes-entrega` | você | Chave do App Hermes Entrega. Nunca na org nem no repositório |

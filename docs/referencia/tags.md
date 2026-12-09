@@ -6,8 +6,29 @@ antes do merge da candidata (veja a tabela).
 
 ## Nome da imagem
 
-`<registry>/<alvo>`, por exemplo `ghcr.io/acme/loja-api`. O `registry` vem do `hermes-org.yml` e o
-`<alvo>` é o ID do target.
+`<registry>/<repositório>/<alvo>`, por exemplo `ghcr.io/acme/loja/loja-api`. O `registry` vem
+do `hermes-org.yml` (ou da variable `HERMES_REGISTRY`), `<repositório>` é o nome do repositório
+no GitHub, em minúsculas, e `<alvo>` é o ID do target. A imagem de migração de banco é
+`<registry>/<repositório>/<alvo>-banco`.
+
+!!! note "Mudança na v0.44.0"
+    Até a v0.43, a imagem era `<registry>/<alvo>`, um nome para a org inteira: dois repositórios
+    com o mesmo ID disputavam o mesmo pacote. Repositórios que já estão implantados não precisam
+    de PR: a próxima promoção mantém no overlay o nome que a base usa (`name`) e grava a imagem
+    nova em `newName`, junto com o digest:
+
+    ```yaml
+    images:
+      - name: ghcr.io/acme/loja-api          # o nome da base, de antes da v0.44
+        newName: ghcr.io/acme/loja/loja-api  # a imagem que roda
+        digest: sha256:...
+    ```
+
+    Para tirar o `newName` (opcional), troque no mesmo PR o `image:` da base, o `imagem:` do
+    `banco.yaml` e o `name` das entradas dos overlays pelo nome novo. No GHCR cada imagem é um
+    pacote: o primeiro build depois da atualização cria `loja/loja-api` (e constrói de novo, sem
+    cache), e quem puxa a imagem no cluster precisa de leitura nesse pacote novo. Veja o
+    [ADR 0039]({hermes_github}/hermes-engine/blob/main/docs/adr/0039-imagem-por-repositorio.md).
 
 !!! note "Mudança na v0.20.0"
     Até a v0.19, a imagem era `<registry>/<produto>-<alvo>`. A promoção substitui a entrada antiga

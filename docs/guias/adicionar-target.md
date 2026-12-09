@@ -48,9 +48,9 @@ O ID é o nome do target em todo lugar. Por isso ele precisa ser único.
 
     Exemplo: `apps/backend/loja-api/` vira o target `loja-api`.
 
-    **Atenção: o ID precisa ser único.** IDs repetidos são erro. Desde a v0.20.0, o nome da
-    imagem não leva o nome do produto (é `<registry>/<alvo>`). Então o ID precisa ser único
-    também entre os produtos que publicam no mesmo registry.
+    **Atenção: o ID precisa ser único no repositório.** IDs repetidos são erro. A imagem é
+    `<registry>/<repositório>/<alvo>` (desde a v0.44.0), então outro repositório da org pode ter
+    um target com o mesmo ID.
 
 2. **Coloque o marcador da stack** na pasta do target:
 
@@ -78,7 +78,7 @@ O ID é o nome do target em todo lugar. Por isso ele precisa ser único.
     hermes init --org hermes-org.yml
     ```
 
-    A base gerada tem um `Deployment` com a imagem `<registry>/<alvo>`, porta 8080 e
+    A base gerada tem um `Deployment` com a imagem `<registry>/<repositório>/<alvo>`, porta 8080 e
     `securityContext` restrito. Ajuste ao seu serviço (porta, variáveis, recursos).
 
 5. **Configure o smoke (opcional, recomendado).** O smoke chama uma URL de saúde depois de cada
