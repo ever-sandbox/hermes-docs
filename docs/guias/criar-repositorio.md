@@ -70,7 +70,7 @@ No portal, abra **Novo repositório** (na barra lateral) e escolha:
 
 | Passo | O que você escolhe |
 |---|---|
-| 1. Produto | Nome do repositório, nome do produto, uma linha de descrição e a visibilidade: **privado** (recomendado) ou **interno** (toda a org lê o código). Público não é oferecido |
+| 1. Produto | Nome do repositório, nome do produto, uma linha de descrição e a visibilidade: **privado** (recomendado) ou **interno** (toda a org lê o código). Público não é oferecido. Numa org no plano **Free**, privado e interno ficam sem ruleset, fila de merge e environments: o resultado do pedido avisa, e o repositório precisa virar público para o Hermes CI ser obrigatório |
 | 2. Times | O time dono (squad), o lead e o release manager. Em branco, o Hermes usa `squad-<produto>`, `squad-<produto>-lead` e `squad-<produto>-release-manager` |
 | 3. Targets (monorepo) ou Stack (single) | Para cada target: categoria (`backend`, `frontend` ou `services`), nome, bounded context (opcional), stack, se tem banco e a porta HTTP. O portal mostra, ao vivo, o ID e a pasta de cada target |
 | 4. Segurança | O nível (`bronze`, `silver` ou `gold`) e o modo: **avisar** (o gate que falha vira aviso no PR) ou **bloquear**. Segredos sempre bloqueiam. Na dúvida, fique com `bronze` e avisar |
@@ -79,6 +79,10 @@ No portal, abra **Novo repositório** (na barra lateral) e escolha:
 O ID de cada target segue o [padrão de monorepo](../comece-aqui/padroes.md): sem bounded
 context, a pasta é `apps/<categoria>/<nome>/` e o ID é `<nome>`; com bounded context, a pasta é
 `apps/<categoria>/<bc>/<nome>/` e o ID é `<bc>-<nome>`. Angular não tem banco.
+
+O ID também é o nome da imagem no registry da org (`<registry>/<ID>`), então precisa ser único
+entre **todos** os repositórios da org. Se outro repositório já publicou uma imagem com esse nome,
+o Hermes recusa o pedido antes de criar o repositório e diz qual repositório usa o nome.
 
 ### 3. Acompanhe o pedido
 
@@ -134,7 +138,7 @@ org. Por isso, faça o merge logo.
 |---|---|
 | Configuração do Hermes | `hermes.yml` (com smoke em `/health` para cada target e, com banco, a imagem base das migrações), os callers em `.github/workflows/` e `.hermes/waivers.yml` |
 | Donos do código | `.github/CODEOWNERS` no padrão de monorepo: a squad em `/apps/`, o time de banco em `/infra/database/`, SRE em `/infra/kubernetes/`, o release manager em `/infra/releases/` e o lead em `/hermes.yml`, `/.github/` e `/docs/adr/`. No single repo, a squad é dona de tudo |
-| Cada target | Um app mínimo com teste que responde `GET /health` (.NET 8, Java 21 ou Angular), um `Dockerfile` seguro (usuário não root, imagem base com tag fixa, `HEALTHCHECK`) e o Kustomize: `base/` e os overlays `dev`, `homolog` e `prod` |
+| Cada target | Um app mínimo com teste que responde `GET /health` (.NET 8, Java 21 ou Angular), um `Dockerfile` seguro (usuário não root, imagem base com tag fixa, `HEALTHCHECK`) e o Kustomize: `base/` e os overlays `dev` e `homolog` (o de `prod` nasce na primeira promoção para produção, já com o digest) |
 | Banco (se pediu) | O changelog do Liquibase vazio em `infra/database/liquibase/<ID>/` e o componente `liquibase` (com o [marcador](migracoes-de-banco.md#o-marcador-da-migracao)) em dev e homolog. Em prod, ele entra depois da primeira promoção |
 | Para trabalhar no dia a dia | `Makefile` (`make local-up`, `test`, `plan`, `doctor`...), `compose.yaml`, Dev Container, `README.md`, `catalog-info.yaml` (Backstage), a ADR 0001, `.gitignore`, `.editorconfig` e `.dockerignore` |
 | Dependências | `.github/dependabot.yml`: cada stack, `docker` e `github-actions`, toda semana, esperando 7 dias por uma versão nova antes de propor |

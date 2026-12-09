@@ -248,6 +248,25 @@ O modo desenvolvimento suspende a regra. O padrão vale mesmo sem escrever o cam
 [Aprovar uma produção](../guias/aprovar-producao.md#quatro-olhos-quem-conta) e na
 [ADR 0030]({hermes_github}/hermes-engine/blob/main/docs/adr/0030-quem-pode-aprovar.md).
 
+## Registry por repositório {#registry-por-repositorio}
+
+O nome da imagem é `<registry>/<ID do target>`, o mesmo para a org inteira. Se dois repositórios
+têm um target com o mesmo ID, o segundo a publicar leva 403 no push (o pacote já é do primeiro). O
+`hermes novo` recusa um ID que já é imagem de outro repositório (desde a v0.43.2); num repositório
+que já existe, há duas saídas:
+
+- **renomear o target** (o recomendado: o ID também é o nome no Kubernetes e no catálogo);
+- **dar ao repositório um prefixo próprio**: a variable `HERMES_REGISTRY` do repositório vale mais
+  que a da org. Use um prefixo dentro do `registry` da org, para a regra
+  [`CFG011`](regras.md#cfg011) aceitar, e aponte para ele as imagens das bases do Kustomize e dos
+  `banco.yaml`:
+
+    ```bash
+    gh variable set HERMES_REGISTRY -R acme/loja-nova -b ghcr.io/acme/loja-nova
+    ```
+
+    Com isso, as imagens viram `ghcr.io/acme/loja-nova/<ID>` e `ghcr.io/acme/loja-nova/<ID>-banco`.
+
 ## O que `hermes setup org` aplica
 
 | Item | Valor |
