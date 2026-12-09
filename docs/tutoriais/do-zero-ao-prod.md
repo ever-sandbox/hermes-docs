@@ -547,8 +547,8 @@ Com ele verde, faça o merge.
 ## 6. Build: a imagem é construída uma vez
 
 O merge na `main` dispara o mesmo workflow, agora num push confiável. O `hermes ci --execute`
-também **constrói e publica** a imagem de cada target selecionado em `<registry>/<alvo>`: aqui,
-`ghcr.io/acme/loja-api`.
+também **constrói e publica** a imagem de cada target selecionado em `<registry>/<repositório>/<alvo>`: aqui,
+`ghcr.io/acme/loja/loja-api`.
 
 Esta é a única vez que essa imagem é construída. Daqui até a produção, **o mesmo digest** (a
 impressão digital da imagem) é que vai andar.
@@ -567,7 +567,7 @@ Em push confiável, a imagem também é assinada com cosign keyless (gate `signa
 estão na [referência de tags](../referencia/tags.md).
 
 !!! success "✅ Checkpoint"
-    Em **Packages** da org aparece `loja-api` com as duas tags no mesmo digest.
+    Em **Packages** da org aparece `loja/loja-api` com as duas tags no mesmo digest.
 
 !!! note "A imagem nasce privada"
     No GHCR, um pacote novo é criado **privado**: só quem tem acesso à org consegue baixar. Isso
@@ -640,7 +640,7 @@ direto. Ele abre **`hermes: candidata 1 para prod (<sha7>)`**, com o manifesto
 alvos:
   loja-api:
     digest: sha256:f108...
-    imagem: ghcr.io/acme/loja-api
+    imagem: ghcr.io/acme/loja/loja-api
     versao: 0.1.0
 candidata: 1
 commit: 3bef9dc...

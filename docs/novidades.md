@@ -3,6 +3,19 @@
 O que mudou no Hermes, em linguagem simples. A lista técnica completa está no
 `CHANGELOG.md` do engine (e nas Releases dele).
 
+## v0.44 (dezembro de 2026)
+
+### A imagem leva o nome do repositório
+
+Antes, a imagem de um target era `ghcr.io/acme/loja-api`: um nome só para a org inteira. Se outro
+repositório também tivesse um target `loja-api`, os dois brigavam pelo mesmo pacote. Agora a
+imagem é `<registry>/<repositório>/<target>`, por exemplo `ghcr.io/acme/loja/loja-api`, e o ID do
+target só precisa ser único **dentro do seu repositório**.
+
+Nos repositórios que já estão rodando, não há nada a mudar nos overlays: a próxima promoção grava
+a imagem nova em `newName`, mantendo o nome que a base já usa. Quem cuida do cluster só precisa
+dar leitura aos pacotes novos. Veja [Tags de imagem e Git](referencia/tags.md#nome-da-imagem).
+
 ## v0.43 (dezembro de 2026)
 
 Use a **v0.43.1**: ela corrige o workflow do pedido de repositório, que o GitHub recusava na

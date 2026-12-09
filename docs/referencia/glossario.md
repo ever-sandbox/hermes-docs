@@ -306,7 +306,7 @@ Uma verificação automática que o código precisa atravessar, como um portão:
 ## GHCR
 
 GitHub Container Registry (`ghcr.io`): o [registry](#registry) do próprio GitHub, onde as
-imagens ficam guardadas. Exemplo: `ghcr.io/acme/loja-api`.
+imagens ficam guardadas. Exemplo: `ghcr.io/acme/loja/loja-api`.
 
 ## GitHub App
 
@@ -397,7 +397,7 @@ documentação vêm do bloco `identidade` do [hermes-org.yml](#hermes-orgyml). V
 ## Imagem
 
 O pacote pronto para rodar de um target (aplicação mais tudo que ela precisa), no formato de
-contêiner. O nome é `<registry>/<ID>`, por exemplo `ghcr.io/acme/loja-api`.
+contêiner. O nome é `<registry>/<repositório>/<ID>`, por exemplo `ghcr.io/acme/loja/loja-api`.
 
 ## Kubernetes
 

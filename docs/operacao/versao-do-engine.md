@@ -42,6 +42,22 @@ repositório atrasado para.
 5. Suba o `engine.ref` do `hermes-org.yml` e rode `hermes setup org acme --config hermes-org.yml --apply`.
 6. Só então use os campos novos na org.
 
+### Subindo para a v0.44.0
+
+Os callers **não mudam**: só a versão. A novidade é o nome das imagens, que passa a levar o nome
+do repositório ([ADR 0039](../explicacao/adrs.md), [Tags de imagem e Git](../referencia/tags.md#nome-da-imagem)).
+
+| O que muda | O que fazer |
+|---|---|
+| A imagem de cada target é `<registry>/<repositório>/<target>` (e `<registry>/<repositório>/<target>-banco`); o ID só precisa ser único no repositório | Nada nos overlays: a próxima promoção mantém o `name` que a base usa e grava a imagem nova em `newName`. Dê ao *pull secret* do cluster leitura nos pacotes novos do GHCR (um por imagem) |
+| O primeiro build na `main` depois da atualização publica no pacote novo | Ele reconstrói cada target uma vez (o cache é por nome de imagem) |
+| `HERMES_REGISTRY` é só a raiz do registry | Apague a variable `HERMES_REGISTRY` de repositório que a usava como prefixo próprio (`ghcr.io/<org>/<repositório>`): com ela, o nome do repositório sai duas vezes |
+| O `hermes novo` não recusa mais um ID que já é imagem de outro repositório | Nada |
+
+Para voltar à v0.43.4, reverta o PR da atualização inteiro. Os overlays que já ganharam `newName`
+continuam rodando (o Kustomize usa o `newName`), mas a v0.43 não lê esse campo: a próxima
+promoção dela regrava a entrada com o nome antigo e um build novo.
+
 ### Subindo para a v0.43 (v0.43.1)
 
 Nos repositórios, os callers de CI, promoção e rollback **não mudam**: só a versão (a tag no

@@ -227,7 +227,7 @@ posmortem_ate: "2026-12-01T14:05:00Z"   # merge + posmortem_horas
 posmortem_url: ""                        # você preenche no PR do pós-mortem
 alvos:
   loja-api:
-    imagem: ghcr.io/acme/loja-api
+    imagem: ghcr.io/acme/loja/loja-api
     digest: sha256:9f2c...
     versao: 1.4.1
 ```

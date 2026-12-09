@@ -52,7 +52,7 @@ O PR da candidata cria `infra/releases/candidata-<N>.yaml`:
 alvos:
   loja-api:
     digest: sha256:8ca4...
-    imagem: ghcr.io/acme/loja-api
+    imagem: ghcr.io/acme/loja/loja-api
     versao: 1.3.0
 candidata: 7
 commit: 3aa8884...

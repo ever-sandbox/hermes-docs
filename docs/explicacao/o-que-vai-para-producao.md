@@ -39,7 +39,7 @@ No Hermes:
 
 No PR, o Hermes só **testa** (testes, scans, versão prevista). Nada é publicado. Quando o PR entra
 na `main`, o workflow roda de novo, agora num push confiável, e publica a imagem de cada target
-afetado em `<registry>/<alvo>`, por exemplo `ghcr.io/acme/loja-api`.
+afetado em `<registry>/<repositório>/<alvo>`, por exemplo `ghcr.io/acme/loja/loja-api`.
 
 ### Hash de conteúdo: se nada mudou, reaproveita
 
@@ -144,7 +144,7 @@ cujo digest em homolog é diferente do digest em prod**, com a imagem, o digest 
 alvos:
   loja-api:
     digest: sha256:8ca4...
-    imagem: ghcr.io/acme/loja-api
+    imagem: ghcr.io/acme/loja/loja-api
     versao: 1.3.0
 candidata: 7
 commit: 3aa8884...

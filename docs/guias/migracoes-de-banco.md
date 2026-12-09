@@ -38,7 +38,7 @@ flowchart LR
 1. **No PR**, o job Política lê os changelogs que você mudou e avisa (⚠) quando algo é perigoso:
    changeSet antigo alterado, sem rollback, destrutivo, fora da pasta ou ilegível. Começa só
    avisando; a org pode passar a bloquear.
-2. **No merge**, o build gera duas imagens: a da aplicação e a `<registry>/<target>-banco`, com
+2. **No merge**, o build gera duas imagens: a da aplicação e a `<registry>/<repositório>/<target>-banco`, com
    as migrações e a versão do target dentro. Mudar só a migração já é versão nova do target.
 3. **Na promoção**, o overlay de cada ambiente leva os dois digests. dev, homolog e produção rodam
    exatamente o mesmo SQL.

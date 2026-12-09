@@ -420,7 +420,7 @@ reprovar. No Markdown, ela fica assim (no GitHub, aparece formatada):
 <details>
 <summary>Referências completas (imagem@digest)</summary>
 
-ghcr.io/acme/loja-api@sha256:e6209169297c7e74f184bab25c881fa46f381f244199499b30454c9ccf3a6c13
+ghcr.io/acme/loja/loja-api@sha256:e6209169297c7e74f184bab25c881fa46f381f244199499b30454c9ccf3a6c13
 
 </details>
 

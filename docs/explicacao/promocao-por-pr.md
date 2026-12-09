@@ -30,7 +30,7 @@ kind: Kustomization
 resources:
   - ../../base
 images:
-  - name: ghcr.io/acme/loja-api
+  - name: ghcr.io/acme/loja/loja-api
     digest: sha256:8ca4...        # é isto que "está em dev"
 ```
 
