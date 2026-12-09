@@ -13,7 +13,7 @@ antes do merge da candidata (veja a tabela).
     Até a v0.19, a imagem era `<registry>/<produto>-<alvo>`. A promoção substitui a entrada antiga
     do mesmo target no overlay, e o rollback volta o nome que a imagem tinha na época. A base do
     Kustomize dos repositórios existentes precisa apontar para o nome novo. Veja o
-    [ADR 0015](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0015-imagem-com-id-do-target.md).
+    [ADR 0015]({hermes_github}/hermes-engine/blob/main/docs/adr/0015-imagem-com-id-do-target.md).
 
 ## Tags de imagem
 
@@ -38,7 +38,7 @@ candidata nem a liberação.
     todo target com versão e `vX.Y.Z_build.N` numa reconstrução. O Hermes não cria mais essas
     etiquetas. As que já existem continuam no registry. Se um script seu usa alguma delas, troque
     pelo digest, por `sha-<12>` ou por `vX.Y.Z-rc.N`. Veja o
-    [ADR 0033](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0033-versao-e-conteudo.md).
+    [ADR 0033]({hermes_github}/hermes-engine/blob/main/docs/adr/0033-versao-e-conteudo.md).
 
 ## Tags Git e Releases
 

@@ -5,7 +5,7 @@ que você precisa no dia a dia: como o seu repositório é organizado, o que é 
 verificado e o que fazer quando algo fica vermelho.
 
 Configurar a org, criar os Apps ou operar a plataforma está na
-[documentação completa](https://ever-sandbox.github.io/hermes-docs/). Você não precisa dela para
+[documentação completa](../). Você não precisa dela para
 trabalhar.
 
 ## O Hermes em um minuto

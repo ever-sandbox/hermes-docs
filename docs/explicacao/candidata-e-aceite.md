@@ -211,4 +211,4 @@ já esteve numa candidata aceita.
 - [Do commit à produção: imagens, rc e o que vai para prod](o-que-vai-para-producao.md)
 - [Promoção por PR](promocao-por-pr.md)
 - [SemVer por target](semver-por-target.md)
-- ADR: [0012](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0012-candidata-e-aceite.md)
+- ADR: [0012]({hermes_github}/hermes-engine/blob/main/docs/adr/0012-candidata-e-aceite.md)

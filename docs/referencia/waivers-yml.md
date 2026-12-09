@@ -3,7 +3,7 @@
 Exceções a regras, com dono, justificativa e validade. Como passo a passo, veja
 [pedir um waiver](../guias/waivers.md).
 
-- Schema: [`schemas/hermes-waivers.schema.json`](https://github.com/ever-sandbox/hermes-engine/blob/main/schemas/hermes-waivers.schema.json)
+- Schema: [`schemas/hermes-waivers.schema.json`]({hermes_github}/hermes-engine/blob/main/schemas/hermes-waivers.schema.json)
 - Lido da branch base nos PRs. Waiver novo precisa de um PR próprio (`GOV008`).
 
 ```yaml

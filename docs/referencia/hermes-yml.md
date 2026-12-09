@@ -3,7 +3,7 @@
 O contrato de cada repositório. Fica na raiz e descreve o ciclo de entrega, o nível de segurança e
 a versão do engine. Os targets **não** são listados: o Hermes os descobre pelos arquivos.
 
-- Schema: [`schemas/hermes.schema.json`](https://github.com/ever-sandbox/hermes-engine/blob/main/schemas/hermes.schema.json)
+- Schema: [`schemas/hermes.schema.json`]({hermes_github}/hermes-engine/blob/main/schemas/hermes.schema.json)
 - Gerado por `hermes init`; validado por `hermes validate`.
 - Em PRs, é lido da **branch base** (veja [governança lida da base](../explicacao/governanca-da-base.md)).
   Isso vale também para os aprovadores de produção, o aceite e a política de hotfix: um PR não

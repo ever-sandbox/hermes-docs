@@ -73,7 +73,7 @@ sequenceDiagram
 O código entre parênteses no título é o commit que disparou aquele PR. O PR de homolog cita o
 merge do PR de dev, e assim por diante.
 
-Desde a v0.40.0 ([ADR 0034](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0034-promocao-legivel.md)),
+Desde a v0.40.0 ([ADR 0034]({hermes_github}/hermes-engine/blob/main/docs/adr/0034-promocao-legivel.md)),
 o título ganha um fim com a etapa e as versões. O começo não muda:
 
 ```text
@@ -129,7 +129,7 @@ assim por diante. O merge é squash.)
 ### Como o PR de promoção aparece
 
 Desde a v0.22.0, todo PR do Hermes tem a mesma identidade visual
-([ADR 0017](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0017-identidade-visual-nos-prs.md)):
+([ADR 0017]({hermes_github}/hermes-engine/blob/main/docs/adr/0017-identidade-visual-nos-prs.md)):
 cabeçalho com ícone, "Hermes · <título>" e a organização; um alerta do GitHub com o que se
 espera de você; tabelas; detalhes recolhidos; e um rodapé com a versão do Hermes, o link da
 execução e da documentação. O PR de promoção traz:
@@ -424,7 +424,7 @@ Depois do merge de um rollback:
 - [Do commit à produção: imagens, rc e o que vai para prod](o-que-vai-para-producao.md)
 - [Candidata e aceite](candidata-e-aceite.md)
 - [O ciclo do Hermes](../comece-aqui/o-ciclo.md)
-- ADRs: [0028](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0028-entrega-reconciliada.md), [0007](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0007-promocao-por-pr.md),
-  [0010](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0010-smoke-e-rollback.md),
-  [0016](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0016-squash-congelamento-e-docs.md)
-  e [0017](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0017-identidade-visual-nos-prs.md)
+- ADRs: [0028]({hermes_github}/hermes-engine/blob/main/docs/adr/0028-entrega-reconciliada.md), [0007]({hermes_github}/hermes-engine/blob/main/docs/adr/0007-promocao-por-pr.md),
+  [0010]({hermes_github}/hermes-engine/blob/main/docs/adr/0010-smoke-e-rollback.md),
+  [0016]({hermes_github}/hermes-engine/blob/main/docs/adr/0016-squash-congelamento-e-docs.md)
+  e [0017]({hermes_github}/hermes-engine/blob/main/docs/adr/0017-identidade-visual-nos-prs.md)

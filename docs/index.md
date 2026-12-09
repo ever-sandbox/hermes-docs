@@ -15,7 +15,7 @@ hide:
 <p class="hermes-hero__lead">Do pull request à produção por um caminho único, testado e
 auditável. Você cuida do código; o Hermes cuida da entrega.</p>
 
-[Sou dev: comece aqui](https://ever-sandbox.github.io/hermes-docs/dev/){ .md-button .md-button--primary }
+[Sou dev: comece aqui]({hermes_site}/dev/){ .md-button .md-button--primary }
 [Seu primeiro PR](tutoriais/primeiro-pr.md){ .md-button }
 [Plataforma, QA e aprovadores](comece-aqui/index.md){ .md-button }
 
@@ -29,7 +29,7 @@ O Hermes testa, constrói a imagem e prepara a entrega em cada ambiente. As pess
 entram para revisar e aprovar.
 
 !!! tip "Desenvolve num monorepo e só quer o essencial?"
-    O site [Hermes para desenvolvedores](https://ever-sandbox.github.io/hermes-docs/dev/) explica
+    O site [Hermes para desenvolvedores]({hermes_site}/dev/) explica
     só o seu lado: o monorepo e os targets, o que é construído, os gates e o que fazer quando o
     `Hermes CI` fica vermelho.
 
@@ -143,16 +143,16 @@ Você não precisa disto no dia a dia, mas ajuda a entender o que aparece no Git
 
 | Repositório | O que é |
 |---|---|
-| [`hermes-engine`](https://github.com/ever-sandbox/hermes-engine) | O CLI `hermes`, as regras, os workflows reutilizáveis e os templates |
-| [`hermes-portal`](https://github.com/ever-sandbox/hermes-portal) | Portal: relatórios, ambientes, candidatas e versões. Só escreve para disparar uma promoção e para abrir o pedido de um repositório novo |
+| [`hermes-engine`]({hermes_github}/hermes-engine) | O CLI `hermes`, as regras, os workflows reutilizáveis e os templates |
+| [`hermes-portal`]({hermes_github}/hermes-portal) | Portal: relatórios, ambientes, candidatas e versões. Só escreve para disparar uma promoção e para abrir o pedido de um repositório novo |
 | `hermes-docs` (este) | Esta documentação |
-| [`hermes-politicas`](https://github.com/ever-sandbox/hermes-politicas) | As políticas de uso do GitHub em Rego e Terraform |
+| [`hermes-politicas`]({hermes_github}/hermes-politicas) | As políticas de uso do GitHub em Rego e Terraform |
 | `<org>/.github` | Guarda o `hermes-org.yml`, a política da org |
 
 !!! note "Diagramas no Backstage"
     As páginas têm muitos diagramas. No Backstage (TechDocs), eles só aparecem desenhados se o
     portal tiver o addon de Mermaid do TechDocs; sem ele, você vê o código do diagrama. Nesse caso,
-    leia a mesma página no [site publicado](https://ever-sandbox.github.io/hermes-docs/), onde os
+    leia a mesma página no [site publicado]({hermes_site}/), onde os
     diagramas são desenhados e podem ser ampliados.
 
 !!! note "Exemplos fictícios"

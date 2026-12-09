@@ -196,9 +196,9 @@ org é rodar `hermes setup org` e `hermes init`, sem editar código.
 
 - [O ciclo do Hermes](../comece-aqui/o-ciclo.md), do PR até produção.
 - [Glossário](../referencia/glossario.md) para digest, overlay, target e outros termos.
-- [Arquitetura do engine](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/arquitetura.md).
-- ADRs [0001](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0001-orquestrador-fino.md),
-  [0002](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0002-contratos-unicos.md),
-  [0004](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0004-so-endurece.md),
-  [0005](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0005-sem-org-fixa.md) e
-  [0006](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0006-status-hermes-ci.md).
+- [Arquitetura do engine]({hermes_github}/hermes-engine/blob/main/docs/arquitetura.md).
+- ADRs [0001]({hermes_github}/hermes-engine/blob/main/docs/adr/0001-orquestrador-fino.md),
+  [0002]({hermes_github}/hermes-engine/blob/main/docs/adr/0002-contratos-unicos.md),
+  [0004]({hermes_github}/hermes-engine/blob/main/docs/adr/0004-so-endurece.md),
+  [0005]({hermes_github}/hermes-engine/blob/main/docs/adr/0005-sem-org-fixa.md) e
+  [0006]({hermes_github}/hermes-engine/blob/main/docs/adr/0006-status-hermes-ci.md).

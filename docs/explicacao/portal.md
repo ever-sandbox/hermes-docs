@@ -1,6 +1,6 @@
 # Portal
 
-Resumo: **o [hermes-portal](https://github.com/ever-sandbox/hermes-portal) é uma tela para
+Resumo: **o [hermes-portal]({hermes_github}/hermes-portal) é uma tela para
 ver o estado da entrega. Ele mostra tudo, mas não aprova, não faz merge e não reverte nada. A
 única ação, o botão Promover, só pede ao Hermes para abrir um PR.**
 
@@ -99,4 +99,4 @@ As setas só vão **para** o portal. Quando você quer agir, vai ao GitHub.
   no build. O repositório só traz um pacote neutro.
 
 Detalhes de implementação na
-[arquitetura do portal](https://github.com/ever-sandbox/hermes-portal/blob/main/docs/arquitetura.md).
+[arquitetura do portal]({hermes_github}/hermes-portal/blob/main/docs/arquitetura.md).

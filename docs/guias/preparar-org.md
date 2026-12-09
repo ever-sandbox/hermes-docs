@@ -219,7 +219,7 @@ Com os Apps provados numa entrega real, tire o que era provisório:
 
 - **Teams:** siga [Receber avisos no Teams](teams.md). O endereço do webhook fica só em secret.
 - **Portal:** as variáveis estão no
-  [README do hermes-portal](https://github.com/ever-sandbox/hermes-portal#readme). Em produção, ligue
+  [README do hermes-portal]({hermes_github}/hermes-portal#readme). Em produção, ligue
   o login com GitHub e dê ao portal um token **somente leitura**.
 - **Políticas:** comece auditando, com [Auditar as políticas da organização](politicas-da-org.md).
 

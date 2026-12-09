@@ -138,5 +138,5 @@ do overlay. O [portal](portal.md) mostra a mesma informação.
 ## Para saber mais
 
 - [Níveis e gates](../referencia/niveis-e-gates.md) e [Regras (IDs)](../referencia/regras.md).
-- ADRs [0011](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0011-assinatura-de-imagens.md)
-  e [0027](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0027-github-apps.md).
+- ADRs [0011]({hermes_github}/hermes-engine/blob/main/docs/adr/0011-assinatura-de-imagens.md)
+  e [0027]({hermes_github}/hermes-engine/blob/main/docs/adr/0027-github-apps.md).

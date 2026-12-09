@@ -120,5 +120,5 @@ fica de fora.
 
 - [A org define o piso: "só endurece"](arquitetura.md#a-org-define-o-piso-so-endurece).
 - [Regras (IDs)](../referencia/regras.md) para todos os códigos `GOV`, `POL` e `WAI`.
-- ADRs [0003](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0003-governanca-da-base.md),
-  [0004](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0004-so-endurece.md) e [0030](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0030-quem-pode-aprovar.md).
+- ADRs [0003]({hermes_github}/hermes-engine/blob/main/docs/adr/0003-governanca-da-base.md),
+  [0004]({hermes_github}/hermes-engine/blob/main/docs/adr/0004-so-endurece.md) e [0030]({hermes_github}/hermes-engine/blob/main/docs/adr/0030-quem-pode-aprovar.md).

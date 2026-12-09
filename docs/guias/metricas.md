@@ -6,7 +6,7 @@ saem por semana, quantas deram problema e quanto tempo levou para consertar. Sã
 trunk-based: tamanho dos PRs, idade das branches e quanto tempo a `main` passou verde.
 
 Tudo sai do Git e do GitHub, sem planilha e sem ninguém preencher nada. Desde a v0.41.0
-([ADR 0035](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0035-garantias-trunk-based.md)).
+([ADR 0035]({hermes_github}/hermes-engine/blob/main/docs/adr/0035-garantias-trunk-based.md)).
 
 ## Quando usar este guia
 

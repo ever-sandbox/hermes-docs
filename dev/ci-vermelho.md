@@ -2,7 +2,7 @@
 
 Comece pelo **comentário do Hermes** no PR: cada problema tem uma **regra** (um ID como `CMT001`,
 com um nome curto) e o **como corrigir**. Esta página é um resumo com os casos que mais aparecem
-para quem desenvolve; o guia completo é o [Hermes CI vermelho](https://ever-sandbox.github.io/hermes-docs/guias/diagnosticar-hermes-ci/).
+para quem desenvolve; o guia completo é o [Hermes CI vermelho](../../guias/diagnosticar-hermes-ci/).
 
 ```mermaid
 flowchart TD
@@ -36,7 +36,7 @@ gate: `hermes / Política`, `hermes / Segredos`, `hermes / Build e testes`... O 
 | Aguardando alguém | `⏸️ aguardando alguém` no comentário; `Hermes CI` amarelo com `aguardando aprovação` | Peça a aprovação. Nada a corrigir |
 
 O passo a passo completo está em
-[Hermes CI vermelho](https://ever-sandbox.github.io/hermes-docs/guias/diagnosticar-hermes-ci/#passo-a-passo).
+[Hermes CI vermelho](../../guias/diagnosticar-hermes-ci/#passo-a-passo).
 
 ## Os mais comuns
 
@@ -50,7 +50,7 @@ O passo a passo completo está em
 | [`SAS001`](../../referencia/regras/#sas001) | O Semgrep achou um padrão inseguro | Corrija; se for falso positivo, peça um [waiver](gates.md#quando-o-gate-reclama-de-algo-que-nao-da-para-corrigir-agora) |
 | [`VUL001`](../../referencia/regras/#vul001) | Uma dependência tem vulnerabilidade grave | Suba a versão da dependência |
 | [`SCA001`](../../referencia/regras/#sca001) | Uma dependência tem licença proibida | Troque a dependência ou fale com o time de plataforma |
-| [`CFG001`](../../referencia/regras/#cfg001) | O `hermes.yml` tem campo errado | Compare com a [referência](https://ever-sandbox.github.io/hermes-docs/referencia/hermes-yml/) |
+| [`CFG001`](../../referencia/regras/#cfg001) | O `hermes.yml` tem campo errado | Compare com a [referência](../../referencia/hermes-yml/) |
 | [`CFG012`](../../referencia/regras/#cfg012) | Target com `Dockerfile` sem a base do Kustomize | Crie `infra/kubernetes/kustomize/<ID>/base/` |
 | [`GOV008`](../../referencia/regras/#gov008) | Waiver no mesmo PR do código | Mande o waiver num PR separado, antes |
 | [`GOV009`](../../referencia/regras/#gov009) | O PR baixa o nível ou o modo de segurança | Não dá para baixar num PR |
@@ -64,7 +64,7 @@ O passo a passo completo está em
 | [`REL003`](../../referencia/regras/#rel003) | A versão do target já foi liberada com outro conteúdo; na liberação ele recebe a próxima versão livre |
 | [`CAC001`](../../referencia/regras/#cac001) | A imagem foi reconstruída porque não havia prova da anterior. Normal de vez em quando |
 | [`ENG001`](../../referencia/regras/#eng001) | Um gate do seu nível ainda não é executado pelo Hermes |
-| [`TBD001`](../../referencia/regras/#tbd001) | A branch tem mais de 3 dias (padrão). Integre em pedaços menores; o que não está pronto vai atrás de uma [feature flag](https://ever-sandbox.github.io/hermes-docs/guias/feature-flags/) |
+| [`TBD001`](../../referencia/regras/#tbd001) | A branch tem mais de 3 dias (padrão). Integre em pedaços menores; o que não está pronto vai atrás de uma [feature flag](../../guias/feature-flags/) |
 | [`TBD002`](../../referencia/regras/#tbd002) | O PR tem mais de 400 linhas (padrão). Divida: refatoração antes, comportamento depois |
 | [`TBD003`](../../referencia/regras/#tbd003) | A `main` está vermelha. Só entram PRs `fix:` ou `revert:`; o aviso diz o commit e o `git revert` que destrava |
 | [`DB001`](../../referencia/regras/#db001) a [`DB005`](../../referencia/regras/#db005) | Algo arriscado nas migrações do banco (changeSet antigo alterado, sem rollback, destrutivo...). Veja [Migrações de banco](../../guias/migracoes-de-banco/) |
@@ -73,12 +73,12 @@ O passo a passo completo está em
 
 Os `TBD` só avisam até a org decidir bloquear. Quando ela ligar o bloqueio, eles
 deixam o `Hermes CI` vermelho. Veja
-[Avisos trunk-based](https://ever-sandbox.github.io/hermes-docs/guias/diagnosticar-hermes-ci/#avisos-trunk-based-tbd001-tbd002-e-tbd003).
+[Avisos trunk-based](../../guias/diagnosticar-hermes-ci/#avisos-trunk-based-tbd001-tbd002-e-tbd003).
 
 ## Ainda travado?
 
 - Rode `hermes doctor` e `hermes plan --base origin/main --why` na sua máquina.
 - A lista completa de regras, cada uma com o seu endereço, está em
-  [Regras](https://ever-sandbox.github.io/hermes-docs/referencia/regras/).
+  [Regras](../../referencia/regras/).
 - O guia completo, com todos os casos, está em
-  [Hermes CI vermelho](https://ever-sandbox.github.io/hermes-docs/guias/diagnosticar-hermes-ci/).
+  [Hermes CI vermelho](../../guias/diagnosticar-hermes-ci/).

@@ -4,7 +4,7 @@ O relatório de cada execução do Hermes. É a única fonte do resumo do job, d
 workflow do engine o publica como artefato `hermes-report`. O mesmo conteúdo, resumido, vira o
 [comentário do Hermes no PR](../guias/diagnosticar-hermes-ci.md#como-ler-o-comentario-do-hermes-no-seu-pr).
 
-- Schema: [`schemas/hermes-report.schema.json`](https://github.com/ever-sandbox/hermes-engine/blob/main/schemas/hermes-report.schema.json)
+- Schema: [`schemas/hermes-report.schema.json`]({hermes_github}/hermes-engine/blob/main/schemas/hermes-report.schema.json)
 - Identificador: `"schema": "hermes-report/v1"`.
 - Gerado por `hermes ci --report <arquivo>` (padrão `hermes-report.json`). O `hermes promote`
   acrescenta `smoke` e `delivery` no mesmo arquivo.

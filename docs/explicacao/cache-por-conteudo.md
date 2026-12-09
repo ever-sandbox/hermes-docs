@@ -179,5 +179,5 @@ Um target pode ser selecionado (testes e scans rodam) e mesmo assim reaproveitar
 
 - [Do commit à produção: imagens, rc e o que vai para prod](o-que-vai-para-producao.md)
 - [Referência de tags](../referencia/tags.md)
-- ADRs: [0014](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0014-cache-por-conteudo.md),
-  [0016](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0016-squash-congelamento-e-docs.md) e [0029](https://github.com/ever-sandbox/hermes-engine/blob/main/docs/adr/0029-cache-e-producao-conferidos.md)
+- ADRs: [0014]({hermes_github}/hermes-engine/blob/main/docs/adr/0014-cache-por-conteudo.md),
+  [0016]({hermes_github}/hermes-engine/blob/main/docs/adr/0016-squash-congelamento-e-docs.md) e [0029]({hermes_github}/hermes-engine/blob/main/docs/adr/0029-cache-e-producao-conferidos.md)
