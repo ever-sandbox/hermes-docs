@@ -86,6 +86,8 @@ As migalhas no topo mostram onde você está, por exemplo
 | O que uma execução fez? | Monorepo › **Execuções** › a execução: gates, nível, SBOM e imagens com assinatura | `/monorepos/<repo>/runs/<id>` |
 | Qual candidata está em UAT e quem aceitou? | Monorepo › **Candidatas** | `/monorepos/<repo>/candidatas` |
 | O que foi liberado? | Monorepo › **Releases** | `/monorepos/<repo>/releases` |
+| Como peço um repositório novo? | **Novo repositório** › **Criar monorepo** ou **Criar single repo**. Veja [Criar um repositório](criar-repositorio.md) | `/novo` |
+| Como está o meu pedido de repositório? | **Novo repositório** › **Ver os pedidos** | `/novo/pedidos` e `/novo/pedidos/<n>` |
 
 Exemplo: para ver o que está em `prod` no repositório `loja`, abra
 `/monorepos/loja/ambientes?amb=prod`.

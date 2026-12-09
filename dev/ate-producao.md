@@ -1,7 +1,7 @@
 # Do merge à produção
 
 Depois do merge, o código segue sozinho até `dev`. A partir daí, cada passo é um **pull request**
-que o Hermes abre. Quem aprova cada passo são pessoas, e nunca o autor da mudança.
+que o Hermes abre. Quem aprova cada passo é uma pessoa, nunca quem fez a mudança.
 
 ```mermaid
 sequenceDiagram
@@ -40,7 +40,7 @@ hermes: promover homolog (a1b2c3d) · etapa 3/5 · loja-api 1.3.2 → 1.4.0
 Dentro do PR, a seção **O que acontece** diz quem aprova, o que vem depois do merge e como voltar
 atrás.
 
-Cada ambiente pode rodar um **smoke** depois da promoção: uma chamada HTTP de saúde no serviço
+Cada ambiente pode rodar um **smoke** depois da promoção: uma chamada HTTP de saúde no target
 (`/health`, por exemplo). Ele é declarado no `hermes.yml`, em `alvos.smoke`.
 
 ## Onde está a minha mudança?
@@ -63,14 +63,14 @@ ACME · PR #210 · commit a1b2c3d
 
 - **✅** já tem a sua mudança; **⏳** espera alguém agora; **○** ainda não chegou.
 - **Próximo passo** diz o número do PR e quem precisa agir. No fim: **Chegou a produção.** ✅
-- O comentário só aparece se o seu PR mudou um serviço com imagem (que tem `Dockerfile`). Uma
+- O comentário só aparece se o seu PR mudou um target com imagem (que tem `Dockerfile`). Uma
   mudança só de documentação não tem caminho.
 
-No terminal, `hermes ambientes` mostra a versão de cada serviço em cada ambiente e, com um token
+No terminal, `hermes ambientes` mostra a versão de cada target em cada ambiente e, com um token
 do GitHub, os PRs que esperam alguém. Veja
 [`hermes ambientes`](https://ever-sandbox.github.io/hermes-docs/referencia/cli/#hermes-ambientes).
 
-## A versão do seu serviço
+## A versão do seu target
 
 Cada target tem a **própria versão**, que sai dos títulos dos PRs que mexeram nele desde a última
 versão liberada:
@@ -91,7 +91,7 @@ cria:
 
 ### E se só entrou `chore:`?
 
-Mudou arquivo do serviço, então a versão sobe pelo menos PATCH: um `chore(loja-api): ...` depois
+Mudou arquivo do target, então a versão sobe pelo menos PATCH: um `chore(loja-api): ...` depois
 da `1.4.0` gera a `1.4.1`. Uma versão é um conteúdo só.
 
 E se a imagem foi só **reconstruída**, sem mudar nenhum arquivo (imagem base nova, por exemplo)?
@@ -101,7 +101,7 @@ Então a versão continua a mesma, sem tag nem Release novos. O PR de produção
 
 Às vezes a versão que a candidata leva já foi liberada com **outro conteúdo** (por exemplo, dois
 PRs `fix:` calcularam a mesma versão). A candidata e o PR de produção mostram o aviso **`REL003`**,
-que não bloqueia. Na liberação, o serviço recebe a **próxima versão livre**, com tag e Release
+que não bloqueia. Na liberação, o target recebe a **próxima versão livre**, com tag e Release
 próprios.
 
 ## Quando algo dá errado em produção

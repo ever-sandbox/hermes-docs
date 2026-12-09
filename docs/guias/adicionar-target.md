@@ -61,7 +61,7 @@ O ID é o nome do target em todo lugar. Por isso ele precisa ser único.
     | Angular | `angular.json` |
 
     Em .NET, as dependências entre targets vêm do `<ProjectReference>`. Se o target A depende do
-    B, quando B muda, A também entra no plano, numa wave (etapa) posterior.
+    B, quando B muda, A também entra no plano, numa onda posterior.
 
 3. **Adicione um `Dockerfile`** na pasta do target, se ele vai ser implantado. Uma biblioteca
    não precisa.

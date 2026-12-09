@@ -41,7 +41,7 @@ A consequência é simples:
 
 - **Mudar um ambiente = mudar esse arquivo.**
 - **Mudar um arquivo na `main` = abrir um PR.**
-- Logo, **toda promoção é um PR**, com trilha: quem abriu, quem aprovou, quem fez o merge e qual
+- Logo, **toda promoção é um PR**, com registro: quem abriu, quem aprovou, quem fez o merge e qual
   build.
 
 Quem aplica o arquivo no cluster é o Argo CD (ou outro reconciliador GitOps), depois do merge. O
@@ -120,7 +120,7 @@ assim por diante. O merge é squash.)
 | O ambiente seguinte é produção | Abre a [candidata](candidata-e-aceite.md) em vez da promoção |
 | Ambiente com `automatico: true` | O PR nasce com auto-merge |
 | Ambiente em `ciclo.entrega.pausar` (congelado) | Não abre promoção, candidata nem PR de produção para ele, nem para uma candidata aberta antes do congelamento (desde a v0.21.0). A cadeia para ali: não pula para o seguinte. Um PR que já estava aberto e muda o ambiente reprova no CI com `ENV001` (desde a v0.23.0); o rollback do Hermes passa |
-| Produção | Exige APPROVED de um aprovador que não seja o autor nem tenha [participado da mudança](../guias/aprovar-producao.md#quatro-olhos-quem-conta) (`PRD001`), reavaliado a cada revisão |
+| Produção | Exige APPROVED de um aprovador, exceto quem abriu o PR ou tenha [participado da mudança](../guias/aprovar-producao.md#quatro-olhos-quem-conta) (`PRD001`), reavaliado a cada revisão |
 | Um push anterior falhou ou não chegou ao primeiro ambiente | O próximo push (até o merge de uma promoção) leva também esses targets (desde a v0.33.0) |
 | A execução é de um commit antigo | Só entrega o que ainda é o atual. Nunca fecha o PR de um commit mais novo (desde a v0.33.0) |
 | A execução morreu entre a tag Git e o Release da produção | O push seguinte termina a liberação: o que marca "liberado" é o **Release**, não a tag (desde a v0.34.0) |
@@ -155,8 +155,8 @@ A tabela **O que acontece** muda conforme o ambiente:
 |---|---|---|
 | Automático (`dev`) | ninguém: entra sozinho com o `Hermes CI` verde | o ambiente passa a usar os digests, o smoke roda (se ligado) e o Hermes abre a próxima etapa |
 | Manual (`homolog`) | qualquer pessoa com acesso de escrita faz o merge | o mesmo; antes da produção, a próxima etapa é a candidata |
-| Candidata | quem está em `aceite` (o autor não conta) | o Hermes abre a promoção para produção, que pede a aprovação de produção |
-| Produção | os aprovadores (nunca o autor do PR) | o Hermes grava a tag de versão e o Release de cada target |
+| Candidata | quem está em `aceite`, exceto quem abriu o PR | o Hermes abre a promoção para produção, que pede a aprovação de produção |
+| Produção | os aprovadores, exceto quem abriu o PR | o Hermes grava a tag de versão e o Release de cada target |
 
 Para voltar atrás: nas promoções e na produção, o workflow **hermes-rollback** para aquele
 ambiente; na candidata, feche o PR para reprovar (nada muda em produção).
@@ -413,7 +413,7 @@ Depois do merge de um rollback:
 
 ## Consequências
 
-- Toda mudança de ambiente é um PR com trilha.
+- Toda mudança de ambiente é um PR, registrado no Git.
 - O mesmo digest atravessa todos os ambientes. Nada é reconstruído no caminho.
 - O `hermes-origem.yaml` acompanha o digest na promoção e no rollback, então sempre se sabe de que
   build veio o que está rodando.

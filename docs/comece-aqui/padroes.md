@@ -26,13 +26,13 @@ palavras novas estão no [glossário](../referencia/glossario.md).
 
 ## 1. Mensagens de commit: Conventional Commits
 
-**Quem cobra:** Hermes CI (desde a v0.21.0), no **título do PR**: título fora do padrão gera
+**Quem cobra:** Hermes CI, no **título do PR**: título fora do padrão gera
 o achado **`CMT001`**, que bloqueia o merge e não pode ser dispensado. O resto (escolher o tipo
 certo, usar o ID do target no escopo) é convenção, mas a **versão do seu target sai dessa
 mensagem**. Mensagem errada = versão errada.
 
 !!! info "Só o título do PR é cobrado"
-    No merge, o PR vira **um commit só** na `main` (squash). Desde a v0.23.0, a mensagem desse
+    No merge, o PR vira **um commit só** na `main` (squash). A mensagem desse
     commit é o **título do PR** (primeira linha) seguido da **descrição do PR** (corpo). É daí
     que o Hermes tira a versão. Por isso o `CMT001` olha o título. As mensagens dos commits
     intermediários da sua branch não entram na `main` e não contam: `wip` ou `ajusta teste` não
@@ -75,13 +75,11 @@ PRs). Ninguém precisa lembrar de "subir a versão" à mão, e ninguém erra o n
 | `style` | Formatação, sem mudar lógica | **PATCH**, se mudou arquivo do target |
 | `revert` | Desfaz um commit anterior | **PATCH**, se mudou arquivo do target |
 
-!!! info "Mudou arquivo do target, a versão sobe (desde a v0.40.0)"
+!!! info "Mudou arquivo do target, a versão sobe"
     **Uma versão é um conteúdo só.** Se um arquivo do target mudou, a versão sobe pelo menos
     PATCH, seja qual for o tipo. Um `chore(loja-api): atualiza a imagem base` muda a imagem, então
     gera a `1.4.1`. Só a documentação do target (`docs/`, `mkdocs.yml` e `catalog-info.yaml` no
-    topo da pasta dele) fica de fora. Até a v0.38, esses tipos não subiam nada.
-
-Qualquer tipo vira **MAJOR** (1.4.0 → 2.0.0) quando a mudança **quebra compatibilidade**. Há
+    topo da pasta dele) fica de fora. Qualquer tipo vira **MAJOR** (1.4.0 → 2.0.0) quando a mudança **quebra compatibilidade**. Há
 duas formas de dizer isso:
 
 - um `!` logo depois do tipo ou do escopo: `feat(loja-api)!: remove o endpoint /v1/saudacao`;
@@ -119,7 +117,7 @@ Quando um commit toca mais de um target, o Hermes decide **target por target**, 
 3. Se não há escopo (ou o escopo não é um target, como `fix(deps)`), o tipo vale para todos.
 4. Um target tocado, mas fora dos escopos, ganha `patch`.
 
-Desde a v0.40.0, um target cujo arquivo mudou sobe **pelo menos `patch`**, mesmo com
+Um target cujo arquivo mudou sobe **pelo menos `patch`**, mesmo com
 `Versao: <alvo>=nenhuma`. O rodapé serve para pedir **mais** que isso.
 
 Exemplo: você criou o cupom na `loja-api` e, para isso, acrescentou uma função nova na
@@ -137,12 +135,12 @@ Resultado: `loja-api` sobe MINOR e `loja-core` também sobe MINOR. Sem o rodapé
 subiria `patch` pela regra 4.
 
 !!! note "`Versao:` ou `Versão:`"
-    Desde a v0.21.0, o rodapé vale com ou sem acento: `Versao:` e `Versão:` funcionam igual.
+    O rodapé vale com ou sem acento: `Versao:` e `Versão:` funcionam igual.
     Antes disso, só `Versao:` (sem acento) era reconhecido.
 
 !!! warning "O rodapé vai na descrição do PR"
-    O rodapé vale na mensagem do commit da `main`, ou seja, no commit do squash, e desde a
-    v0.23.0 o corpo desse commit **é a descrição do PR**. Escreva `Versao:` (e
+    O rodapé vale na mensagem do commit da `main`, ou seja, no commit do squash, e o
+    corpo desse commit **é a descrição do PR**. Escreva `Versao:` (e
     `BREAKING CHANGE:`, se for o caso) na descrição do PR, que todo mundo revisa. Num commit da
     branch, ele **não chega** à `main` e não vale.
 
@@ -203,8 +201,7 @@ Mais detalhes em [SemVer por target](../explicacao/semver-por-target.md).
 ## 2. Branches e pull requests
 
 **Quem cobra:** GitHub (ruleset `hermes-main` e configuração de merge) para PR obrigatório,
-só squash, histórico linear e o check `Hermes CI`. Hermes CI para o título do PR (`CMT001`) e,
-desde a v0.41.0, para as garantias trunk-based: branch curta (`TBD001`), PR pequeno (`TBD002`) e
+só squash, histórico linear e o check `Hermes CI`. Hermes CI para o título do PR (`CMT001`) e para as garantias trunk-based: branch curta (`TBD001`), PR pequeno (`TBD002`) e
 `main` vermelha (`TBD003`). As três começam só **avisando**; a org decide quando passam a
 bloquear. O nome da branch é convenção. Veja [as quatro promessas](#as-quatro-promessas-e-quem-cobra-cada-uma).
 
@@ -238,14 +235,13 @@ flowchart LR
 
 ### As quatro promessas e quem cobra cada uma
 
-Trunk-based é um acordo do time. Até a v0.40.0, só parte dele era conferida por máquina. Desde a
-v0.41.0, cada promessa tem quem cobre e um número:
+Trunk-based é um acordo do time. Cada promessa tem quem cobre e um número:
 
 | Promessa | O que quer dizer | Quem cobra | Padrão |
 |---|---|---|---|
 | **Branch curta** | A branch volta para a `main` em poucos dias | **`TBD001`**: conta os dias desde o commit mais antigo do PR (a data de autoria, que o rebase não muda) | mais de **3 dias** avisa |
 | **PR pequeno** | Dá para revisar de verdade | **`TBD002`**: soma as linhas acrescentadas e removidas, sem binários, lockfiles (inclusive o do NuGet) e `**/generated/**` | mais de **400 linhas** avisa |
-| **`main` sempre liberável** | Qualquer commit da `main` pode ir para produção | O check **`Hermes CI`** obrigatório (nada entra vermelho), **squash e histórico linear** (cada PR é um commit, fácil de desfazer), **`CMT001`** (o título vira a versão) e, desde a v0.41.0, **`TBD003`**: com a `main` vermelha, só entra PR `fix:` ou `revert:` | `TBD003` avisa |
+| **`main` sempre liberável** | Qualquer commit da `main` pode ir para produção | O check **`Hermes CI`** obrigatório (nada entra vermelho), **squash e histórico linear** (cada PR é um commit, fácil de desfazer), **`CMT001`** (o título vira a versão) e **`TBD003`**: com a `main` vermelha, só entra PR `fix:` ou `revert:` | `TBD003` avisa |
 | **Integrar todo dia** | O trabalho de cada um chega na `main` pelo menos uma vez por dia | Ninguém bloqueia sozinho: o `TBD001` pega quem ficou muitos dias fora, e as [métricas](../guias/metricas.md) mostram a idade das branches e o tamanho dos PRs do time | — |
 
 ```mermaid
@@ -290,7 +286,7 @@ Use `<tipo>/<descricao-curta>`, com o mesmo tipo do commit, em minúsculas e com
 !!! warning "Não use o prefixo `hermes/`"
     As branches `hermes/promover-...`, `hermes/candidata-...` e `hermes/rollback-...` são criadas
     pelo próprio Hermes. Ele fecha PRs antigos com esses prefixos quando abre um novo, junto com a
-    branch deles. Desde a v0.36.0, também apaga as branches `hermes/promover-...` e
+    branch deles. Também apaga as branches `hermes/promover-...` e
     `hermes/candidata-...` que sobraram de PRs já fechados. Uma branch sua com esse nome pode ser
     fechada ou apagada sem aviso.
 
@@ -315,7 +311,7 @@ Por isso o título segue o padrão da seção 1, e o `Hermes CI` cobra isso com 
 - **Os commits da branch não são cobrados.** Pode commitar `wip` à vontade.
 
 !!! warning "A descrição do PR é o corpo do commit"
-    Desde a v0.23.0, o `hermes setup org` configura o squash com o **título** e a **descrição**
+    O `hermes setup org` configura o squash com o **título** e a **descrição**
     do PR (`PR_TITLE` e `PR_BODY`). A lista dos commits da branch não entra mais na mensagem, e
     você não precisa mexer em nada na tela de merge: o que está na descrição do PR é o que vai
     para a `main`. Por isso, escreva na descrição só o que deve valer:
@@ -445,12 +441,12 @@ Regras práticas:
   `registry` vem da configuração da org, não do repositório.
 - Mudar só a configuração do repositório (`infra/`, `.github/`, `hermes.yml`) ou a
   documentação de fora dos targets (`docs/` da raiz, `observability/`) **não gera imagem nova**.
-- Desde a v0.23.0, a **documentação no topo da pasta de qualquer target** (`docs/`, `mkdocs.yml`
+- A **documentação no topo da pasta de qualquer target** (`docs/`, `mkdocs.yml`
   e `catalog-info.yaml`) também fica fora do
   [hash de conteúdo](../explicacao/cache-por-conteudo.md): mudar só esses arquivos pode testar o
   target de novo, mas a imagem vem do cache e a versão **não sobe**. O resto da pasta do target,
   inclusive o `README.md` e um `docs/` dentro de `src/`, continua contando: mudar um desses
-  arquivos gera uma imagem nova e, desde a v0.40.0, sobe a versão pelo menos PATCH, mesmo num
+  arquivos gera uma imagem nova e sobe a versão pelo menos PATCH, mesmo num
   commit `docs`.
 
 ### Se eu não seguir
@@ -566,7 +562,7 @@ ciclo:
 Depois do merge, o ambiente fica **congelado**:
 
 - o Hermes não abre promoção, candidata nem PR de produção para ele;
-- desde a v0.23.0, um PR que já estava aberto e muda o ambiente (overlay, candidata ou aceite)
+- um PR que já estava aberto e muda o ambiente (overlay, candidata ou aceite)
   também é barrado pelo **`ENV001`** no próximo CI do PR;
 - a exceção é o **rollback** do Hermes: o PR `hermes: rollback ...` (branch
   `hermes/rollback-...`) passa, porque devolver uma versão que já rodou é a correção de
@@ -848,7 +844,7 @@ flowchart TD
   merge.
 - **Quatro olhos.** Quem escreveu o código não aprova a própria ida para produção. Não é
   desconfiança: é o jeito mais barato de pegar erro e é exigência de auditoria.
-- **Trilha.** Quem aceitou, quem aprovou e o que foi está registrado no Git, em arquivos que
+- **Registro.** Quem aceitou, quem aprovou e o que foi está registrado no Git, em arquivos que
   nunca mudam (`infra/releases/`).
 
 ### Se eu não seguir
@@ -856,7 +852,7 @@ flowchart TD
 | Regra | Quando | Como resolver |
 |---|---|---|
 | `ACE001` | PR da candidata sem aceite válido | Peça a alguém da lista `aceite` (ou `aprovadores`, se vazia) para aprovar o PR |
-| `PRD001` | PR de prod sem aprovação válida | Peça a alguém da lista `aprovadores` que não seja o autor |
+| `PRD001` | PR de prod sem aprovação válida | Peça a alguém da lista `aprovadores`, exceto quem abriu o PR |
 | `REL002` | Digest novo em prod que não está numa candidata aceita | Não edite overlay de prod à mão; siga o fluxo da candidata |
 | `REL001` | O PR altera ou apaga arquivo de `infra/releases/` | Desfaça: esses arquivos são registros e nunca mudam |
 
@@ -917,7 +913,7 @@ vermelho, leia o comentário do Hermes no PR (ou o resumo da execução) e procu
 | `secrets` e `compliance` sempre travam | Vazamento não se "observa" | Hermes CI | `SEC001` |
 | Waiver com dono e prazo | Exceção pequena, visível e temporária | Hermes CI | `WAI001`–`WAI004` |
 | Só digest, build único | Produção roda o que foi testado | Hermes CI | `CFG011`, `CFG015`, `SIG002` |
-| Candidata, aceite e aprovação | Quem participou da mudança não a aprova; trilha até produção | Hermes CI | `ACE001`, `PRD001`, `REL001`, `REL002` |
+| Candidata, aceite e aprovação | Quem participou da mudança não a aprova; tudo registrado no Git até produção | Hermes CI | `ACE001`, `PRD001`, `REL001`, `REL002` |
 | Afrouxar o ciclo pede a org | A lista de quem aprova não se amplia num PR comum | Hermes CI | `GOV010` |
 | Digest rejeitado não volta sozinho | O que um rollback tirou só volta com liberação | Hermes CI | `QUA001`–`QUA003` |
 | Check único `Hermes CI`, sem bypass | Falha fechada, sem "só desta vez" | GitHub | ruleset |

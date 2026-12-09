@@ -63,11 +63,11 @@ do PR, junto com os outros checks.
 
 - **Verde:** pode fazer o merge.
 - **Vermelho:** o merge fica bloqueado. O resumo do check diz o que falhou e como corrigir.
-- **Amarelo:** ainda rodando, ou (desde a v0.40.0) esperando a aprovação de alguém. O merge
+- **Amarelo:** ainda rodando, ou esperando a aprovação de alguém. O merge
   também fica bloqueado.
 
 É o **único** check obrigatório. Os outros que aparecem são detalhes; o `Hermes CI` junta tudo
-num veredito só. Desde a v0.40.0, cada verificação (gate) aparece como um check próprio, como
+num veredito só. Cada verificação (gate) aparece como um check próprio, como
 `hermes / Segredos`, com o log só dela. Veja
 [Hermes CI vermelho](../guias/diagnosticar-hermes-ci.md).
 
@@ -84,7 +84,7 @@ O Hermes constrói a imagem **uma vez**, depois do merge na `main`. Daí em dian
 que foi testado antes.
 
 !!! tip "Sem mudança, sem caixa nova"
-    Se o conteúdo do seu serviço não mudou, o Hermes reaproveita a imagem que já existe, em vez
+    Se o conteúdo do seu target não mudou, o Hermes reaproveita a imagem que já existe, em vez
     de construir outra igual. Isso se chama cache por conteúdo.
 
 ### 4. Ambiente

@@ -51,6 +51,7 @@ Os guias estão separados por quem costuma usá-los. Nada impede de ler os das o
 | Eu quero... | Guia |
 |---|---|
 | ...preparar uma org que nunca usou o Hermes | [Preparar uma org nova](preparar-org.md) |
+| ...criar um repositório novo pelo portal, já no padrão (qualquer membro pede; um admin aceita com `/aprovar`) | [Criar um repositório](criar-repositorio.md) |
 | ...colocar um repositório que já existe no Hermes | [Adotar um repositório](adotar-repositorio.md) |
 | ...criar os GitHub Apps que o Hermes usa na org | [Criar os GitHub Apps](configurar-apps.md) |
 | ...testar a plataforma sozinho, sem uma segunda pessoa para aprovar | [Modo desenvolvimento](modo-dev.md) |

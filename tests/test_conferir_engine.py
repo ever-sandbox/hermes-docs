@@ -85,6 +85,13 @@ class Conferencia(unittest.TestCase):
         for trecho in ("hermes assinar", "permitir_pat", "hermes/v0.1.0"):
             self.assertIn(trecho, texto)
 
+    def test_versao_na_url_de_um_arquivo_do_engine(self) -> None:
+        (self.docs / "exemplo.md").write_text(
+            "![](https://raw.githubusercontent.com/acme/hermes-engine/hermes/v0.1.0/x.png)\n",
+            encoding="utf-8",
+        )
+        self.assertIn("hermes/v0.1.0", "\n".join(self.faltas()))
+
     def test_engine_novo_aparece_nas_diferencas(self) -> None:
         novo = json.loads(json.dumps(INV))
         novo["regras"].append("ZZZ001")

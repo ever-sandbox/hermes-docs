@@ -10,13 +10,13 @@ trabalhar.
 
 ## O Hermes em um minuto
 
-O Hermes é a esteira que leva o seu código do pull request até produção. Ele roda dentro do GitHub
+O Hermes leva o seu código do pull request até produção. Ele roda dentro do GitHub
 Actions e faz sozinho a parte repetitiva:
 
 - descobre **o que mudou** no monorepo e testa só isso;
-- constrói **uma imagem por serviço**, uma única vez;
+- constrói **uma imagem por target** (cada parte do monorepo que vira imagem: uma API, um front-end, um worker), uma única vez;
 - passa a mesma imagem por `dev`, `homolog` e `prod`, sempre por **pull requests**;
-- calcula a **versão** de cada serviço a partir do título dos PRs;
+- calcula a **versão** de cada target a partir do título dos PRs;
 - cria a **tag** e o **Release** quando a versão chega a produção.
 
 Você não escreve pipeline. O workflow do repositório tem poucas linhas e chama o Hermes.
@@ -42,17 +42,17 @@ flowchart LR
 
 | Você faz | O Hermes faz sozinho |
 |---|---|
-| Escreve o código e os testes do seu serviço | Descobre os serviços do monorepo |
+| Escreve o código e os testes do seu target | Descobre os targets do monorepo |
 | Abre o PR com um título no padrão | Testa e verifica só o que o PR afetou |
 | Corrige o que o `Hermes CI` apontar | Constrói a imagem e reaproveita a que já existe |
 | Faz o merge | Abre os PRs de promoção entre ambientes |
 | Revisa e aprova PRs de colegas | Calcula a versão, cria tag e Release |
 
-Quem aprova `homolog` e `prod` são pessoas do time (QA e aprovadores), nunca o autor da mudança.
+Quem aprova `homolog` e `prod` são pessoas do time (QA e aprovadores), nunca quem fez a mudança.
 
 ## Por onde começar
 
-1. [Seu monorepo](monorepo.md): produtos, serviços, bibliotecas e o ID de cada um.
+1. [Seu monorepo](monorepo.md): produtos, targets, bibliotecas e o ID de cada um.
 2. [Seu dia a dia](dia-a-dia.md): branch, título do PR e merge.
 3. [O que é construído](build.md): o que roda no PR e como a imagem nasce.
 4. [Gates](gates.md): o que é verificado e o que bloqueia.

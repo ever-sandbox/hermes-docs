@@ -1,0 +1,31 @@
+{
+ "sobre": "Termos oficiais do Hermes (VOC-01). Fonte: docs/referencia/glossario.md#termos-oficiais. O portal e o engine podem ler este arquivo; o CI da documentação reprova as variantes de 'proibidos' fora de código.",
+ "termos": [
+  {"termo": "target", "ancora": "target", "use_para": "parte do repositório que se constrói, testa e implanta sozinha", "evite": ["alvo (só em nomes de campo: alvos, <alvo>)", "serviço, como sinônimo de target"]},
+  {"termo": "onda", "ancora": "onda", "use_para": "grupo de targets do plano que roda junto", "evite": ["wave (só no campo waves do relatório)"]},
+  {"termo": "etapa", "ancora": "caminho-ate-producao", "use_para": "cada passo do caminho até produção: código, dev, homolog, candidata, prod", "evite": ["onda, para os passos do caminho"]},
+  {"termo": "caminho até produção", "ancora": "caminho-ate-producao", "use_para": "o trajeto de uma mudança, do merge até produção", "evite": ["trilha", "esteira"]},
+  {"termo": "cadeia de promoção", "ancora": "promocao", "use_para": "o mecanismo que abre um PR de promoção depois do outro (explicação e referência)", "evite": []},
+  {"termo": "ciclo", "ancora": "ambiente", "use_para": "a configuração dos ambientes (bloco ciclo do hermes.yml) e a visão geral em 'O ciclo do Hermes'", "evite": []},
+  {"termo": "waiver", "ancora": "waiver", "use_para": "exceção escrita a um gate ou regra, com dono e prazo, em .hermes/waivers.yml; verbo: dispensar (dispensado por waiver)", "evite": ["isenção", "dispensa como nome do arquivo ou do pedido"]},
+  {"termo": "Hermes CI verde / vermelho", "ancora": "hermes-ci", "use_para": "o resultado do check obrigatório", "evite": ["aprovado ou reprovado, para o CI"]},
+  {"termo": "aprovação", "ancora": "aprovador", "use_para": "a revisão de uma pessoa no PR (APPROVED)", "evite": ["aprovado, para o CI verde"]},
+  {"termo": "merge", "ancora": "pull-request-pr", "use_para": "entrar o PR na branch (faça o merge)", "evite": []},
+  {"termo": "candidata (rc)", "ancora": "candidata", "use_para": "o pacote congelado que vai para produção", "evite": ["release candidate, fora da explicação da sigla rc"]},
+  {"termo": "aceite", "ancora": "aceite-uat", "use_para": "a aprovação da candidata por QA ou negócio", "evite": ["homologação, para o aceite"]},
+  {"termo": "versão liberada", "ancora": "liberacao", "use_para": "versão que chegou a produção, com tag e Release", "evite": []},
+  {"termo": "exceto quem abriu o PR", "ancora": "quatro-olhos", "use_para": "quem não pode aprovar o próprio PR", "evite": ["o autor não conta", "nunca o autor", "que não seja o autor"]},
+  {"termo": "pós-mortem", "ancora": "pos-mortem", "use_para": "a análise depois de um incidente ou de um quebra-vidro", "evite": ["pós-morte (só no nome da etiqueta do engine)"]},
+  {"termo": "regra", "ancora": "achado", "use_para": "o ID de um achado (CFG001, TBD003)", "evite": ["código, para o ID"]},
+  {"termo": "código de saída", "ancora": "achado", "use_para": "o número 0 a 4 com que um comando termina", "evite": []}
+ ],
+ "citam_variantes": ["docs/referencia/glossario.md"],
+ "proibidos": [
+  {"padrao": "\\bpós-morte\\b", "use": "pós-mortem"},
+  {"padrao": "\\bisenç(ão|ões)\\b", "use": "waiver"},
+  {"padrao": "\\bwaves?\\b", "use": "onda (wave só no campo waves, em código)"},
+  {"padrao": "\\btrilhas?\\b", "use": "caminho até produção, ou registro (no Git)"},
+  {"padrao": "\\balvos?\\b", "use": "target (alvo só em nomes de campo, em código)"},
+  {"padrao": "o autor não conta|nunca o autor|que não seja o autor", "use": "exceto quem abriu o PR"}
+ ]
+}

@@ -222,7 +222,7 @@ A candidata compara homolog com prod, target por target:
 
 Repare: o `web-portal` entra junto, mesmo sem ninguém ter mexido nele hoje. A candidata leva
 **tudo o que está em homolog e ainda não está em prod**. Quem aceita a candidata vê essa lista na
-descrição do PR, com alvo, versão, imagem e digest.
+descrição do PR, com target, versão, imagem e digest.
 
 ### E se um commit novo entrar enquanto a candidata está aberta?
 

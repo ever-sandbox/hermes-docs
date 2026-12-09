@@ -236,7 +236,7 @@ repositório, crie-o antes:
 gh repo create acme/.github --public --add-readme
 ```
 
-Ele precisa ser legível pelos outros repositórios: desde a v0.32.0, o CI para se não conseguir ler o
+Ele precisa ser legível pelos outros repositórios: o CI para se não conseguir ler o
 `hermes-org.yml`. O arquivo não tem nenhum segredo.
 
 !!! tip "Org de verdade?"
@@ -394,7 +394,7 @@ modo_dev:
 ```
 
 !!! info "O projeto nasce em modo desenvolvimento"
-    Desde a `hermes/v0.27.0`, o `init` acrescenta o bloco `modo_dev`, com validade de 90 dias.
+    O `init` acrescenta o bloco `modo_dev`, com validade de 90 dias.
     Com ele, depois do merge do PR de adoção, **você mesmo** pode aprovar as idas para produção
     com a etiqueta `hermes:aprovado` (passos 9 e 10). Junto com `aprovacoes_minimas: 0` na org
     (passo 2), é o que permite seguir este tutorial sozinho. Só vale se a org permitir (`modo_dev_no_repo: true`, como no passo 2); senão, o
@@ -468,7 +468,7 @@ O caller dispara o workflow do engine, que roda `hermes ci`.
     No PR você vê:
 
     - o check **`Hermes CI`**, o único que importa para o merge;
-    - desde a v0.40.0, um check por gate (`hermes / Política`, `hermes / Segredos`...), cada um
+    - um check por gate (`hermes / Política`, `hermes / Segredos`...), cada um
       com o resumo e o log inteiro dele. Eles ajudam a achar um erro, mas o merge depende só do
       `Hermes CI` (veja [Hermes CI vermelho](../guias/diagnosticar-hermes-ci.md));
     - o **comentário do Hermes** no PR (o mesmo conteúdo do resumo do job) com o veredito, os
@@ -510,9 +510,9 @@ gh pr create --fill
 
 O `Hermes CI` agora roda o ciclo de PR completo:
 
-1. **Plano.** Quais targets o diff afeta e em que ordem. A ordem vem em **ondas** (*waves*):
+1. **Plano.** Quais targets o diff afeta e em que ordem. A ordem vem em **ondas**:
    cada onda é um grupo de targets que não dependem um do outro e rodam juntos; as bibliotecas
-   vêm antes de quem as usa (veja [wave](../referencia/glossario.md#wave)). Aqui há um target só,
+   vêm antes de quem as usa (veja [onda](../referencia/glossario.md#onda)). Aqui há um target só,
    então uma onda só. Um PR que mexe só no `docs/` ou em `*.md` **fora** das pastas dos targets
    não seleciona target nenhum.
 2. **Gates** do nível de segurança: `compliance` e `secrets` sempre; em `bronze`, também `sast`,
@@ -593,8 +593,7 @@ O ambiente `dev` é `automatico`, então o PR já nasce com auto-merge e entra s
 `Hermes CI` passa. Se você usa Argo CD, ele aplica o overlay depois do merge.
 
 !!! success "✅ Checkpoint"
-    O PR `hermes: promover dev (...)` aparece, fica verde e é mergeado sozinho. Desde a v0.40.0,
-    o título termina com a etapa e a versão (`· etapa 2/5 · loja-api ...`), e o PR de código que
+    O PR `hermes: promover dev (...)` aparece, fica verde e é mergeado sozinho. O título termina com a etapa e a versão (`· etapa 2/5 · loja-api ...`), e o PR de código que
     você mergeou ganha o comentário **Caminho até produção**, com `código ✅ → dev ⏳ → ...`.
 
 !!! warning "O PR de dev ficou verde e não entrou sozinho?"
@@ -671,7 +670,7 @@ O PR fica bloqueado pelo achado **`ACE001`** até alguém que pode aceitar aprov
     `modo_dev` que o `init` gerou, ou o da org), você (estando na lista) coloca a etiqueta **`hermes:aprovado`** no PR e ela vale como
     aprovação, aqui e no passo 10.
 
-**Como o aprovador fica sabendo.** Desde a v0.26.1, o Hermes **pede a revisão** (*review
+**Como o aprovador fica sabendo.** O Hermes **pede a revisão** (*review
 request*) a quem pode aceitar e menciona essas pessoas (`@usuario`) na descrição do PR. Elas
 recebem a notificação e o e-mail do GitHub, e o PR aparece na lista *Review requested* delas. Um
 time no formato `org*time` vira um pedido de revisão para o time (`@org/time`). O autor do PR
@@ -682,8 +681,7 @@ changes → Approve**). O caller escuta `pull_request_review`, então o `Hermes 
 sozinho e fica verde. Faça o merge.
 
 !!! success "✅ Checkpoint"
-    Antes da aprovação, o `Hermes CI` do PR da candidata está vermelho com `ACE001` (desde a
-    v0.40.0, fica pendente, amarelo, com `aguardando aprovação (ACE001)`: nada a corrigir, só
+    Antes da aprovação, o `Hermes CI` do PR da candidata está pendente com `ACE001` (fica amarelo, com `aguardando aprovação (ACE001)`: nada a corrigir, só
     falta a aprovação). Depois da aprovação, fica verde sem você rodar nada.
 
 !!! info "Fechar é reprovar"
@@ -705,7 +703,7 @@ Dois achados protegem este PR:
 
 | Regra | O que exige |
 |---|---|
-| `PRD001` | APPROVED de um aprovador permitido que não seja o autor |
+| `PRD001` | APPROVED de um aprovador permitido, exceto quem abriu o PR |
 | `REL002` | Todo digest novo em prod está numa candidata aceita (o CI confere o manifesto e o aceite na API) |
 
 Os aprovadores recebem o pedido de revisão e a menção, como no passo 9. Um deles (que não seja
@@ -738,7 +736,7 @@ gh release list
 Cada target tem a própria versão. Para um target na raiz do repositório (ID `root`), a tag seria
 só `v0.1.0`. Se a versão já existe (a tag já está em outro commit), o Hermes compara o
 conteúdo: se é o mesmo, não sai tag nem Release novos; se é outro, o target recebe a próxima
-versão livre (desde a v0.40.0). Reexecutar é seguro. Veja [SemVer por target](../explicacao/semver-por-target.md).
+versão livre. Reexecutar é seguro. Veja [SemVer por target](../explicacao/semver-por-target.md).
 
 ## 12. Rollback
 
@@ -774,7 +772,7 @@ homolog, candidata, prod.
 
 - A org ganhou política central (`hermes-org.yml`), variables e um ruleset que ninguém contorna.
 - O repositório ganhou um contrato (`hermes.yml`) e um caller sem lógica.
-- Cada etapa foi um PR com trilha: promoção, candidata, aceite, produção e rollback.
+- Cada etapa foi um PR, registrado no Git: promoção, candidata, aceite, produção e rollback.
 - O mesmo digest atravessou dev, homolog e prod, e a versão `0.1.0` foi calculada dos commits.
 
 Próximos passos:

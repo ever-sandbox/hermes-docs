@@ -28,6 +28,8 @@ jobs:
       - run: python -m unittest discover -s tests
       # Regras, ADRs, comandos e campos do engine estão nas páginas? Sem rede: usa tools/engine.json.
       - run: python tools/conferir_engine.py verificar
+      # Só os termos oficiais (tools/termos.json, glossário › Termos oficiais), sem rede.
+      - run: python tools/conferir_vocabulario.py
       # O inventário é mesmo o da versão documentada? E a main do engine não tem nada que a
       # documentação ainda não cobre? Sem rede para o engine, estes passos são pulados; com rede,
       # diferença reprova (antes era só aviso, e os IDs DB001–DB006 passaram sem ninguém ver).

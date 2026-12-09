@@ -3,7 +3,7 @@
 Um **monorepo de produto** guarda num só repositório tudo o que forma um produto: as APIs, os
 workers, o front-end, as bibliotecas compartilhadas, a infraestrutura e a documentação.
 
-O Hermes não precisa de uma lista dos seus serviços. Ele **descobre** cada um olhando os arquivos.
+O Hermes não precisa de uma lista dos seus targets. Ele **descobre** cada um olhando os arquivos.
 
 ## Produto, target e bounded context
 
@@ -51,7 +51,7 @@ Uma pasta vira target quando tem o **arquivo da stack**:
 Se a pasta também tem um `Dockerfile`, o target **vira imagem** e pode ir para os ambientes.
 Sem `Dockerfile`, ele é só testado: é o caso das bibliotecas.
 
-Repositório com um serviço só, com o arquivo da stack na raiz? O ID é `root`.
+Repositório com um target só, com o arquivo da stack na raiz? O ID é `root`.
 
 ## O ID do target
 
@@ -62,7 +62,7 @@ O ID é o nome do target **em todo lugar**. Ele sai da pasta:
 | `apps/<categoria>/<target>/` | `<target>` | `apps/backend/loja-api/` → `loja-api` |
 | `apps/<categoria>/<bc>/<sub>/` | `<bc>-<sub>` | `apps/backend/catalogo/api/` → `catalogo-api` |
 | `shared/libraries/<lib>/` | `<lib>` | `shared/libraries/loja-core/` → `loja-core` |
-| raiz do repositório | `root` | repositório com um só serviço |
+| raiz do repositório | `root` | repositório com um só target |
 
 ```mermaid
 flowchart LR
@@ -99,7 +99,7 @@ da biblioteca.
 
 ## O que não gera imagem nova
 
-Mudar só estes arquivos não reconstrói nenhum serviço:
+Mudar só estes arquivos não reconstrói nenhum target:
 
 - `infra/`, `.github/`, `hermes.yml`;
 - `docs/` da raiz e `observability/`;
@@ -107,7 +107,7 @@ Mudar só estes arquivos não reconstrói nenhum serviço:
 
 O resto da pasta do target conta, inclusive o `README.md`.
 
-## Adicionar um serviço novo
+## Adicionar um target novo
 
 Crie a pasta no lugar certo, com o arquivo da stack, o `Dockerfile` e a base do Kustomize em
 `infra/kubernetes/kustomize/<ID>/base/`. Sem essa base, o `Hermes CI` bloqueia com `CFG012`. O

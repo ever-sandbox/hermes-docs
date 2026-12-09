@@ -88,7 +88,7 @@ espera de você, tabelas curtas e um rodapé com a versão do Hermes e o link da
 | PR | Caixa no começo | Tabela de resumo |
 |---|---|---|
 | Candidata | **IMPORTANT:** "Aceite (UAT) necessário. Só o que está aqui vai para prod." | Candidata, caminho (`homolog` → `prod`), etiquetas e commit. Depois, "Como dar o aceite" em quatro passos, com quem pode aceitar. No fim, a seção **O que acontece**: quem aceita, que o merge abre o PR de produção e que fechar o PR reprova |
-| Produção | **IMPORTANT:** "Produção. O `Hermes CI` só passa com a aprovação de um aprovador permitido que não seja o autor. Depois do merge, o Hermes grava as tags de versão e o Release." | Ambiente, candidata e aceite (quem aceitou e em qual PR). No fim, a seção **O que acontece**: quem aprova, o que vem depois do merge e como voltar atrás |
+| Produção | **IMPORTANT:** "Produção. O `Hermes CI` só passa com a aprovação de um aprovador permitido, exceto quem abriu o PR. Depois do merge, o Hermes grava as tags de versão e o Release." | Ambiente, candidata e aceite (quem aceitou e em qual PR). No fim, a seção **O que acontece**: quem aprova, o que vem depois do merge e como voltar atrás |
 
 Desde a v0.40.0, logo abaixo da caixa vem a linha **Caminho (etapa N/5)**, que mostra em que
 ponto a mudança está. Nos dois, a seção **Imagens** lista cada target com a versão (a de `prod`
@@ -121,7 +121,7 @@ O que acontece
   Para voltar atrás   rode o workflow hermes-rollback para prod (volta
                       ao digest anterior)
 ─────────────────────────────────────────────
-Hermes v0.40.0 · ACME · execução · documentação · aberto automaticamente:
+Hermes vX.Y.Z · ACME · execução · documentação · aberto automaticamente:
 não edite os arquivos deste PR à mão
 ```
 
