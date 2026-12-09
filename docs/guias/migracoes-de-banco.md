@@ -9,7 +9,7 @@ versão antiga continua no ar. Decisão completa na
 ## Quando usar este guia
 
 - O seu target tem (ou vai ter) migrações do Liquibase.
-- O comentário do Hermes no PR mostrou um aviso `DB001` a `DB006`.
+- O comentário do Hermes no PR mostrou um aviso `DB001` a `DB007`.
 - Você quer entender o que acontece com o banco numa promoção ou num rollback.
 
 ## O que você precisa antes
@@ -93,15 +93,44 @@ volta**: a migração antiga roda num banco que já tem tudo dela, e o Liquibase
 isso a versão N precisa funcionar com o banco da N+1 (expandir e contrair). Desfazer o banco de
 verdade é `liquibase rollback-to-tag <versão>`, num PR de [hotfix](hotfix.md).
 
+## O marcador da migração
+
+O Argo CD só sincroniza (e só roda os Jobs de migração) quando um recurso que ele **acompanha**
+muda. Os Jobs de migração são *hooks*, e o Argo CD não os compara. Por isso o componente
+`liquibase` traz um terceiro recurso, o **marcador** `<target>-banco-versao`: um `PodTemplate`
+parado, que nenhum controlador usa, com o mesmo digest da imagem de migração.
+
+```mermaid
+flowchart LR
+    P["Promoção troca só o digest<br/>de target-banco"] --> M["O marcador muda junto"]
+    M --> O["Application fica OutOfSync"]
+    O --> S["A sincronização roda<br/>o Job da migração"]
+    S --> A["A aplicação não reinicia<br/>(ela não mudou)"]
+```
+
+Sem o marcador, dois casos ficariam parados: a promoção que só troca a migração (a aplicação
+igual, como num revert com a imagem do cache) e o PR que inclui o componente num overlay. A
+Application ficaria `Synced` e a migração não rodaria.
+
+**Sua cópia do componente é antiga?** O marcador chegou na v0.43.0. Se a pasta
+`infra/kubernetes/components/liquibase/` do seu repositório não tem o arquivo `versao.yaml`, o
+Hermes avisa com [`DB007`](../referencia/regras.md#db007) quando o render de produção muda. Copie
+de novo a pasta `components/liquibase/` do engine, na versão do seu `engine.ref`. Repositório
+criado pelo [`hermes novo`](criar-repositorio.md) já nasce com o marcador.
+
 ## Problemas comuns
 
 | O que aparece | O que fazer |
 |---|---|
-| `DB001` a `DB006` no comentário do PR | Veja a regra em [Regras: Banco de dados](../referencia/regras.md#banco-de-dados). Para justificar um aviso, há waivers `changeset-alterado`, `sem-rollback`, `destrutivo` e `fora-da-pasta` ([Pedir um waiver](waivers.md)) |
+| `DB001` a `DB007` no comentário do PR | Veja a regra em [Regras: Banco de dados](../referencia/regras.md#banco-de-dados). Para justificar um aviso, há waivers `changeset-alterado`, `sem-rollback`, `destrutivo` e `fora-da-pasta` ([Pedir um waiver](waivers.md)) |
 | `BLD001` com `403 Forbidden` no build da imagem de migração | O repositório não consegue baixar a `hermes-liquibase`. A plataforma torna o pacote público ou dá leitura ao repositório (*Package settings → Manage Actions access*) |
 | `CFG011` no overlay de produção | O overlay de produção inclui o componente `liquibase` antes de a promoção trazer o digest da imagem de migração. Inclua o componente depois da primeira promoção com banco |
 | O Job falhou com `hermes-banco: FALHOU no changeSet ...` | A versão antiga continua no ar. Leia o motivo na linha seguinte do log, corrija com um changeSet novo e abra um PR |
 | O pod do Job não sobe (`CreateContainerConfigError`) | Falta o Secret `<target>-banco` no namespace. Peça à plataforma |
+| `DB007` no PR que mexe em produção | A sua cópia do componente `liquibase` é antiga, sem o marcador. Veja [O marcador da migração](#o-marcador-da-migracao) |
+| A promoção entrou, a Application está `Synced` e a migração não rodou | Mesmo caso do `DB007`: atualize o componente. Até lá, sincronize a Application à mão no Argo CD |
+| O Job falho roda de novo a cada merge na `main` | Com a Application `OutOfSync`, cada commit novo é uma revisão nova, e o Argo CD tenta de novo (até o prazo do Job, 15 min, a cada vez). A versão antiga segue no ar. Corrija para a frente ou reverta logo o changeSet; não pause a Application, senão a correção também não entra |
+| `DB006` no PR que **liga** o banco (acrescenta `banco.imagem_base`) | Esperado: no PR, o Hermes lê o `hermes.yml` da `main`, que ainda não tem o bloco. A imagem de migração é construída no merge |
 
 A referência técnica completa (wrapper, variáveis, componente Kustomize, Oracle e SQL Server) está
 em `docs/referencia/banco.md`

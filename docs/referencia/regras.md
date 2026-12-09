@@ -215,7 +215,8 @@ PR grande: linhas acrescentadas + removidas desde o ancestral comum, sem binári
 Desde a v0.42.0 ([ADR 0037](../explicacao/adrs.md)).
 Valem para targets com migrações do Liquibase na pasta `infra/database/liquibase/<target>/`.
 `DB001` a `DB005` rodam no job Política, só no PR para a branch padrão: o Hermes compara essa
-pasta entre o ancestral comum e o seu PR. Começam em `warn` (avisam, não reprovam); a org (ou o
+pasta entre o ancestral comum e o seu PR. `DB006` aparece em qualquer evento; `DB007`, quando o
+render de um overlay de produção muda. Começam em `warn` (avisam, não reprovam); a org (ou o
 `hermes.yml`) liga `block` ou `desligado` no campo [`banco.regras`](hermes-yml.md#banco).
 Afrouxar `banco.regras` num PR pede um aprovador da org (`GOV010`). Como as migrações rodam, em
 linguagem simples, está em [Migrações de banco](../guias/migracoes-de-banco.md).
@@ -293,8 +294,29 @@ migração `<registry>/<target>-banco` não é construída e a promoção leva s
 qualquer evento, no job Política.
 
 **O que fazer:** peça à plataforma o `banco.imagem_base` da org (por exemplo
-`ghcr.io/acme/hermes-liquibase:0.42.1`), ou defina no `hermes.yml`. Se o target não deve rodar
+`ghcr.io/acme/hermes-liquibase:0.43.1`), ou defina no `hermes.yml`. Se o target não deve rodar
 migração, use `banco.modo: desligado`.
+
+### `DB007` · Migração sem marcador {#db007}
+
+**Severidade:** warn · **Dispensável:** —
+
+O overlay de produção cujo render mudou tem os Jobs do componente `liquibase` (label
+`hermes/banco`), mas não tem o **marcador** `<target>-banco-versao`: um `PodTemplate` inerte com o
+label `hermes/banco: versao`. É uma cópia antiga do componente, de antes da v0.43.0.
+
+Por que importa: os Jobs de migração são hooks do Argo CD, e o Argo CD não olha os hooks para
+decidir se algo mudou. Sem o marcador, uma promoção que só troca o digest de `<target>-banco` (a
+aplicação igual, como num revert que reaproveita a imagem do cache) ou o PR que inclui o
+componente num overlay deixam a Application `Synced`, e a migração **não roda**. O marcador leva o
+mesmo digest dos Jobs: digest novo deixa a Application `OutOfSync`, e a sincronização roda a
+migração sem reiniciar a aplicação.
+
+**O que fazer:** copie de novo a pasta `components/liquibase/` do engine (na versão do seu
+`engine.ref`) para `infra/kubernetes/components/liquibase/` do seu repositório. A cópia nova tem o
+arquivo `versao.yaml`. Enquanto a cópia não chega, depois de uma promoção que só troca a migração,
+sincronize a Application à mão no Argo CD. Veja
+[Migrações de banco](../guias/migracoes-de-banco.md#o-marcador-da-migracao).
 
 ## Entrega e produção
 

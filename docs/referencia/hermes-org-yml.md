@@ -14,7 +14,7 @@ mora aqui.
 version: 1
 engine:
   repo: acme/hermes-engine
-  ref: hermes/v0.42.1
+  ref: hermes/v0.43.1
 registry: ghcr.io/acme
 runner: ubuntu-latest
 aprovadores_padrao: [acme*plataforma]
@@ -57,7 +57,7 @@ identidade:                     # opcional (desde a v0.22.0)
 # hermes:                      # opcional (desde a v0.42.0): saída do engine em anéis. Veja abaixo
 #   aneis: {0: [loja]}
 # banco:                       # opcional (desde a v0.42.0): migrações de banco. Veja abaixo
-#   imagem_base: ghcr.io/acme/hermes-liquibase:0.42.1
+#   imagem_base: ghcr.io/acme/hermes-liquibase:0.43.1
 ```
 
 ## Campos
@@ -70,7 +70,7 @@ identidade:                     # opcional (desde a v0.22.0)
 | `registry` | texto | sim | — | Prefixo das imagens, ex.: `ghcr.io/<org>` |
 | `runner` | texto | não | `ubuntu-latest` | Runner dos jobs do Hermes |
 | `aprovadores_padrao` | lista (mín. 1) | sim | — | Usuários ou `<org>*<time>`. Desde a v0.33.0, são eles que aprovam um PR que afrouxa o ciclo (`GOV010`) |
-| `administradores` | lista | não | `[]` (ninguém) | Administradores do Hermes: usuários ou `<org>*<time>`. Só eles veem o menu **Políticas** no portal; para os outros, as páginas respondem 404 (desde a `hermes/v0.28.0`). Veja [Auditar as políticas da organização](../guias/politicas-da-org.md#ver-no-portal) |
+| `administradores` | lista | não | `[]` (ninguém) | Administradores do Hermes: usuários ou `<org>*<time>`. Só eles veem o menu **Políticas** no portal; para os outros, as páginas respondem 404 (desde a `hermes/v0.28.0`). Veja [Auditar as políticas da organização](../guias/politicas-da-org.md#ver-no-portal). Também são eles que aceitam (`/aprovar`) ou recusam um pedido de repositório novo, nunca o próprio (desde a `hermes/v0.43.0`; times só com a App Hermes Leitura). Veja [Criar um repositório](../guias/criar-repositorio.md) |
 | `seguranca.nivel_minimo` | nível | não | `wood` | Piso do nível: repos podem subir, nunca descer |
 | `seguranca.modo_minimo` | modo | não | `observe` | Piso do modo |
 | `waivers.max_dias` | 1–365 | não | `90` | Validade máxima de um waiver |
@@ -93,7 +93,7 @@ identidade:                     # opcional (desde a v0.22.0)
 | `notificacoes.teams.eventos` | lista | não | todos | `aprovacao_pendente`, `promovido`, `falha`, `hotfix`, `rollback`, `release`. Veja [Receber avisos no Teams](../guias/teams.md) |
 | `identidade.nome` | texto 1–60 | não | nome da org no GitHub | Nome da organização no cabeçalho e no rodapé dos textos do Hermes |
 | `identidade.icone` | URL `https://` | não | ícone do engine | Ícone (PNG ou SVG, quadrado) do cabeçalho e do rodapé |
-| `identidade.documentacao` | URL `https://` | não | sem link | Documentação do Hermes para os devs, linkada no rodapé |
+| `identidade.documentacao` | URL `https://` | não | sem link | Documentação do Hermes para os devs (esta documentação), linkada no rodapé. Desde a `hermes/v0.43.0`, cada regra citada no comentário do PR também vira link para a sua seção: `<documentacao>/referencia/regras/#tbd001` |
 | `implantacao.confirmar` | bool | não | `false` | Padrão da org para a [confirmação da implantação](hermes-yml.md#cicloimplantacao): antes do smoke, do próximo passo e da Release, esperar o GitHub Deployment `success` que o CD posta. O `hermes.yml` sobrescreve (`ciclo.implantacao` e cada ambiente) (desde a v0.35.0) |
 | `implantacao.prazo_minutos` | 1–30 | não | `15` | Minutos, contados do merge, para a confirmação chegar. Esgotado: `DPL001` (desde a v0.35.0) |
 | `trunk.modo` | `warn`, `block`, `desligado` | não | `warn` | `TBD001` (branch longa) e `TBD002` (PR grande). Veja [abaixo](#trunk) (desde a v0.41.0) |
@@ -159,7 +159,7 @@ campo a campo.
 
 ```yaml
 banco:
-  imagem_base: ghcr.io/acme/hermes-liquibase:0.42.1   # ou um espelho que o cluster alcança
+  imagem_base: ghcr.io/acme/hermes-liquibase:0.43.1   # ou um espelho que o cluster alcança
 ```
 
 ## `governanca.quebra_vidro`
@@ -255,6 +255,7 @@ O modo desenvolvimento suspende a regra. O padrão vale mesmo sem escrever o cam
 | Arquivo | `<org>/.github:hermes-org.yml` igual ao local |
 | Variables da org (visibilidade `all`) | `HERMES_ENGINE_REPO`, `HERMES_ENGINE_REF`, `HERMES_REGISTRY`, `HERMES_RUNNER` |
 | `<org>/.github`: workflow | `.github/workflows/hermes-governanca.yml`: roda o `setup org --apply` todo dia e a cada mudança no `hermes-org.yml` |
+| `<org>/.github`: pedido de repositório | `.github/workflows/hermes-novo-repo.yml` e as etiquetas `hermes-novo-repo`, `aprovado`, `criando`, `pronto`, `recusado` e `invalido` (desde a v0.43.0). Veja [Criar um repositório](../guias/criar-repositorio.md) |
 | `<org>/.github`: ruleset `hermes-org` | PR obrigatório na branch padrão, sem bypass (desde a v0.32.0). Com a branch protegida, as mudanças do `setup org` saem num PR (`hermes/governanca`) |
 | Repositório do engine: ruleset `hermes-tags` | Tags `hermes/v*`: criar pode; mover e apagar, ninguém (desde a v0.32.0). Só se o engine é da mesma org |
 | PAT | Mostra se `HERMES_PAT` existe (reserva, opcional). Com `permitir_pat: false`, lembra de apagá-lo |

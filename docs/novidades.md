@@ -3,6 +3,57 @@
 O que mudou no Hermes, em linguagem simples. A lista técnica completa está no
 `CHANGELOG.md` do engine (e nas Releases dele).
 
+## v0.43 (dezembro de 2026)
+
+Use a **v0.43.1**: ela corrige o workflow do pedido de repositório, que o GitHub recusava na
+v0.43.0.
+
+### 1. Criar um repositório pelo portal
+
+O portal ganhou os botões **Criar monorepo** e **Criar single repo**. Você preenche cinco passos
+(produto, times, targets, segurança e revisão), e o pedido vira uma issue no `.github` da org. Um
+admin da plataforma, que não seja você, aceita com `/aprovar`, e o Hermes cria o repositório:
+
+```mermaid
+flowchart LR
+    A["Você pede<br/>no portal"] --> B["Issue com<br/>o plano"]
+    B --> C["Um admin<br/>comenta /aprovar"]
+    C --> D["Repositório criado,<br/>já seguro"]
+    D --> E["PR de governança:<br/>merge liga o Hermes CI"]
+```
+
+O repositório já nasce no padrão: `hermes.yml`, `CODEOWNERS`, um app mínimo com teste e
+`Dockerfile` seguro por target, Kustomize, banco (se você pediu), merge só por squash, push
+protection e Dependabot. E vem com **skills de IA** (`AGENTS.md`, `CLAUDE.md`, skills do Claude
+Code e instruções do Copilot), para que um assistente crie targets e migrações sem fugir do
+padrão. Veja [Criar um repositório](guias/criar-repositorio.md).
+
+### 2. O comentário do PR ficou mais fácil de ler
+
+- Cada bloqueio sai em parágrafos, **O que aconteceu** e **Como corrigir**, e o trecho do log
+  fica recolhido. Dá para ler no celular.
+- A regra vem com nome e link: `TBD001` · branch longa leva direto à
+  [seção dela](referencia/regras.md#tbd001) (quando a org preenche `identidade.documentacao`).
+- Os gates aparecem com o nome que você vê no job: "Segredos: 2 achado(s) em `root`".
+- Falha só de infraestrutura avisa: "Falha de infraestrutura, não é o seu código". Use
+  *Re-run failed jobs*.
+- O PR da candidata mostra a etiqueta real (`v0.4.0-rc.10`).
+
+### 3. A migração roda mesmo quando só ela muda
+
+Antes, uma promoção que trocava só a migração (a aplicação igual) podia não rodar no Argo CD. O
+componente `liquibase` agora traz um **marcador** que avisa o Argo CD. Se o seu repositório usa
+migrações, copie de novo o componente do engine; enquanto a cópia é antiga, o PR avisa com
+[`DB007`](referencia/regras.md#db007). Veja
+[O marcador da migração](guias/migracoes-de-banco.md#o-marcador-da-migracao).
+
+### 4. Versões novas do Hermes saem mais rápido
+
+O teste ponta a ponta do engine (E2E), que levava cerca de 40 minutos, não segura mais cada
+versão. Cada versão nova é validada no **uso real**: os repositórios sandbox do anel 0 rodam um
+ciclo completo (PR, entrega até produção, migração e rollback) antes de a versão chegar aos
+outros anéis. Veja [Como uma versão do engine é lançada](operacao/versao-do-engine.md#como-uma-versao-do-engine-e-lancada).
+
 ## v0.42 (dezembro de 2026)
 
 Quatro novidades. Para o dev, só a primeira aparece no dia a dia; as outras são da plataforma,

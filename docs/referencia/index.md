@@ -14,6 +14,7 @@ gerados dos modelos e conferidos no CI. Quando esta página e o schema discordar
 | `hermes-report.json` v1 | Artefato `hermes-report` de cada execução | [`hermes-report.schema.json`](https://github.com/ever-sandbox/hermes-engine/blob/main/schemas/hermes-report.schema.json) | [hermes-report.json](hermes-report.md) |
 | `hermes-origem.yaml` | Ao lado de cada overlay | modelo `Origin` (`domain/promotion.py`) | [Arquivos de entrega](arquivos-de-entrega.md) |
 | `infra/releases/*` | Repositório | `domain/release.py` | [Arquivos de entrega](arquivos-de-entrega.md) |
+| Pedido de repositório | Issue no `<org>/.github` (o portal abre) | [`hermes-novo.schema.json`](https://github.com/ever-sandbox/hermes-engine/blob/main/schemas/hermes-novo.schema.json) | [Pedido de repositório](novo-repositorio.md) |
 
 Todo YAML do Hermes é lido em **modo estrito**: sem âncoras e aliases, sem chaves duplicadas, sem
 chaves desconhecidas e com limite de tamanho.
