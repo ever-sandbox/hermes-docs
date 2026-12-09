@@ -21,6 +21,7 @@ Os exemplos levam tudo de `acme-sandbox` para `acme`. Troque pelos seus nomes.
 | Qual o **plano** da org nova? | No GitHub Free, repositório privado ou interno não tem rulesets, fila de merge, environments nem secret scanning: nada obriga o `Hermes CI`. Com Free, os repositórios precisam ser públicos |
 | Quais **repositórios** vão? | Os da plataforma (`hermes-engine`, `.github`, `hermes-portal`, `hermes-docs`, `hermes-politicas`) e os produtos. `--todos` leva todos os não arquivados; `--repo` escolhe |
 | Quem **aprova** e quem é **admin**? | Na org de teste costumam ser logins pessoais; na oficial, times. Times como aprovadores exigem o App Leitura |
+| A org nova **já está em uso**? | Ela quase sempre já tem o `.github` (perfil, templates, `CODEOWNERS`) e pode ter repositórios com o mesmo nome dos nossos. Os scripts não sobrescrevem nada disso (veja [Org nova que já está em uso](#org-nova-que-ja-esta-em-uso)), mas o `hermes setup org` muda configurações: combine com os donos antes |
 | Que **registry** o cluster alcança? | O GHCR da org nova ou um registry interno. Os pacotes do GHCR **não** mudam de org: cada repositório publica de novo no primeiro push da `main`, em `<registry>/<repositório>/<ID>` (um pacote por imagem; o cluster precisa ler cada um). IDs de target só precisam ser únicos no repositório ([Registry por repositório](../referencia/hermes-org-yml.md#registry-por-repositorio)) |
 
 ## Passo a passo
@@ -44,6 +45,9 @@ flowchart LR
     scripts/bootstrap-enterprise.sh --org acme --from acme-sandbox --apply
     ```
 
+    O que já existe com o mesmo nome aparece como `existe (igual)` ou
+    `existe (diferente: manter)` e não é trocado (só com `--sobrescrever`; times nunca).
+
 2. **Leve os repositórios.** O script cria cada um vazio na org nova, desliga o Actions durante a
    cópia, copia branches e tags (sem *force*), confere as tags e recria as Releases. Com
    `--todos`, leva todos os repositórios não arquivados da org antiga, plataforma e produtos
@@ -60,6 +64,10 @@ flowchart LR
 
     **Congele a org antiga** entre a cópia e o merge dos PRs do passo 4: sem merge, promoção nem
     bump lá. O que entrar depois da cópia não vai.
+
+    Na simulação, cada repositório aparece com a situação na org nova: `ausente` (cria e copia),
+    `vazio` (copia), `copia-nossa` (cópia anterior: completa) ou `existente` (já tem trabalho de
+    outra pessoa: só abre um PR, veja abaixo).
 
     Antes de copiar, ele confere e lista como pendência:
 
@@ -101,6 +109,29 @@ flowchart LR
    recusa escolher a estratégia, e nunca `--delete-branch`). Publique de novo a imagem base das
    migrações (`gh workflow run hermes-liquibase.yml -R acme/hermes-engine --ref <tag>`) e aponte o
    Argo CD para os repositórios e o registry novos.
+
+## Org nova que já está em uso
+
+Repositório `existente` (o `.github` da org, por exemplo) nunca recebe push de branches ou tags,
+troca de branch padrão, de Actions ou de configuração, nem Releases. O script abre nele **um PR**
+(`hermes/adocao`) só com os arquivos do Hermes que ainda não existem lá, já com as referências da
+org nova. Arquivo que existe com outro conteúdo (`CODEOWNERS`, `README`, um workflow com o mesmo
+nome) não é tocado: aparece no PR como conflito, para unir à mão com os donos.
+
+Antes do `hermes setup org --apply`:
+
+- [ ] Faça o merge do PR de adoção do `.github`. Com a branch padrão sem proteção, o setup org grava
+      o `hermes-org.yml` e os workflows `hermes-*` direto nela.
+- [ ] Deixe o `.github` e os outros repositórios `existente` **fora** de
+      `governanca.repositorios`: lá o setup org deixa o repositório só com squash e exige o
+      `Hermes CI` para o merge.
+- [ ] Avise os donos do `.github`: o setup org sempre põe nele o ruleset `hermes-org` (PR
+      obrigatório na branch padrão) e o environment `hermes-governanca`.
+- [ ] Variables da org `HERMES_*` com outro valor: o bootstrap mantém, o setup org grava a do
+      `hermes-org.yml`. Decida antes qual vale.
+
+O roteiro completo, com tudo o que o setup org muda, fica no `.github`:
+`docs/migracao-enterprise.md`, seção *Org de destino que já tem repositórios*.
 
 ## Como saber que deu certo
 
