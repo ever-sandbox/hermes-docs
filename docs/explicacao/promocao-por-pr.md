@@ -353,6 +353,8 @@ conta do merge, consulta uma vez sem esperar de novo. Vale também depois do mer
 
 Para ligar com o Argo CD, veja
 [Avisar o Hermes que a promoção foi implantada](../guias/cluster-local.md#avisar-o-hermes-que-a-promocao-foi-implantada).
+A recomendação é ligar `implantacao.confirmar` assim que o CD postar os Deployments (antes disso,
+toda promoção para com `DPL001`).
 
 ## Rollback: voltar também é um PR
 

@@ -42,6 +42,25 @@ repositório atrasado para.
 5. Suba o `engine.ref` do `hermes-org.yml` e rode `hermes setup org acme --config hermes-org.yml --apply`.
 6. Só então use os campos novos na org.
 
+### Subindo para a v0.46.x
+
+Use a **v0.46.3**. Os callers **não mudam**: só a versão. As v0.46.1 a v0.46.3 são correções e
+ajustes do ciclo real; nenhum campo novo no `hermes.yml` nem no `hermes-org.yml`.
+
+| O que muda | O que fazer |
+|---|---|
+| `hermes novo --apply` cria o repositório com auto-init e põe o conteúdo num commit normal, sem `force` na `main` (v0.46.1) | Nada. O repositório novo passa a ter dois commits (`Initial commit` e o do Hermes) |
+| O engine audita o próprio quebra-vidro (v0.46.1) | Nada: só muda o repositório do engine |
+| O CLI do Dagger do runner é usado quando tem a mesma versão que o engine fixa, em vez de baixar a cada job (v0.46.2) | Nada. Em runner próprio, deixe o `dagger` dessa versão no `PATH` para economizar o download |
+| Motivos do plano em português simples ("mudou um arquivo comum a todos os targets", "ainda não chegou a dev") (v0.46.2) | Nada |
+| Com `implantacao.confirmar`, o **Caminho até produção** mostra `❌`/`⚠️` no ambiente que não implantou, e a dica do `DPL001` e do `TBD003` aponta o PR de código para reverter (v0.46.3) | Nada |
+| O botão *Revert* do GitHub passa no `CMT001` (v0.46.3) | Nada |
+| Sem tag nem Release quando a imagem de produção é a mesma (digest) da última versão do target (v0.46.3) | Nada |
+| O `Deployment` que o `hermes init` e o `hermes novo` geram vem com `progressDeadlineSeconds: 300` (v0.46.3) | Repositório que já existe, com banco (Liquibase) e `implantacao.confirmar: true`: ponha `progressDeadlineSeconds: 300` no `base/deployment.yaml` de cada target, ou `implantacao.prazo_minutos: 20` |
+| Cluster local sem App: relay com token (`CD_GITHUB_TOKEN`) posta os Deployments (v0.46.3) | Nada. Veja [Avisar o Hermes que a promoção foi implantada](../guias/cluster-local.md#avisar-o-hermes-que-a-promocao-foi-implantada) |
+
+Com o CD postando os Deployments, ligue `implantacao.confirmar: true` (no `hermes.yml` ou na org).
+
 ### Subindo para a v0.46.0
 
 Os callers **não mudam**: só a versão. A novidade é o `hermes setup org` que não apaga nem

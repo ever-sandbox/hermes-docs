@@ -5,6 +5,29 @@ O que mudou no Hermes, em linguagem simples. A lista técnica completa está no
 
 ## v0.46 (dezembro de 2026)
 
+Use a **v0.46.3**: as v0.46.1 a v0.46.3 trazem as correções abaixo.
+
+### Subindo para a v0.46.x
+
+- **A implantação que falhou aparece no PR.** Com `implantacao.confirmar` ligado, se o cluster não
+  implantou, o comentário **Caminho até produção** mostra `dev ❌` (falhou) ou `dev ⚠️` (sem
+  confirmação) e diz que nada segue até a correção. A dica manda reverter o PR de código que a
+  promoção levou (botão *Revert* do GitHub, que agora passa no `CMT001`), não o commit da
+  promoção.
+- **Mesma imagem, sem versão nova.** Se a promoção para produção leva a mesma imagem (digest) da
+  última versão do target, por exemplo depois de um revert, não sai tag nem Release.
+- **Banco e prazo da confirmação.** O `Deployment` gerado pelo `hermes init` e pelo `hermes novo`
+  vem com `progressDeadlineSeconds: 300`, para a falha do rollout com o Liquibase aparecer dentro
+  do prazo. Repositório que já existe com banco: ponha esse campo no `base/deployment.yaml` ou
+  `implantacao.prazo_minutos: 20`.
+- **Motivos do plano sem jargão**, por exemplo "mudou um arquivo comum a todos os targets".
+- **`hermes novo` sem `force`**: o repositório nasce com o `Initial commit` do GitHub e o conteúdo
+  do Hermes num commit normal por cima.
+- **Jobs mais rápidos**: o CLI do Dagger que o runner já tem é usado, em vez de baixar a cada job.
+- **Cluster local sem App**: um relay com token posta os Deployments para o Hermes. Veja
+  [Avisar o Hermes que a promoção foi implantada](guias/cluster-local.md#avisar-o-hermes-que-a-promocao-foi-implantada).
+  Quando o seu CD postar os Deployments, ligue `implantacao.confirmar: true`.
+
 ### A governança não mexe no que não é dela
 
 Numa org que já está em uso, o `.github` tem arquivos, proteções e environments de outras pessoas.

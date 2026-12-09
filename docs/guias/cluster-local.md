@@ -90,12 +90,38 @@ para cada Application:
     O `up.sh` configura o serviço `github` do Argo CD Notifications, os modelos e gatilhos
     `hermes-implantado` e `hermes-falhou`, e assina cada Application.
 
+    **Sem App** (só no cluster local e em demonstrações, desde a v0.46.3): troque as três
+    variáveis `CD_APP_*` por um token com **Deployments: escrita** nos repositórios. O `up.sh`
+    sobe um relay pequeno (`hermes-cd-relay`, no namespace `argocd`) que recebe o webhook do
+    Notifications e posta o Deployment com o mesmo `ref` e `environment` da tabela acima. O token
+    fica só num Secret do cluster:
+
+    ```bash
+    CD_GITHUB_TOKEN="$(gh auth token)" GHCR_TOKEN="$(gh auth token)" ./up.sh
+    ```
+
+    O Deployment fica no nome de quem é dono do token. Numa org, prefira a App do CD (ou, se
+    precisar do relay, o token de uma conta de serviço).
+
 3. Ligue a espera no `hermes.yml` do repositório, num PR (o padrão é desligado):
 
     ```yaml
     ciclo:
       implantacao: {confirmar: true, prazo_minutos: 15}
     ```
+
+    !!! tip "Recomendado: ligue assim que o CD postar os Deployments"
+        Sem a confirmação, o Hermes segue (smoke, próximo PR e, em produção, tag e Release)
+        mesmo se o pod nunca subiu. Com ela, uma implantação que falhou para a cadeia com
+        `DPL001`, e o comentário **Caminho até produção** do PR mostra o ambiente como `❌`
+        (falhou) ou `⚠️` (sem confirmação) (desde a v0.46.3). Só não ligue **antes** de o CD
+        postar os Deployments: aí toda promoção para com `DPL001`.
+
+    !!! warning "Repositório com banco (Liquibase)"
+        O rollout com o Liquibase demora mais. Ponha `progressDeadlineSeconds: 300` no
+        `base/deployment.yaml` de cada target (o `hermes init` e o `hermes novo` já geram assim
+        desde a v0.46.3) ou suba `prazo_minutos` para `20`. Sem isso, a falha do rollout pode
+        chegar depois do prazo e o `DPL001` sai como "não confirmada no prazo" em vez de "falhou".
 
 4. Faça o merge de uma promoção. Na aba **Deployments** do repositório aparece, por exemplo,
    `dev/loja-api` com o commit do merge. Pelo terminal:
@@ -128,4 +154,4 @@ Flux e scripts também servem: o Hermes não conhece o CD, só lê o GitHub Depl
 | `ImagePullBackOff` com `unauthorized` | As imagens são privadas: rode o `up.sh` com `GHCR_TOKEN` |
 | Um ambiente segue `Degraded` depois de corrigir o Dockerfile | A correção só chega com a imagem nova. Promova até esse ambiente (o deploy antigo continua com a imagem velha) |
 | App `Progressing` para sempre | O pod não fica pronto. Veja `kubectl describe pod` no namespace `<repo>-<ambiente>` |
-| `DPL001` no Hermes: implantação não confirmada | O `up.sh` rodou sem as variáveis `CD_APP_*`, a App do CD não tem Deployments: write ou não está instalada no repositório, ou a Application não sincronizou (veja `./status.sh`) |
+| `DPL001` no Hermes: implantação não confirmada | O `up.sh` rodou sem as variáveis `CD_APP_*` (nem `CD_GITHUB_TOKEN`), a App do CD não tem Deployments: write ou não está instalada no repositório, ou a Application não sincronizou (veja `./status.sh`) |
