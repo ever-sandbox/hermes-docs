@@ -182,7 +182,7 @@ governanca:
 
 As garantias trunk-based (desde a v0.41.0): branch curta (`TBD001`), PR pequeno (`TBD002`) e
 `main` vermelha só aceita correção (`TBD003`). O que cada uma diz e como resolver está em
-[Entendendo o vermelho do Hermes](../guias/entender-o-vermelho.md#avisos-trunk-based-tbd001-tbd002-e-tbd003).
+[Hermes CI vermelho](../guias/diagnosticar-hermes-ci.md#avisos-trunk-based-tbd001-tbd002-e-tbd003).
 
 ```yaml
 trunk:

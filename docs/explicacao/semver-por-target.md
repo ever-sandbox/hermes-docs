@@ -240,7 +240,7 @@ flowchart TD
 As duas linhas aparecem na descrição da candidata e do PR de produção, numa caixa
 **"Versão já liberada (REL003)"**. O aviso no `Hermes CI` só aparece no caso 2. Ele **nunca
 bloqueia**: a versão final aparece no Release depois de produção. Passo a passo em
-[Diagnosticar o Hermes CI](../guias/diagnosticar-hermes-ci.md#rel003-a-versao-ja-foi-liberada).
+[Hermes CI vermelho](../guias/diagnosticar-hermes-ci.md#rel003-a-versao-ja-foi-liberada).
 
 !!! note "Como era antes da v0.40.0"
     Até a v0.38, um `chore:` mudava a imagem sem subir a versão. Da v0.37.0 à v0.38, essa

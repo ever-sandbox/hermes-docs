@@ -69,7 +69,7 @@ do PR, junto com os outros checks.
 É o **único** check obrigatório. Os outros que aparecem são detalhes; o `Hermes CI` junta tudo
 num veredito só. Desde a v0.40.0, cada verificação (gate) aparece como um check próprio, como
 `hermes / Segredos`, com o log só dela. Veja
-[Entendendo o vermelho do Hermes](../guias/entender-o-vermelho.md).
+[Hermes CI vermelho](../guias/diagnosticar-hermes-ci.md).
 
 ### 3. Imagem e digest
 

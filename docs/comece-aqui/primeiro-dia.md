@@ -213,10 +213,10 @@ Desde a v0.40.0, cada gate também aparece como um check próprio na lista do PR
 `hermes / Segredos`, `hermes / Build e testes`...). O que falhou fica com ❌, e a descrição do
 `Hermes CI` já diz qual gate e qual regra, por exemplo `1 gate falhou: Segredos (SEC001)`.
 
-Ficou vermelho? Comece por [Entendendo o vermelho do Hermes](../guias/entender-o-vermelho.md): ele
+Ficou vermelho? Comece por [Hermes CI vermelho](../guias/diagnosticar-hermes-ci.md): ele
 mostra onde clicar e como saber se o problema é do seu código, da infraestrutura ou só espera de
-alguém. A lista completa de códigos está em
-[Diagnosticar o Hermes CI vermelho](../guias/diagnosticar-hermes-ci.md).
+alguém. Cada regra (como `CMT001`) tem a sua seção, com o que fazer, no
+[catálogo de regras](../referencia/regras.md).
 
 !!! tip "Não precisa abrir outro PR"
     Para corrigir, faça um novo commit na mesma branch e dê push. O check roda de novo

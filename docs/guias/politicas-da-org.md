@@ -21,7 +21,7 @@ grava um **relatório de conformidade**, que os administradores do Hermes veem n
 - Você quer acrescentar uma verificação nova ao catálogo.
 
 Se você é dev e quer entender por que o `Hermes CI` do seu PR ficou vermelho, este não é o guia:
-leia [Diagnosticar o Hermes CI vermelho](diagnosticar-hermes-ci.md). As políticas da org não
+leia [Hermes CI vermelho](diagnosticar-hermes-ci.md). As políticas da org não
 entram no `Hermes CI`.
 
 ## Como funciona, em uma figura

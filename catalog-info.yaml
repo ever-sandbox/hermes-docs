@@ -31,6 +31,30 @@ spec:
   owner: group:default/plataforma-hermes
   system: hermes
 ---
+# O site dos devs (mkdocs.dev.yml, pasta dev/) não tem TechDocs próprio: o techdocs-ref aponta para
+# uma pasta com um mkdocs.yml, e o MkDocs não aceita a pasta das páginas acima da pasta da
+# configuração. Por isso este Component só linka o site publicado.
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: hermes-docs-dev
+  title: Hermes para desenvolvedores
+  description: O Hermes para quem desenvolve num monorepo de produto. Monorepo, build, gates e o caminho até produção.
+  links:
+    - url: https://ever-sandbox.github.io/hermes-docs/dev/
+      title: "Sou dev: comece aqui"
+    - url: https://ever-sandbox.github.io/hermes-docs/guias/diagnosticar-hermes-ci/
+      title: Hermes CI vermelho
+  tags:
+    - documentation
+    - cicd
+spec:
+  type: documentation
+  lifecycle: experimental
+  owner: group:default/plataforma-hermes
+  system: hermes
+  subcomponentOf: component:default/hermes-docs
+---
 # Registra os outros componentes do System hermes: basta importar este arquivo no Backstage.
 apiVersion: backstage.io/v1alpha1
 kind: Location

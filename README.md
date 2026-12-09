@@ -5,8 +5,10 @@ tutoriais, guias, referência e explicação.
 
 - Site: <https://ever-sandbox.github.io/hermes-docs/>
 - Backstage: importe o `catalog-info.yaml` deste repositório. Ele registra o System `hermes`, este
-  Component (com TechDocs, `backstage.io/techdocs-ref: dir:.`) e uma Location que traz o
-  `hermes-engine` e o `hermes-portal`, que também publicam TechDocs.
+  Component (com TechDocs, `backstage.io/techdocs-ref: dir:.`), o Component `hermes-docs-dev`
+  (o site dos devs, só com o link: o TechDocs pede um `mkdocs.yml` na pasta das páginas ou acima
+  dela, e o `dev/` herda a configuração da raiz) e uma Location que traz o `hermes-engine` e o
+  `hermes-portal`, que também publicam TechDocs.
 
 ## Duas configurações
 
@@ -51,7 +53,8 @@ Escreva os diagramas em blocos ` ```mermaid `, como sempre.
 - **Backstage (TechDocs):** o Backstage não roda JS customizado da documentação. A fence continua
   como `<pre class="mermaid">`: com o addon de Mermaid do TechDocs instalado no portal, o diagrama
   é desenhado (sem o zoom); sem o addon, aparece o código-fonte. As cores e o estilo do
-  `extra.css` valem lá também.
+  `extra.css` valem lá também. A página inicial avisa o leitor ("Diagramas no Backstage") e
+  aponta o site publicado.
 
 Para trocar a versão do Mermaid, atualize `MERMAID_SRC` e `MERMAID_SRI` no `diagramas.js`
 (SRI: `openssl dgst -sha384 -binary mermaid.min.js | openssl base64 -A`).

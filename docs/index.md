@@ -15,9 +15,9 @@ hide:
 <p class="hermes-hero__lead">Do pull request à produção por um caminho único, testado e
 auditável. Você cuida do código; o Hermes cuida da entrega.</p>
 
-[Comece aqui](comece-aqui/index.md){ .md-button .md-button--primary }
-[Seu primeiro dia](comece-aqui/primeiro-dia.md){ .md-button }
-[Só para devs](https://ever-sandbox.github.io/hermes-docs/dev/){ .md-button }
+[Sou dev: comece aqui](https://ever-sandbox.github.io/hermes-docs/dev/){ .md-button .md-button--primary }
+[Seu primeiro PR](tutoriais/primeiro-pr.md){ .md-button }
+[Plataforma, QA e aprovadores](comece-aqui/index.md){ .md-button }
 
 </div>
 
@@ -126,7 +126,7 @@ Depois disso, use as outras seções conforme a necessidade:
 
 | Você quer... | Vá para |
 |---|---|
-| Aprender fazendo, do zero até produção | [Tutoriais](tutoriais/index.md) |
+| Aprender fazendo: o seu primeiro PR ou, para administradores, do zero até produção | [Tutoriais](tutoriais/index.md) |
 | Resolver uma tarefa específica (aprovar, fazer rollback, pedir waiver...) | [Guias](guias/index.md) |
 | Consultar um campo, comando, regra ou tag | [Referência](referencia/index.md) |
 | Entender por que a plataforma funciona assim | [Explicação](explicacao/index.md) |
@@ -147,6 +147,12 @@ Você não precisa disto no dia a dia, mas ajuda a entender o que aparece no Git
 | `hermes-docs` (este) | Esta documentação |
 | [`hermes-politicas`](https://github.com/ever-sandbox/hermes-politicas) | As políticas de uso do GitHub em Rego e Terraform |
 | `<org>/.github` | Guarda o `hermes-org.yml`, a política da org |
+
+!!! note "Diagramas no Backstage"
+    As páginas têm muitos diagramas. No Backstage (TechDocs), eles só aparecem desenhados se o
+    portal tiver o addon de Mermaid do TechDocs; sem ele, você vê o código do diagrama. Nesse caso,
+    leia a mesma página no [site publicado](https://ever-sandbox.github.io/hermes-docs/), onde os
+    diagramas são desenhados e podem ser ampliados.
 
 !!! note "Exemplos fictícios"
     Os exemplos usam a org fictícia `acme`, o produto `loja` e o target `loja-api`.
