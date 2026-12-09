@@ -294,7 +294,7 @@ migração `<registry>/<repositório>/<target>-banco` não é construída e a pr
 qualquer evento, no job Política.
 
 **O que fazer:** peça à plataforma o `banco.imagem_base` da org (por exemplo
-`ghcr.io/acme/hermes-liquibase:0.44.0`), ou defina no `hermes.yml`. Se o target não deve rodar
+`ghcr.io/acme/hermes-liquibase:0.45.0`), ou defina no `hermes.yml`. Se o target não deve rodar
 migração, use `banco.modo: desligado`.
 
 ### `DB007` · Migração sem marcador {#db007}

@@ -14,7 +14,7 @@ mora aqui.
 version: 1
 engine:
   repo: acme/hermes-engine
-  ref: hermes/v0.44.0
+  ref: hermes/v0.45.0
 registry: ghcr.io/acme
 runner: ubuntu-latest
 aprovadores_padrao: [acme*plataforma]
@@ -57,7 +57,7 @@ identidade:                     # opcional (desde a v0.22.0)
 # hermes:                      # opcional (desde a v0.42.0): saída do engine em anéis. Veja abaixo
 #   aneis: {0: [loja]}
 # banco:                       # opcional (desde a v0.42.0): migrações de banco. Veja abaixo
-#   imagem_base: ghcr.io/acme/hermes-liquibase:0.44.0
+#   imagem_base: ghcr.io/acme/hermes-liquibase:0.45.0
 ```
 
 ## Campos
@@ -160,7 +160,7 @@ campo a campo.
 
 ```yaml
 banco:
-  imagem_base: ghcr.io/acme/hermes-liquibase:0.44.0   # ou um espelho que o cluster alcança
+  imagem_base: ghcr.io/acme/hermes-liquibase:0.45.0   # ou um espelho que o cluster alcança
 ```
 
 ## `governanca.quebra_vidro`

@@ -89,7 +89,7 @@ privado, configure antes o App Leitura (passo 5 e passo 9).
 version: 1
 engine:
   repo: acme/hermes-engine
-  ref: hermes/v0.44.0
+  ref: hermes/v0.45.0
 registry: ghcr.io/acme
 runner: ubuntu-latest
 aprovadores_padrao: [ana, beto]     # logins; troque por um time (acme*plataforma) depois do App Leitura
@@ -122,7 +122,7 @@ governanca:
 Olhe o plano primeiro. Sem `--apply`, nada muda:
 
 ```bash
-uv tool install git+https://github.com/acme/hermes-engine@hermes/v0.44.0
+uv tool install git+https://github.com/acme/hermes-engine@hermes/v0.45.0
 export GH_TOKEN=$(gh auth token)
 hermes setup org acme --config hermes-org.yml
 hermes setup org acme --config hermes-org.yml --apply

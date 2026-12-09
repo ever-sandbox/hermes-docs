@@ -1,5 +1,5 @@
 {
- "ref": "hermes/v0.44.0",
+ "ref": "hermes/v0.45.0",
  "regras": [
   "ACE001",
   "APR001",
@@ -117,7 +117,8 @@
   "0036-ciclo-de-vida-e-operacao",
   "0037-migracoes-de-banco-no-argo",
   "0038-criacao-de-repositorios",
-  "0039-imagem-por-repositorio"
+  "0039-imagem-por-repositorio",
+  "0040-fila-de-merge-por-repositorio"
  ],
  "comandos": [
   "hermes ambientes",
@@ -173,6 +174,7 @@
    "exigir_incidente",
    "expira",
    "ferramenta",
+   "fila_de_merge",
    "hotfix",
    "ignorar",
    "imagem_base",
@@ -230,6 +232,7 @@
    "expira",
    "ferramenta",
    "fila_de_merge",
+   "fila_de_merge_no_repo",
    "governanca",
    "hermes",
    "icone",

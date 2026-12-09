@@ -50,7 +50,7 @@ alvos:
       caminho: /health
 
 engine:
-  ref: hermes/v0.44.0
+  ref: hermes/v0.45.0
 
 modo_dev:                     # opcional; só vale se a org permitir
   expira: 2027-02-28
@@ -324,7 +324,7 @@ campo**, e `alvos` ajusta um target. Passo a passo em
 | Campo | Valores | Padrão | O que faz |
 |---|---|---|---|
 | `ferramenta` | `liquibase` | `liquibase` | Ferramenta de migração. Só o Liquibase, por enquanto |
-| `imagem_base` | imagem OCI | herda da org (sem ela, `DB006`) | O `FROM` da imagem de migração de cada target, `<registry>/<repositório>/<target>-banco`. Ex.: `ghcr.io/acme/hermes-liquibase:0.44.0` |
+| `imagem_base` | imagem OCI | herda da org (sem ela, `DB006`) | O `FROM` da imagem de migração de cada target, `<registry>/<repositório>/<target>-banco`. Ex.: `ghcr.io/acme/hermes-liquibase:0.45.0` |
 | `modo` | `aplicar`, `plano`, `desligado` | `plano` | `aplicar`: o Job do Argo CD roda o `liquibase update` antes da aplicação. `plano`: só mostra no log o SQL que rodaria, sem tocar no banco. `desligado`: sem Job e sem imagem de migração |
 | `regras` | `warn`, `block`, `desligado` | herda da org (`warn`) | Rigor de [`DB001` a `DB005`](regras.md#banco-de-dados) no PR |
 | `contextos` | ambiente → texto | todos | O `--contexts` do Liquibase em cada ambiente (ex.: `{dev: dev, prod: prod}`) |
