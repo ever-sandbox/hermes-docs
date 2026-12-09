@@ -11,7 +11,7 @@ ordem, e como saber que acabou.
 | O GitHub, o Actions ou o registry está fora do ar | [GitHub ou registry fora](github-ou-registry-fora.md) |
 | Alguém saiu do time ou da empresa | [Saída de uma pessoa](saida-de-pessoa.md) |
 | Vou atualizar o engine, ou a versão nova deu problema | [Atualizar e voltar a versão do engine](versao-do-engine.md) |
-| A plataforma vai para outra org | [Levar o Hermes para outra org](mudar-de-org.md) |
+| A plataforma vai para uma org nova | [Configurar o Hermes em uma org](configurar-org.md) |
 
 !!! tip "Prepare antes"
     Três coisas que fazem falta no meio do incidente:

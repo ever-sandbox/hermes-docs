@@ -1,4 +1,4 @@
-# Levar o Hermes para outra org
+# Configurar o Hermes em uma org
 
 ## Quando usar
 
