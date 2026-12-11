@@ -43,6 +43,16 @@ class Vocabulario(unittest.TestCase):
         )
         self.assertEqual(self.faltas(), [])
 
+    def test_pagina_html_e_conferida_so_no_texto_visivel(self) -> None:
+        self.escrever(
+            "docs/guia-rapido/index.html",
+            '<style>/* trilha */</style>\n<p class="trilha">Siga a trilha.</p>\n'
+            "<pre><code>alvos: [a]</code></pre>\n<script>const wave = 1</script>\n",
+        )
+        faltas = self.faltas()
+        self.assertEqual(len(faltas), 1, faltas)
+        self.assertIn("docs/guia-rapido/index.html:2: 'trilha'", faltas[0])
+
     def test_termo_oficial_sem_secao_no_glossario(self) -> None:
         glossario = self.raiz / conferir_vocabulario.GLOSSARIO
         texto = glossario.read_text(encoding="utf-8").replace("## Onda\n", "## Ondas\n")

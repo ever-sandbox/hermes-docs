@@ -3,6 +3,7 @@
 - Fora de código (blocos e trechos entre crases) e do endereço dos links, nenhuma página usa uma
   variante proibida (``pós-morte``, ``wave``, ``alvo``...). O glossário, que cita as variantes
   para explicá-las, fica de fora (``citam_variantes``).
+- As páginas HTML de ``docs/`` (o guia rápido) também: só o texto visível, sem tags nem código.
 - Todo termo oficial aponta para uma seção que existe no glossário completo.
 - Cada termo do glossário dos devs (``dev/glossario.md``) linka a seção dele no glossário completo.
 
@@ -29,6 +30,14 @@ def prosa(texto: str) -> str:
     return re.sub(r"\]\([^)\n]*\)", "]", texto)
 
 
+_HTML_FORA = re.compile(r"<(script|style|pre|code)\b.*?</\1>|<[^>]*>", re.DOTALL | re.IGNORECASE)
+
+
+def prosa_html(texto: str) -> str:
+    """O texto visível de uma página HTML (como ``docs/guia-rapido/``): sem tags, código, CSS e JS."""
+    return _HTML_FORA.sub(lambda m: "\n" * m.group(0).count("\n"), texto)
+
+
 def ancora(titulo: str) -> str:
     """O id que o MkDocs (toc) dá a um título, ou o ``{#id}`` explícito."""
     explicito = re.search(r"\{#([\w-]+)\}\s*$", titulo)
@@ -46,14 +55,19 @@ def ancoras(texto: str) -> set[str]:
 def pendencias(raiz: Path = RAIZ) -> list[str]:
     termos = json.loads((raiz / "tools/termos.json").read_text(encoding="utf-8"))
     faltas: list[str] = []
-    paginas = sorted((raiz / "docs").rglob("*.md")) + sorted((raiz / "dev").glob("*.md"))
+    paginas = (
+        sorted((raiz / "docs").rglob("*.md"))
+        + sorted((raiz / "dev").glob("*.md"))
+        + sorted((raiz / "docs").rglob("*.html"))
+    )
     for regra in termos["proibidos"]:
         padrao = re.compile(regra["padrao"], re.IGNORECASE)
         for pagina in paginas:
             nome = pagina.relative_to(raiz).as_posix()
             if nome in termos.get("citam_variantes", []):
                 continue
-            for n, linha in enumerate(prosa(pagina.read_text(encoding="utf-8")).splitlines(), 1):
+            ler = prosa_html if pagina.suffix == ".html" else prosa
+            for n, linha in enumerate(ler(pagina.read_text(encoding="utf-8")).splitlines(), 1):
                 for achado in padrao.finditer(linha):
                     faltas.append(f"{nome}:{n}: '{achado.group(0)}': use {regra['use']}")
 

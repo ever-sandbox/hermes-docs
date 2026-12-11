@@ -16,6 +16,7 @@ hide:
 auditável. Você cuida do código; o Hermes cuida da entrega.</p>
 
 [Sou dev: comece aqui]({hermes_site}/dev/){ .md-button .md-button--primary }
+[Hermes em 10 minutos](guia-rapido/index.html){ .md-button }
 [Seu primeiro PR](tutoriais/primeiro-pr.md){ .md-button }
 [Plataforma, QA e aprovadores](comece-aqui/index.md){ .md-button }
 
