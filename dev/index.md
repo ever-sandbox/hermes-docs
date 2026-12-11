@@ -4,6 +4,9 @@ Este site é para quem **escreve código num monorepo de produto** que usa o Her
 que você precisa no dia a dia: como o seu repositório é organizado, o que é construído, o que é
 verificado e o que fazer quando algo fica vermelho.
 
+Com pressa? O [Hermes em 10 minutos]({hermes_site}/guia-rapido/) é uma página só, para ler de uma vez
+e sair sabendo o processo e os conceitos.
+
 Configurar a org, criar os Apps ou operar a plataforma está na
 [documentação completa](../). Você não precisa dela para
 trabalhar.

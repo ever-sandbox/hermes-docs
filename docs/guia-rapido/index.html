@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hermes em 10 minutos</title>
+<meta name="description" content="Guia rápido do Hermes para quem desenvolve: o caminho do PR até produção, os conceitos e o que fazer quando o Hermes CI fica vermelho.">
+<link rel="icon" href="../assets/hermes-icon.png">
+<meta name="claude:search" content="Guia rápido do Hermes para desenvolvedores, em português: o caminho do código do pull request até produção, os conceitos (target, gate, Hermes CI, promoção, versão) e o que fazer quando algo fica vermelho. Página única em azul-marinho e âmbar, com o caminho das cinco etapas, um montador de título de PR e tabelas curtas. Parecido com um cheat sheet ou manual de bolso de CI/CD.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1220);--ink:light-dark(#0f172a,#e5e9f2);--soft:light-dark(#475569,#a3aec4);
+--panel:light-dark(#f1f4fa,#131c30);--line:light-dark(#dbe2ee,#26324b);
+--navy:#1e3a8a;--deep:#0f172a;--amber:#fbbf24;--amberd:light-dark(#b45309,#fbbf24);
+--ok:light-dark(#15803d,#4ade80);--bad:light-dark(#b91c1c,#f87171);--wait:light-dark(#b45309,#fbbf24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0 0 .5em;font-weight:800}
+h1{font-size:clamp(34px,5.4vw,54px);letter-spacing:-.02em}
+h2{font-size:clamp(28px,3.6vw,40px);letter-spacing:-.01em}
+h3{font-size:20px}
+p{margin:0 0 1em;max-width:68ch}
+a{color:inherit}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.86em}
+code{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:.05em .35em;overflow-wrap:anywhere}
+pre{background:var(--deep);color:#e5e9f2;border-radius:10px;padding:14px 16px;margin:0 0 1em;line-height:1.5;overflow-x:auto}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:14px}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.alt{background:var(--panel)}
+.lead{font-size:19px;color:var(--soft)}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.two{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.alt .card{background:var(--bg)}
+.card h3{margin-bottom:.35em}
+.card p{margin:0;color:var(--soft);font-size:16px}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:99px;padding:2px 10px;background:var(--panel);border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--soft);font-size:14px}
+.scroll{overflow-x:auto}
+.note{font-size:14px;color:var(--soft)}
+
+/* navegação */
+nav{position:sticky;top:0;z-index:5;background:var(--deep);color:#fff;border-bottom:1px solid #1e293b}
+nav .in{display:flex;gap:4px;align-items:center;overflow-x:auto;padding:8px max(5vw,16px);scrollbar-width:none}
+nav a{flex:none;text-decoration:none;font-size:15px;padding:10px 12px;border-radius:8px;color:#cbd5e1}
+nav a:hover,nav a:focus-visible{background:#1e293b;color:#fff}
+nav a.on{color:var(--amber)}
+nav .logo{display:flex;align-items:center;gap:8px;color:#fff;font-weight:800;padding-left:0;margin-right:8px}
+nav svg{width:28px;height:28px}
+@media(max-width:900px){nav{position:static}}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+/* hero */
+.hero{background:linear-gradient(160deg,#1e3a8a,#0f172a 70%);color:#fff}
+.hero .lead{color:#cbd5e1}
+.hero code{background:#ffffff14;border-color:#ffffff30;color:#fff}
+.you{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin:26px 0 34px}
+.you div{border-left:4px solid var(--amber);padding:4px 0 4px 14px}
+.you b{display:block;font-size:18px}
+.you span{color:#cbd5e1;font-size:15px}
+
+/* caminho até produção */
+.track{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;padding-top:8px}
+.track::before{content:"";position:absolute;left:10%;right:10%;top:36px;height:8px;border-radius:8px;background:linear-gradient(90deg,#60a5fa,var(--amber))}
+.st{position:relative;text-align:center}
+.dot{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;background:#fff;color:var(--deep);border:5px solid #60a5fa;box-shadow:0 6px 0 #00000040}
+.st.h .dot{border-color:#4ade80}
+.st.p .dot{border-color:var(--amber)}
+.st b{display:block;font-size:18px}
+.st small{display:block;color:#cbd5e1;font-size:14px;line-height:1.35;margin-top:4px}
+.st .who{display:inline-block;margin-top:8px;font-size:13px;font-weight:600;border-radius:99px;padding:2px 10px;background:#ffffff18}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:22px;font-size:14px;color:#cbd5e1}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+@media(max-width:760px){
+ .track{grid-template-columns:1fr;gap:14px;padding-left:4px}
+ .track::before{left:31px;right:auto;top:10px;bottom:10px;width:8px;height:auto;background:linear-gradient(180deg,#60a5fa,var(--amber))}
+ .st{display:grid;grid-template-columns:64px 1fr;gap:0 14px;text-align:left;align-items:center}
+ .dot{margin:0;grid-row:span 3}
+ .st .who{justify-self:start}
+}
+
+/* passos */
+.steps{counter-reset:s;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));margin:0 0 30px;padding:0;list-style:none}
+.steps li{counter-increment:s;border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--bg)}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;margin-bottom:8px}
+.steps b{display:block;font-size:18px;margin-bottom:4px}
+.steps span{color:var(--soft);font-size:15px}
+
+/* montador de título */
+.builder{background:var(--deep);color:#fff;border-radius:16px;padding:22px}
+.builder label{display:block;font-size:14px;color:#cbd5e1;margin-bottom:4px}
+.builder .row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));margin-bottom:16px}
+select,input{width:100%;font:16px Figtree,system-ui,sans-serif;min-height:44px;padding:8px 10px;border-radius:9px;border:1px solid #334155;background:#1e293b;color:#fff}
+.out{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:17px;background:#ffffff10;border-radius:10px;padding:14px;overflow-wrap:anywhere}
+.ver{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin-top:14px}
+.ver .big{font-size:38px;font-weight:800;color:var(--amber);line-height:1}
+.ver span{color:#cbd5e1;font-size:15px}
+.chk{margin-top:10px;font-size:15px}
+.chk.ok{color:#4ade80}.chk.bad{color:#f87171}
+
+/* comentário falso */
+.mock{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.mock header{display:flex;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font-weight:600}
+.mock header svg{width:24px;height:24px}
+.mock .body{padding:16px}
+.trail{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:600;margin-bottom:12px}
+.trail span{padding:4px 10px;border-radius:99px;border:1px solid var(--line);font-size:15px}
+.trail .d{background:light-dark(#dcfce7,#14532d);border-color:transparent}
+.trail .w{background:light-dark(#fef3c7,#713f12);border-color:transparent}
+.trail i{font-style:normal;color:var(--soft)}
+
+/* vermelho */
+.kinds .card{border-top:6px solid var(--bad)}
+.kinds .card.i{border-top-color:#64748b}
+.kinds .card.w{border-top-color:var(--amber)}
+.kinds .do{display:block;margin-top:10px;font-weight:600;color:var(--ink);font-size:16px}
+.rules td:first-child{white-space:nowrap;font-weight:600}
+
+/* níveis */
+.lv td,.lv th{text-align:center}
+.lv td:first-child,.lv th:first-child{text-align:left}
+.y{color:var(--ok);font-weight:800}.n{color:var(--soft)}.inf{color:var(--wait);font-weight:600}
+
+/* produção */
+.fire{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.fire .card h3 span{display:block;font-size:14px;font-weight:600;color:var(--amberd);margin-bottom:4px}
+.fire ul{margin:10px 0 0;padding-left:18px;color:var(--soft);font-size:15px}
+
+/* regras de ouro */
+.gold{background:var(--navy);color:#fff}
+.gold ol{display:grid;gap:12px 32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));padding-left:22px;margin:0}
+.gold li{padding-left:6px}
+.gold li::marker{color:var(--amber);font-weight:800}
+.gold code{background:#ffffff18;border-color:#ffffff30;color:#fff}
+
+dl{display:grid;gap:10px 24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));margin:0}
+dl div{border-bottom:1px solid var(--line);padding-bottom:10px}
+dt{font-weight:800}
+dd{margin:2px 0 0;color:var(--soft);font-size:16px}
+footer{background:var(--deep);color:#94a3b8;font-size:14px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft);font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <linearGradient id="hb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E3A8A"/><stop offset="1" stop-color="#0F172A"/></linearGradient>
+  <linearGradient id="hw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FBBF24"/><stop offset="1" stop-color="#F59E0B"/></linearGradient>
+  <symbol id="logo" viewBox="0 0 128 128">
+   <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#hb)"/>
+   <path d="M40 46 C 26 40, 16 30, 12 20 C 26 24, 36 30, 42 38 Z" fill="url(#hw)"/>
+   <path d="M40 58 C 24 55, 13 47, 8 38 C 23 40, 34 45, 42 51 Z" fill="url(#hw)" opacity=".9"/>
+   <path d="M40 70 C 26 70, 16 64, 11 57 C 24 57, 34 60, 42 64 Z" fill="url(#hw)" opacity=".8"/>
+   <rect x="40" y="30" width="14" height="68" rx="4" fill="#fff"/><rect x="80" y="30" width="14" height="68" rx="4" fill="#fff"/><rect x="40" y="57" width="54" height="13" rx="4" fill="#fff"/>
+   <path d="M98 88 L112 98 L98 108 Z" fill="url(#hw)"/>
+  </symbol>
+ </defs>
+</svg>
+
+<nav aria-label="Seções">
+ <div class="in">
+  <a class="logo" href="#inicio"><svg><use href="#logo"/></svg>Hermes</a>
+  <a href="#palavras">Conceitos</a>
+  <a href="#dia">Dia a dia</a>
+  <a href="#caminho">Até produção</a>
+  <a href="#vermelho">CI vermelho</a>
+  <a href="#gates">Gates</a>
+  <a href="#incidente">Deu ruim</a>
+  <a href="#monorepo">Monorepo</a>
+  <a href="#ouro">Regras de ouro</a>
+  <a href="#glossario">Glossário</a>
+ </div>
+</nav>
+
+<header class="band hero" id="inicio">
+ <div class="wrap">
+  <h1>Você abre o PR.<br>O Hermes leva até produção.</h1>
+  <p class="lead">O Hermes é a esteira de entrega dos nossos repositórios no GitHub. Ele testa o que mudou, constrói a imagem uma vez só e a leva por <code>dev</code>, <code>homolog</code> e <code>prod</code>, sempre por pull requests que alguém aprova. Você não escreve pipeline.</p>
+  <div class="you">
+   <div><b>Você faz</b><span>código, testes, PR com título no padrão, merge.</span></div>
+   <div><b>O Hermes faz sozinho</b><span>testa, verifica, constrói, versiona e abre os PRs de promoção.</span></div>
+   <div><b>Outras pessoas decidem</b><span>homolog, aceite e produção. Nunca quem fez a mudança.</span></div>
+  </div>
+  <div class="track" role="list" aria-label="As cinco etapas até produção">
+   <div class="st" role="listitem"><div class="dot">1/5</div><b>Código</b><small>seu PR, verificado pelo Hermes CI</small><span class="who">você e um colega</span></div>
+   <div class="st h" role="listitem"><div class="dot">2/5</div><b>dev</b><small>entra sozinho depois do merge</small><span class="who">ninguém: automático</span></div>
+   <div class="st p" role="listitem"><div class="dot">3/5</div><b>homolog</b><small>PR <code>hermes: promover homolog</code></small><span class="who">QA ou o time</span></div>
+   <div class="st p" role="listitem"><div class="dot">4/5</div><b>Candidata</b><small>o pacote que vai para produção</small><span class="who">QA aceita</span></div>
+   <div class="st p" role="listitem"><div class="dot">5/5</div><b>prod</b><small>tag, Release e avisos no fim</small><span class="who">aprovador de fora</span></div>
+  </div>
+  <div class="legend"><span><i style="background:#60a5fa"></i>você</span><span><i style="background:#4ade80"></i>o Hermes, sozinho</span><span><i style="background:#fbbf24"></i>precisa de uma pessoa</span><span>Cada etapa é um pull request.</span></div>
+ </div>
+</header>
+
+<section class="band" id="palavras">
+ <div class="wrap">
+  <h2>Cinco palavras e você entende o resto</h2>
+  <p class="lead">Se guardar uma só, guarde <b>target</b>: tudo no Hermes acontece por target.</p>
+  <div class="grid">
+   <div class="card"><h3>Target</h3><p>Uma parte do repositório que pode ser construída, testada e implantada sozinha: uma API, um front-end, um worker. Tem um <b>ID</b>, como <code>loja-api</code>, que é o nome dela em todo lugar.</p></div>
+   <div class="card"><h3>Hermes CI</h3><p>O check que aparece em todo PR. É o <b>único obrigatório</b>: sem ele verde, ninguém faz merge, nem admin.</p></div>
+   <div class="card"><h3>Gate</h3><p>Uma verificação que o código precisa passar: testes, segredos, vulnerabilidades, licenças. Cada um tem um código de regra, como <code>TST001</code>.</p></div>
+   <div class="card"><h3>Promoção</h3><p>Levar a mesma imagem de um ambiente para o próximo. É sempre um PR que o Hermes abre. Nada é reconstruído no caminho.</p></div>
+   <div class="card"><h3>Versão</h3><p>Cada target tem a sua, no formato <code>1.4.0</code>. Ela sai do <b>título dos PRs</b>. Quando chega a produção, vira tag e Release no GitHub.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="dia">
+ <div class="wrap">
+  <h2>Seu dia a dia: quatro passos, sempre os mesmos</h2>
+  <p class="lead">Não existe <code>develop</code>. Tudo sai da <code>main</code> e volta para ela, em pedaços pequenos.</p>
+  <ol class="steps">
+   <li><b>Branch curta</b><span><code>feat/cupom-desconto</code>, saindo da <code>main</code>. Até 3 dias. Nunca use o prefixo <code>hermes/</code>: é do robô.</span></li>
+   <li><b>PR pequeno, título no padrão</b><span>Até 400 linhas. O título vira o commit na <code>main</code> e decide a versão.</span></li>
+   <li><b>Hermes CI verde</b><span>Leia o comentário do Hermes no PR: ele diz o que testou, o que falhou e o que fazer.</span></li>
+   <li><b>Revisão e merge</b><span>Um colega aprova (o autor nunca aprova o próprio PR). Depois do merge você não faz mais nada.</span></li>
+  </ol>
+
+  <div class="two">
+   <div>
+    <h3>O título do PR é a parte que mais pega</h3>
+    <p>O formato é <code>&lt;tipo&gt;(&lt;ID do target&gt;): &lt;o que mudou&gt;</code>. Título fora do padrão deixa o Hermes CI vermelho com <code>CMT001</code>. Esqueceu? Edite o título no GitHub e o check roda sozinho de novo.</p>
+    <div class="scroll"><table>
+     <thead><tr><th>Tipo</th><th>Quando usar</th><th>Versão a partir de 1.4.0</th></tr></thead>
+     <tbody>
+      <tr><td><code>feat</code></td><td>algo novo para quem usa</td><td>1.5.0</td></tr>
+      <tr><td><code>fix</code></td><td>correção de defeito</td><td>1.4.1</td></tr>
+      <tr><td><code>feat!</code> ou <code>fix!</code></td><td>quebra quem usa</td><td>2.0.0</td></tr>
+      <tr><td><code>refactor</code>, <code>chore</code>, <code>test</code>…</td><td>o resto</td><td>1.4.1</td></tr>
+      <tr><td><code>docs</code></td><td>só documentação</td><td>não muda</td></tr>
+     </tbody>
+    </table></div>
+   </div>
+   <div class="builder" aria-live="polite">
+    <h3>Monte o seu título</h3>
+    <div class="row">
+     <div><label for="tp">Tipo</label><select id="tp">
+      <option value="feat">feat: algo novo</option><option value="fix">fix: correção</option><option value="feat!">feat!: quebra quem usa</option><option value="refactor">refactor</option><option value="chore">chore</option><option value="docs">docs</option></select></div>
+     <div><label for="tg">ID do target</label><input id="tg" value="loja-api" autocomplete="off"></div>
+    </div>
+    <div class="row"><div><label for="ds">O que mudou</label><input id="ds" value="desconto por cupom" autocomplete="off"></div></div>
+    <div class="out" id="title"></div>
+    <div class="ver"><span>loja-api hoje: 1.4.0 →</span><span class="big" id="nv"></span><span id="nvwhy"></span></div>
+    <div class="chk" id="chk"></div>
+   </div>
+  </div>
+  <p class="note" style="margin-top:14px">Exemplos com o target fictício <code>loja-api</code>.</p>
+ </div>
+</section>
+
+<section class="band" id="caminho">
+ <div class="wrap">
+  <h2>Do merge à produção, sem caçar PR</h2>
+  <div class="two">
+   <div>
+    <p class="lead">Depois do merge, o Hermes constrói a imagem do target e abre um PR por etapa. A mesma imagem, identificada pelo <b>digest</b> (<code>sha256:…</code>), passa por todos os ambientes.</p>
+    <p>O título de cada PR do Hermes diz a etapa e as versões:</p>
+    <pre><code>hermes: promover homolog (a1b2c3d) · etapa 3/5 · loja-api 1.3.2 → 1.4.0</code></pre>
+    <p>Dentro dele, a seção <b>O que acontece</b> diz quem aprova, o que vem depois do merge e como voltar atrás. Cada ambiente pode rodar um <b>smoke</b> logo depois da promoção: uma chamada de saúde no target, como <code>/health</code>.</p>
+    <p>Quando a versão chega a produção, o Hermes cria a tag <code>loja-api/v1.5.0</code>, etiqueta a imagem e publica o <b>GitHub Release</b> com as notas tiradas dos títulos dos PRs.</p>
+    <p class="note">No terminal, <code>hermes ambientes</code> mostra a versão de cada target em cada ambiente.</p>
+   </div>
+   <div>
+    <p><b>Onde está a minha mudança?</b> No seu próprio PR. O Hermes deixa lá um comentário e o atualiza a cada etapa:</p>
+    <div class="mock">
+     <header><svg><use href="#logo"/></svg>Hermes · Caminho até produção</header>
+     <div class="body">
+      <div class="trail"><span class="d">código ✅</span><i>→</i><span class="d">dev ✅</span><i>→</i><span class="w">homolog ⏳</span><i>→</i><span>candidata ○</span><i>→</i><span>prod ○</span></div>
+      <table><thead><tr><th>Target</th><th>Versão</th></tr></thead><tbody><tr><td>loja-api</td><td>1.5.0</td></tr></tbody></table>
+      <p style="margin:12px 0 0"><b>Próximo passo:</b> merge manual do PR #212 (qualquer pessoa com acesso de escrita).</p>
+     </div>
+    </div>
+    <p class="note" style="margin-top:10px">✅ já tem a sua mudança · ⏳ espera alguém agora · ○ ainda não chegou. Só aparece se o PR mexeu num target que vira imagem (tem <code>Dockerfile</code>).</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="vermelho">
+ <div class="wrap">
+  <h2>Ficou vermelho? Primeiro descubra de quem é o problema</h2>
+  <p class="lead">Abra o comentário do Hermes no PR. Cada problema traz uma regra (como <code>CMT001</code>) e o como corrigir. Nem todo vermelho é seu.</p>
+  <div class="grid kinds">
+   <div class="card"><h3>Seu código</h3><p>Bloqueio sem marca nenhuma no comentário.</p><span class="do">Corrija na mesma branch e faça push.</span></div>
+   <div class="card i"><h3>Infraestrutura</h3><p>Aparece <b>🔧 infraestrutura, não é o seu código</b> (regra <code>INF001</code>).</p><span class="do">Clique em Re-run failed jobs.</span></div>
+   <div class="card w"><h3>Aguardando alguém</h3><p>Aparece <b>⏸️ aguardando alguém</b> e o check fica amarelo.</p><span class="do">Peça a aprovação. Nada a corrigir.</span></div>
+  </div>
+  <h3 style="margin-top:34px">Os que mais aparecem</h3>
+  <div class="scroll"><table class="rules stack">
+   <thead><tr><th>Regra</th><th>O que quer dizer</th><th>O que fazer</th></tr></thead>
+   <tbody>
+    <tr><td>CMT001</td><td>O título do PR não segue o padrão</td><td>Edite o título: <code>fix(loja-api): corrige o frete</code></td></tr>
+    <tr><td>TST001</td><td>O build ou os testes de um target falharam</td><td>Abra o job <b>Build e testes</b> e rode o mesmo comando na pasta do target</td></tr>
+    <tr><td>BLD001</td><td>A imagem não constrói</td><td>Na raiz do repositório: <code>docker build -f &lt;pasta do target&gt;/Dockerfile .</code></td></tr>
+    <tr><td>SEC001</td><td>Tem senha, token ou chave no código</td><td>Tire o segredo <b>e revogue a credencial</b>. Não tem exceção</td></tr>
+    <tr><td>SAS001</td><td>Padrão de código inseguro</td><td>Corrija; se for falso positivo, peça um waiver</td></tr>
+    <tr><td>VUL001</td><td>Dependência com vulnerabilidade grave</td><td>Suba a versão da dependência</td></tr>
+    <tr><td>GOV008</td><td>Waiver no mesmo PR do código</td><td>Mande o waiver num PR separado, antes</td></tr>
+   </tbody>
+  </table></div>
+  <p class="note" style="margin-top:12px">Avisos que não bloqueiam (por enquanto): <code>TBD001</code> branch com mais de 3 dias, <code>TBD002</code> PR com mais de 400 linhas, <code>TBD003</code> a <code>main</code> está vermelha, e aí só entram <code>fix:</code> e <code>revert:</code>.</p>
+  <p>Travado? Na sua máquina, <code>hermes plan --base origin/main --why</code> mostra quais targets o PR afeta e por quê, e <code>hermes doctor</code> confere o repositório.</p>
+ </div>
+</section>
+
+<section class="band" id="gates">
+ <div class="wrap">
+  <h2>Quanto mais alto o nível, mais gates bloqueiam</h2>
+  <div class="two">
+   <div>
+    <p class="lead">Cada repositório escolhe um <b>nível</b> no <code>hermes.yml</code>. Cada nível tem tudo do anterior e mais um pouco. A org define um mínimo: dá para pedir mais, nunca menos.</p>
+    <p>O <b>modo</b> diz o que acontece com um gate que reprova: <code>block</code> bloqueia o merge, <code>warn</code> só avisa no PR, <code>observe</code> só informa. Política e segredos bloqueiam sempre, em qualquer modo.</p>
+    <pre><code>seguranca:
+  nivel: silver
+  modo: block</code></pre>
+    <p><b>Não dá para corrigir agora?</b> Peça um <b>waiver</b>: uma exceção escrita em <code>.hermes/waivers.yml</code>, com dono, justificativa e prazo (em geral até 90 dias), num PR só dele. Segredo no código e vulnerabilidade crítica nunca têm waiver.</p>
+   </div>
+   <div class="scroll"><table class="lv">
+    <thead><tr><th>Gate</th><th>wood</th><th>bronze</th><th>silver</th><th>gold</th></tr></thead>
+    <tbody>
+     <tr><td>Política e segredos</td><td class="y">●</td><td class="y">●</td><td class="y">●</td><td class="y">●</td></tr>
+     <tr><td>Build da imagem</td><td class="y">●</td><td class="y">●</td><td class="y">●</td><td class="y">●</td></tr>
+     <tr><td>Testes</td><td class="n">–</td><td class="y">●</td><td class="y">●</td><td class="y">●</td></tr>
+     <tr><td>Código inseguro (SAST)</td><td class="n">–</td><td class="y">●</td><td class="y">●</td><td class="y">●</td></tr>
+     <tr><td>Licenças (SCA)</td><td class="n">–</td><td class="inf">i</td><td class="y">●</td><td class="y">●</td></tr>
+     <tr><td>Vulnerabilidades</td><td class="n">–</td><td class="n">–</td><td class="y">●</td><td class="y">●</td></tr>
+     <tr><td>Assinatura da imagem</td><td class="n">–</td><td class="n">–</td><td class="y">●</td><td class="y">●</td></tr>
+     <tr><td>Lista de componentes (SBOM)</td><td class="n">–</td><td class="inf">i</td><td class="inf">i</td><td class="y">●</td></tr>
+     <tr><td>Ataque à app rodando (DAST)</td><td class="n">–</td><td class="n">–</td><td class="inf">i</td><td class="y">●</td></tr>
+    </tbody>
+   </table>
+   <p class="note" style="margin-top:8px"><span class="y">●</span> bloqueia · <span class="inf">i</span> só informa · – não roda</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="incidente">
+ <div class="wrap">
+  <h2>Deu ruim em produção: primeiro volte, depois corrija</h2>
+  <p class="lead">Rollback é o caminho mais rápido e seguro: a imagem anterior já existe e nada é reconstruído. Os outros dois são para quando voltar não resolve.</p>
+  <div class="fire">
+   <div class="card"><h3><span>A versão nova quebrou</span>Rollback</h3><p>Um PR que devolve o ambiente à última imagem boa. Pelo <b>Actions → hermes-rollback → Run workflow</b>, com ambiente, target e motivo.</p>
+    <ul><li>Em produção, quem aprova não pode ser quem pediu.</li><li>A imagem que saiu fica em quarentena e não volta sozinha.</li><li>Se o smoke falhar depois de uma promoção, o Hermes abre o rollback sozinho.</li></ul></div>
+   <div class="card"><h3><span>A correção não pode esperar o ciclo</span>Hotfix</h3><p>Um PR <code>fix</code> pequeno que vai direto para produção, sem homolog nem candidata.</p>
+    <ul><li>Precisa estar ligado antes no <code>hermes.yml</code> da <code>main</code>.</li><li>Só quem está em <code>declarantes</code> abre; duas pessoas além de você aprovam.</li><li>Deixa um pós-mortem com prazo (48 horas, em geral). Nada de <code>feat</code>.</li></ul></div>
+   <div class="card"><h3><span>O próprio Hermes está fora do ar</span>Quebra-vidro</h3><p>Um time pequeno de emergência faz o merge passando por cima da regra. Todo mundo fica sabendo.</p>
+    <ul><li>Antes, tente rodar o job de novo.</li><li>Vermelho por causa do seu código não é caso de quebra-vidro.</li><li>Abre uma issue: 4 horas para voltar ao normal, 48 horas para o pós-mortem.</li></ul></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="monorepo">
+ <div class="wrap">
+  <h2>No monorepo, a pasta decide o nome</h2>
+  <div class="two">
+   <div>
+    <p class="lead">Um monorepo de produto guarda tudo de um produto num só repositório. O Hermes não precisa de lista: ele <b>descobre</b> os targets olhando os arquivos.</p>
+    <p>Uma pasta vira target quando tem o arquivo da stack: <code>*.sln</code> (.NET), <code>pom.xml</code> ou <code>build.gradle</code> (Java), <code>angular.json</code> (Angular). Com <code>Dockerfile</code>, vira imagem e vai para os ambientes. Sem, é só testada, como as bibliotecas.</p>
+    <p>Um <b>bounded context</b> é uma pasta que só agrupa targets do mesmo assunto. O ID do target dentro dele junta os dois nomes: <code>catalogo</code> + <code>api</code> = <code>catalogo-api</code>.</p>
+    <p>O ID é minúsculo, com hífen, sem acento, <b>único</b> no repositório e nunca o nome de um ambiente (<code>loja-api-prod</code> está errado).</p>
+    <p>O PR testa só o que afetou. Mexeu em <code>docs/</code> ou num <code>.md</code>? Nenhum target. Mexeu no <code>hermes.yml</code> ou em <code>.github/</code>? Todos.</p>
+   </div>
+   <pre><code>loja/
+├── hermes.yml            o contrato com o Hermes
+├── apps/
+│   ├── backend/
+│   │   ├── loja-api/       target   → loja-api
+│   │   └── catalogo/       bounded context
+│   │       ├── api/        target   → catalogo-api
+│   │       └── importador/ target   → catalogo-importador
+│   └── frontend/
+│       └── web-portal/     target   → web-portal
+├── shared/libraries/
+│   └── loja-core/          biblioteca → loja-core
+├── infra/kubernetes/kustomize/&lt;ID&gt;/
+│   ├── base/             como o target roda
+│   └── overlays/dev, homolog…
+│                         o digest de cada ambiente
+│                         (quem escreve é o Hermes)
+├── observability/
+└── docs/adr/</code></pre>
+  </div>
+ </div>
+</section>
+
+<section class="band gold" id="ouro">
+ <div class="wrap">
+  <h2>Regras de ouro</h2>
+  <ol>
+   <li>Branch curta saindo da <code>main</code>; PR pequeno.</li>
+   <li>Título do PR: <code>tipo(ID): o que mudou</code>. Ele decide a versão.</li>
+   <li>O Hermes CI verde é obrigatório para todo mundo.</li>
+   <li>Ninguém aprova o próprio PR, nem em produção.</li>
+   <li>Leia o comentário do Hermes antes de pedir ajuda: ele diz o que fazer.</li>
+   <li>Segredo no código: tire e revogue. Sempre.</li>
+   <li>Os arquivos de <code>overlays/</code> são do Hermes. Mude ambiente só pelos PRs dele.</li>
+   <li>Exceção é waiver, com dono e prazo, num PR separado.</li>
+   <li>Produção quebrou: rollback primeiro, correção depois.</li>
+   <li>Trabalho grande entra aos poucos, atrás de uma feature flag.</li>
+  </ol>
+ </div>
+</section>
+
+<section class="band" id="glossario">
+ <div class="wrap">
+  <h2>Glossário de bolso</h2>
+  <dl>
+   <div><dt>Bounded context</dt><dd>Pasta em <code>apps/</code> que só agrupa targets do mesmo assunto. Não é um target.</dd></div>
+   <div><dt>Candidata</dt><dd>O pacote de imagens que vai para produção, congelado. O QA aceita antes de alguém aprovar produção.</dd></div>
+   <div><dt>Digest</dt><dd>A impressão digital de uma imagem (<code>sha256:…</code>). Os ambientes apontam sempre para ele.</dd></div>
+   <div><dt>Etapa</dt><dd>Cada passo até produção: código, dev, homolog, candidata e prod. Um PR cada.</dd></div>
+   <div><dt>hermes.yml</dt><dd>O arquivo na raiz do repositório com o nível, o modo, os ambientes e quem aprova.</dd></div>
+   <div><dt>Nível e modo</dt><dd>Quais gates rodam (wood a gold) e se eles bloqueiam, avisam ou só informam.</dd></div>
+   <div><dt>Overlay</dt><dd>O arquivo com o digest que roda num ambiente. Quem escreve é o Hermes, pelos PRs de promoção.</dd></div>
+   <div><dt>Release</dt><dd>A página da versão no GitHub, com as notas, criada quando a versão chega a produção.</dd></div>
+   <div><dt>Smoke</dt><dd>Uma chamada de saúde no target logo depois de cada promoção.</dd></div>
+   <div><dt>Squash</dt><dd>O jeito de fazer merge: o PR vira um commit só, com o título do PR como mensagem.</dd></div>
+   <div><dt>Trunk-based</dt><dd>Todo mundo integra na <code>main</code> com frequência, em pedaços pequenos. É o que o Hermes garante.</dd></div>
+   <div><dt>Waiver</dt><dd>Uma exceção escrita a um gate, com dono e prazo, em <code>.hermes/waivers.yml</code>.</dd></div>
+  </dl>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap">Guia rápido para quem desenvolve. Quer mais detalhe? Veja o site <a href="../dev/">Hermes para desenvolvedores</a>. Configurar a org, criar repositórios e operar a plataforma estão na <a href="../">documentação completa</a>.</div>
+</footer>
+
+<script>
+{
+ const tp=document.getElementById('tp'),tg=document.getElementById('tg'),ds=document.getElementById('ds');
+ const out=document.getElementById('title'),nv=document.getElementById('nv'),why=document.getElementById('nvwhy'),chk=document.getElementById('chk');
+ const rule={'feat':['1.5.0','algo novo sobe o MINOR'],'fix':['1.4.1','correção sobe o PATCH'],'feat!':['2.0.0','quebra sobe o MAJOR'],'refactor':['1.4.1','mudou arquivo, sobe o PATCH'],'chore':['1.4.1','mudou arquivo, sobe o PATCH'],'docs':['1.4.0','só documentação, não muda']};
+ const draw=()=>{
+  const t=tg.value.trim(),d=ds.value.trim(),k=tp.value;
+  const s=k.replace('!','')+'('+(t||'?')+')'+(k.endsWith('!')?'!':'')+': '+(d||'?');
+  out.textContent=s;
+  nv.textContent=rule[k][0];why.textContent=rule[k][1];
+  let p='';
+  if(!t)p='Falta o ID do target.';
+  else if(!/^[a-z0-9]+(-[a-z0-9]+)*(,[a-z0-9]+(-[a-z0-9]+)*)*$/.test(t))p='O ID usa só minúsculas, números e hífen (sem acento nem espaço).';
+  else if(/-(dev|homolog|prod)$/.test(t))p='O ID nunca leva o nome de um ambiente.';
+  else if(!d)p='Falta dizer o que mudou.';
+  chk.textContent=p?'✗ '+p+' Isso daria CMT001.':'✓ Título no padrão.';
+  chk.className='chk '+(p?'bad':'ok');
+ };
+ [tp,tg,ds].forEach(e=>e.addEventListener('input',draw));
+ draw();
+ const links=[...document.querySelectorAll('nav a[href^="#"]:not(.logo)')];
+ const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))},{rootMargin:'-40% 0px -55% 0px'});
+ links.forEach(a=>{const s=document.querySelector(a.getAttribute('href'));if(s)io.observe(s)});
+}
+</script>
+</body>
+</html>

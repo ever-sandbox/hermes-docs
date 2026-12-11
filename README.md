@@ -30,6 +30,16 @@ páginas renderizarem do mesmo jeito nos dois lugares.
 O CI (`.github/workflows/docs.yml`) compila as duas com `--strict`; só o site público vai para o
 Pages.
 
+## Guia rápido (HTML)
+
+`docs/guia-rapido/index.html` é o **Hermes em 10 minutos**: uma página HTML só, sem MkDocs, para
+quem desenvolve ler de uma vez (o caminho até produção, os conceitos, o CI vermelho, os gates e o
+que fazer num incidente). O MkDocs copia o arquivo como está para `site/guia-rapido/`; os botões
+do início dos dois sites apontam para ele. O CSS e o JS ficam dentro do arquivo, com as cores da
+marca. O `conferir_vocabulario.py` também confere o texto visível dele.
+
+Mudou algo na página de um guia do `dev/`? Confira se o guia rápido diz a mesma coisa.
+
 ## Identidade visual
 
 - Ícone em `docs/assets/hermes-icon.svg` (logo) e `.png` (favicon), copiados do `hermes-engine`.
