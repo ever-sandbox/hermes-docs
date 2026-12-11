@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hermes em 10 minutos</title>
-<meta name="description" content="Guia rápido do Hermes para quem desenvolve: o caminho do PR até produção, os conceitos e o que fazer quando o Hermes CI fica vermelho.">
+<meta name="description" content="Guia rápido do Hermes para quem desenvolve: o que é a plataforma de delivery, o caminho do PR até produção, os conceitos e o que fazer quando o Hermes CI fica vermelho.">
 <link rel="icon" href="../assets/hermes-icon.png">
-<meta name="claude:search" content="Guia rápido do Hermes para desenvolvedores, em português: o caminho do código do pull request até produção, os conceitos (target, gate, Hermes CI, promoção, versão) e o que fazer quando algo fica vermelho. Página única em azul-marinho e âmbar, com o caminho das cinco etapas, um montador de título de PR e tabelas curtas. Parecido com um cheat sheet ou manual de bolso de CI/CD.">
+<meta name="claude:search" content="Guia rápido do Hermes para desenvolvedores, em português: o que é a plataforma de delivery e como as peças se ligam, o caminho do código do pull request até produção, os conceitos (target, gate, Hermes CI, promoção, versão) e o que fazer quando algo fica vermelho. Página única em azul-marinho e âmbar, com o caminho das cinco etapas, um montador de título de PR e tabelas curtas. Parecido com um cheat sheet ou manual de bolso de CI/CD.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -87,6 +87,27 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{ou
  .dot{margin:0;grid-row:span 3}
  .st .who{justify-self:start}
 }
+
+/* o que é */
+.vs{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));margin:8px 0 40px}
+.vs .card ul{margin:8px 0 0;padding-left:20px;font-size:16px}
+.vs .card li{margin-bottom:6px}
+.vs .no{border-top:6px solid #94a3b8}.vs .no li{color:var(--soft)}
+.vs .yes{border-top:6px solid var(--navy)}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;margin:14px 0 10px}
+.flow .pc{flex:1 1 150px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.flow .pc b{display:block;font-size:17px}
+.flow .pc em{display:block;font-style:normal;font-size:13px;font-weight:600;color:var(--amberd);margin-bottom:2px}
+.flow .pc span{display:block;font-size:14px;color:var(--soft);line-height:1.4;margin-top:4px}
+.flow .pc.core{background:var(--navy);border-color:var(--navy);color:#fff}
+.flow .pc.core span{color:#cbd5e1}.flow .pc.core em{color:var(--amber)}
+.flow .pc.out{border-style:dashed}
+.flow i{align-self:center;font-style:normal;font-weight:800;color:var(--soft)}
+@media(max-width:600px){.flow i{display:none}}
+.ideas{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:30px}
+.ideas div{border-left:4px solid var(--amber);padding:2px 0 2px 16px}
+.ideas b{display:block;font-size:18px;margin-bottom:4px}
+.ideas span{color:var(--soft);font-size:16px}
 
 /* passos */
 .steps{counter-reset:s;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));margin:0 0 30px;padding:0;list-style:none}
@@ -171,6 +192,7 @@ footer{background:var(--deep);color:#94a3b8;font-size:14px}
 <nav aria-label="Seções">
  <div class="in">
   <a class="logo" href="#inicio"><svg><use href="#logo"/></svg>Hermes</a>
+  <a href="#oque">O que é</a>
   <a href="#palavras">Conceitos</a>
   <a href="#dia">Dia a dia</a>
   <a href="#caminho">Até produção</a>
@@ -203,7 +225,46 @@ footer{background:var(--deep);color:#94a3b8;font-size:14px}
  </div>
 </header>
 
-<section class="band" id="palavras">
+<section class="band" id="oque">
+ <div class="wrap">
+  <h2>O que é o Hermes: a plataforma de delivery da empresa</h2>
+  <p class="lead">Uma plataforma de delivery é o caminho padrão que leva qualquer mudança de código até produção. O Hermes é esse caminho: um só, igual para todos os repositórios, automático no que é repetitivo e com uma pessoa decidindo o que precisa de julgamento.</p>
+  <div class="vs">
+   <div class="card no"><h3>Sem uma plataforma</h3><ul>
+    <li>Cada time escreve o próprio pipeline, cada um de um jeito.</li>
+    <li>Alguém esquece de rodar os testes ou a verificação de segurança.</li>
+    <li>O pacote é gerado de novo para cada ambiente: o que vai para produção não é o que foi testado.</li>
+    <li>Alguém sobe a versão direto no servidor e depois ninguém sabe quem subiu o quê.</li>
+   </ul></div>
+   <div class="card yes"><h3>Com o Hermes</h3><ul>
+    <li>Todo repositório usa o mesmo fluxo; o seu tem só um workflow de poucas linhas que chama o Hermes.</li>
+    <li>Testes e verificações de segurança rodam em todo PR, sempre do mesmo jeito.</li>
+    <li>A imagem é construída uma vez e a mesma passa por <code>dev</code>, <code>homolog</code> e <code>prod</code>.</li>
+    <li>Toda mudança de ambiente é um PR aprovado: fica registrado quem pediu, quem aprovou e o que entrou.</li>
+   </ul></div>
+  </div>
+
+  <h3>Como as peças se ligam</h3>
+  <p>Pense numa cozinha de restaurante. Cada peça tem um papel, e só o engine decide.</p>
+  <div class="flow" role="list" aria-label="As peças do Hermes, em ordem">
+   <div class="pc" role="listitem"><em>a campainha</em><b>GitHub Actions</b><span>Percebe o PR ou o merge e chama o Hermes. Não decide nada.</span></div><i aria-hidden="true">→</i>
+   <div class="pc core" role="listitem"><em>o chef</em><b>Engine do Hermes</b><span>Programa que decide o que testar, se passou, o que publicar e para onde promover.</span></div><i aria-hidden="true">→</i>
+   <div class="pc" role="listitem"><em>as bancadas</em><b>Contêineres</b><span>Cada teste, scan e build roda num contêiner limpo, igual no CI e na sua máquina.</span></div><i aria-hidden="true">→</i>
+   <div class="pc" role="listitem"><em>a despensa</em><b>Registry</b><span>Guarda as imagens prontas, cada uma com o seu digest.</span></div><i aria-hidden="true">→</i>
+   <div class="pc" role="listitem"><em>o cardápio do dia</em><b>Git (overlays)</b><span>Diz qual imagem roda em cada ambiente. Muda só por PR.</span></div><i aria-hidden="true">→</i>
+   <div class="pc out" role="listitem"><em>o garçom, fora do Hermes</em><b>Argo CD</b><span>Lê o Git depois do merge e aplica no cluster.</span></div>
+  </div>
+  <p class="note">O portal do Hermes e o comando <code>hermes</code> mostram o mesmo resultado: o que rodou, onde está cada versão e quem precisa agir.</p>
+
+  <div class="ideas">
+   <div><b>O Actions só aperta o botão</b><span>A regra mora no engine, um programa testado, e não em YAML copiado em cada repositório. Mudou a regra, muda para todos ao mesmo tempo.</span></div>
+   <div><b>O Hermes nunca mexe no cluster</b><span>Ele só abre PRs que mudam o Git. Quem aplica é o Argo CD. Por isso todo deploy tem um PR, um aprovador e um jeito de voltar.</span></div>
+   <div><b>A org define o piso, o repositório ajusta</b><span>As regras da empresa ficam num arquivo da org; o <code>hermes.yml</code> do repositório pode pedir mais, nunca menos.</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="palavras">
  <div class="wrap">
   <h2>Cinco palavras e você entende o resto</h2>
   <p class="lead">Se guardar uma só, guarde <b>target</b>: tudo no Hermes acontece por target.</p>
@@ -217,7 +278,7 @@ footer{background:var(--deep);color:#94a3b8;font-size:14px}
  </div>
 </section>
 
-<section class="band alt" id="dia">
+<section class="band" id="dia">
  <div class="wrap">
   <h2>Seu dia a dia: quatro passos, sempre os mesmos</h2>
   <p class="lead">Não existe <code>develop</code>. Tudo sai da <code>main</code> e volta para ela, em pedaços pequenos.</p>
@@ -260,7 +321,7 @@ footer{background:var(--deep);color:#94a3b8;font-size:14px}
  </div>
 </section>
 
-<section class="band" id="caminho">
+<section class="band alt" id="caminho">
  <div class="wrap">
   <h2>Do merge à produção, sem caçar PR</h2>
   <div class="two">
@@ -288,7 +349,7 @@ footer{background:var(--deep);color:#94a3b8;font-size:14px}
  </div>
 </section>
 
-<section class="band alt" id="vermelho">
+<section class="band" id="vermelho">
  <div class="wrap">
   <h2>Ficou vermelho? Primeiro descubra de quem é o problema</h2>
   <p class="lead">Abra o comentário do Hermes no PR. Cada problema traz uma regra (como <code>CMT001</code>) e o como corrigir. Nem todo vermelho é seu.</p>
@@ -315,7 +376,7 @@ footer{background:var(--deep);color:#94a3b8;font-size:14px}
  </div>
 </section>
 
-<section class="band" id="gates">
+<section class="band alt" id="gates">
  <div class="wrap">
   <h2>Quanto mais alto o nível, mais gates bloqueiam</h2>
   <div class="two">
@@ -346,7 +407,7 @@ footer{background:var(--deep);color:#94a3b8;font-size:14px}
  </div>
 </section>
 
-<section class="band alt" id="incidente">
+<section class="band" id="incidente">
  <div class="wrap">
   <h2>Deu ruim em produção: primeiro volte, depois corrija</h2>
   <p class="lead">Rollback é o caminho mais rápido e seguro: a imagem anterior já existe e nada é reconstruído. Os outros dois são para quando voltar não resolve.</p>
@@ -361,7 +422,7 @@ footer{background:var(--deep);color:#94a3b8;font-size:14px}
  </div>
 </section>
 
-<section class="band" id="monorepo">
+<section class="band alt" id="monorepo">
  <div class="wrap">
   <h2>No monorepo, a pasta decide o nome</h2>
   <div class="two">
